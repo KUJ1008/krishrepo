@@ -1,0 +1,174 @@
+package org.firstinspires.ftc.teamcode.subsystems;
+
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.Range;
+
+/**
+ * TransferSubsystem - Manages ball transfer/conveyor mechanism
+ * 
+ * Responsibilities:
+ * - Control conveyor servo motor
+ * - Provide forward/reverse/stop functionality
+ * - Transfer balls from intake to launcher
+ */
+public class TransferSubsystem {
+
+    // ==================== CONFIGURATION PARAMETERS ====================
+
+    public static final double MAX_CONVEYOR_SPEED = 1.0;
+    public static final CRServo.Direction SERVO_DIRECTION = CRServo.Direction.FORWARD;
+    public static final String HARDWARE_NAME = "conveyorServo";
+
+    // ==================== HARDWARE COMPONENTS ====================
+
+    private CRServo conveyorServo = null;
+    private boolean isInitialized = false;
+
+    // ==================== STATE VARIABLES ====================
+
+    private double currentPower = 0.0;
+    private boolean isRunning = false;
+
+    // ==================== CONSTRUCTOR ====================
+
+    /**
+     * Create a TransferSubsystem with default parameters
+     */
+    public TransferSubsystem() {
+        // Use default values
+    }
+
+    // ==================== INITIALIZATION ====================
+
+    /**
+     * Initialize the transfer subsystem
+     * 
+     * @param hardwareMap The robot's hardware map
+     * @return true if initialization successful
+     */
+    public boolean init(HardwareMap hardwareMap) {
+        try {
+            conveyorServo = hardwareMap.get(CRServo.class, HARDWARE_NAME);
+            conveyorServo.setDirection(SERVO_DIRECTION);
+            conveyorServo.setPower(0.0);
+
+            isInitialized = true;
+            return true;
+
+        } catch (Exception e) {
+            isInitialized = false;
+            return false;
+        }
+    }
+
+    // ==================== CONTROL METHODS ====================
+
+    /**
+     * Start conveyor forward at specified power
+     * 
+     * @param power Power level (0.0 to 1.0, will be scaled to maxConveyorSpeed)
+     */
+    public void forward(double power) {
+        if (!isInitialized || conveyorServo == null)
+            return;
+
+        power = Range.clip(power, 0.0, 1.0);
+        currentPower = power * MAX_CONVEYOR_SPEED;
+        conveyorServo.setPower(currentPower);
+        isRunning = currentPower > 0.05;
+    }
+
+    /**
+     * Start conveyor forward at maximum speed
+     */
+    public void forward() {
+        forward(1.0);
+    }
+
+    /**
+     * Reverse conveyor at specified power
+     * 
+     * @param power Power level (0.0 to 1.0, will be scaled to maxConveyorSpeed)
+     */
+    public void reverse(double power) {
+        if (!isInitialized || conveyorServo == null)
+            return;
+
+        power = Range.clip(power, 0.0, 1.0);
+        currentPower = -power * MAX_CONVEYOR_SPEED;
+        conveyorServo.setPower(currentPower);
+        isRunning = Math.abs(currentPower) > 0.05;
+    }
+
+    /**
+     * Reverse conveyor at maximum speed
+     */
+    public void reverse() {
+        reverse(1.0);
+    }
+
+    /**
+     * Stop the conveyor
+     */
+    public void stop() {
+        if (!isInitialized || conveyorServo == null)
+            return;
+
+        currentPower = 0.0;
+        conveyorServo.setPower(0.0);
+        isRunning = false;
+    }
+
+    /**
+     * Set conveyor power directly (-1.0 to 1.0)
+     * Negative = reverse, Positive = forward
+     * 
+     * @param power Power level (-1.0 to 1.0)
+     */
+    public void setPower(double power) {
+        if (!isInitialized || conveyorServo == null)
+            return;
+
+        power = Range.clip(power, -1.0, 1.0);
+        currentPower = power * MAX_CONVEYOR_SPEED;
+        conveyorServo.setPower(currentPower);
+        isRunning = Math.abs(currentPower) > 0.05;
+    }
+
+    // ==================== QUERY METHODS ====================
+
+    /**
+     * Check if conveyor is currently running
+     */
+    public boolean isRunning() {
+        return isRunning;
+    }
+
+    /**
+     * Get current conveyor power
+     */
+    public double getPower() {
+        return currentPower;
+    }
+
+    /**
+     * Check if conveyor is initialized
+     */
+    public boolean isInitialized() {
+        return isInitialized;
+    }
+
+    /**
+     * Get conveyor status as a string
+     */
+    public String getStatus() {
+        if (!isInitialized)
+            return "NOT INITIALIZED";
+        if (currentPower > 0.05)
+            return "FORWARD";
+        if (currentPower < -0.05)
+            return "REVERSE";
+        return "STOPPED";
+    }
+}
