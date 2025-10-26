@@ -1,0 +1,207 @@
+package org.firstinspires.ftc.teamcode.subsystems;
+
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
+
+/**
+ * StatusSubsystem - Manages status indicators and feedback
+ * 
+ * Responsibilities:
+ * - Control RGB light servo for visual feedback
+ * - Provide status indication (target detected, ready to fire, etc.)
+ * - Support different light colors/patterns for different states
+ */
+public class StatusSubsystem {
+
+    // ==================== CONFIGURATION PARAMETERS ====================
+
+    // RGB Light positions (servo-based RGB light strip controller)
+    public static final double LIGHT_OFF = 0.0;
+    public static final double LIGHT_YELLOW = 0.347; // Target detected
+    public static final double LIGHT_GREEN = 0.45; // Ready to fire
+    public static final double LIGHT_RED = 0.61; // Error/warning
+    public static final double LIGHT_BLUE = 0.78; // Manual mode
+
+    public static final String HARDWARE_NAME = "rgbLight";
+
+    // ==================== HARDWARE COMPONENTS ====================
+
+    private Servo rgbLight = null;
+    private boolean isInitialized = false;
+
+    // ==================== STATE VARIABLES ====================
+
+    private double currentPosition = 0.0;
+    private LightState currentState = LightState.OFF;
+
+    // ==================== LIGHT STATES ====================
+
+    public enum LightState {
+        OFF,
+        TARGET_DETECTED,
+        READY_TO_FIRE,
+        ERROR,
+        MANUAL_MODE
+    }
+
+    // ==================== CONSTRUCTOR ====================
+
+    /**
+     * Create a StatusSubsystem with default parameters
+     */
+    public StatusSubsystem() {
+        // Use default values
+    }
+
+    // ==================== INITIALIZATION ====================
+
+    /**
+     * Initialize the status subsystem
+     * 
+     * @param hardwareMap The robot's hardware map
+     * @return true if initialization successful
+     */
+    public boolean init(HardwareMap hardwareMap) {
+        try {
+            rgbLight = hardwareMap.get(Servo.class, HARDWARE_NAME);
+            rgbLight.setPosition(LIGHT_OFF);
+            currentPosition = LIGHT_OFF;
+            currentState = LightState.OFF;
+
+            isInitialized = true;
+            return true;
+
+        } catch (Exception e) {
+            isInitialized = false;
+            return false;
+        }
+    }
+
+    // ==================== CONTROL METHODS ====================
+
+    /**
+     * Set the light state
+     * 
+     * @param state The desired light state
+     */
+    public void setState(LightState state) {
+        if (!isInitialized || rgbLight == null)
+            return;
+
+        currentState = state;
+
+        switch (state) {
+            case OFF:
+                currentPosition = LIGHT_OFF;
+                break;
+            case TARGET_DETECTED:
+                currentPosition = LIGHT_YELLOW;
+                break;
+            case READY_TO_FIRE:
+                currentPosition = LIGHT_GREEN;
+                break;
+            case ERROR:
+                currentPosition = LIGHT_RED;
+                break;
+            case MANUAL_MODE:
+                currentPosition = LIGHT_BLUE;
+                break;
+        }
+
+        rgbLight.setPosition(currentPosition);
+    }
+
+    /**
+     * Turn light off
+     */
+    public void off() {
+        setState(LightState.OFF);
+    }
+
+    /**
+     * Indicate target detected (yellow)
+     */
+    public void targetDetected() {
+        setState(LightState.TARGET_DETECTED);
+    }
+
+    /**
+     * Indicate ready to fire (green)
+     */
+    public void readyToFire() {
+        setState(LightState.READY_TO_FIRE);
+    }
+
+    /**
+     * Indicate error or warning (red)
+     */
+    public void error() {
+        setState(LightState.ERROR);
+    }
+
+    /**
+     * Indicate manual mode (blue)
+     */
+    public void manualMode() {
+        setState(LightState.MANUAL_MODE);
+    }
+
+    /**
+     * Set light position directly (for custom colors)
+     * 
+     * @param position Servo position (0.0 to 1.0)
+     */
+    public void setPosition(double position) {
+        if (!isInitialized || rgbLight == null)
+            return;
+
+        currentPosition = position;
+        rgbLight.setPosition(position);
+    }
+
+    // ==================== QUERY METHODS ====================
+
+    /**
+     * Get current light state
+     */
+    public LightState getState() {
+        return currentState;
+    }
+
+    /**
+     * Get current servo position
+     */
+    public double getPosition() {
+        return currentPosition;
+    }
+
+    /**
+     * Check if status subsystem is initialized
+     */
+    public boolean isInitialized() {
+        return isInitialized;
+    }
+
+    /**
+     * Get light state as a string
+     */
+    public String getStatusString() {
+        if (!isInitialized)
+            return "NOT INITIALIZED";
+
+        switch (currentState) {
+            case OFF:
+                return "OFF";
+            case TARGET_DETECTED:
+                return "TARGET DETECTED (Yellow)";
+            case READY_TO_FIRE:
+                return "READY TO FIRE (Green)";
+            case ERROR:
+                return "ERROR (Red)";
+            case MANUAL_MODE:
+                return "MANUAL MODE (Blue)";
+            default:
+                return "UNKNOWN";
+        }
+    }
+}
