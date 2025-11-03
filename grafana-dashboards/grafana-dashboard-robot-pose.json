@@ -1,0 +1,144 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "X vs X Error",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "lengthin"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "single" }
+      },
+      "targets": [
+        {
+          "datasource": "InfluxDB",
+          "rawQuery": true,
+          "query": "SELECT mean(\"x\") FROM \"pose\" WHERE $timeFilter AND (\"subsystem\"='MecanumDrive') GROUP BY time($__interval) fill(null)",
+          "alias": "x",
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "datasource": "InfluxDB",
+          "rawQuery": true,
+          "query": "SELECT mean(\"xError\") FROM \"pose\" WHERE $timeFilter AND (\"subsystem\"='MecanumDrive') GROUP BY time($__interval) fill(null)",
+          "alias": "xError",
+          "refId": "B",
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Y vs Y Error",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 9 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "lengthin"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "single" }
+      },
+      "targets": [
+        {
+          "datasource": "InfluxDB",
+          "rawQuery": true,
+          "query": "SELECT mean(\"y\") FROM \"pose\" WHERE $timeFilter AND (\"subsystem\"='MecanumDrive') GROUP BY time($__interval) fill(null)",
+          "alias": "y",
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "datasource": "InfluxDB",
+          "rawQuery": true,
+          "query": "SELECT mean(\"yError\") FROM \"pose\" WHERE $timeFilter AND (\"subsystem\"='MecanumDrive') GROUP BY time($__interval) fill(null)",
+          "alias": "yError",
+          "refId": "B",
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Heading vs Heading Error",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 18 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "degree"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "single" }
+      },
+      "targets": [
+        {
+          "datasource": "InfluxDB",
+          "rawQuery": true,
+          "query": "SELECT mean(\"heading\") FROM \"pose\" WHERE $timeFilter AND (\"subsystem\"='MecanumDrive') GROUP BY time($__interval) fill(null)",
+          "alias": "heading",
+          "refId": "A",
+          "resultFormat": "time_series"
+        },
+        {
+          "datasource": "InfluxDB",
+          "rawQuery": true,
+          "query": "SELECT mean(\"headingError\") FROM \"pose\" WHERE $timeFilter AND (\"subsystem\"='MecanumDrive') GROUP BY time($__interval) fill(null)",
+          "alias": "headingError",
+          "refId": "B",
+          "resultFormat": "time_series"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["ftc", "mecanum", "pose"],
+  "templating": {
+    "list": [
+      {
+        "name": "subsystem",
+        "type": "constant",
+        "label": "Subsystem",
+        "query": "MecanumDrive",
+        "current": { "text": "MecanumDrive", "value": "MecanumDrive" },
+        "hide": 2
+      }
+    ]
+  },
+  "time": { "from": "now-15m", "to": "now" },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Robot Pose and Errors (MecanumDrive)",
+  "uid": null,
+  "version": 1
+}
+
+

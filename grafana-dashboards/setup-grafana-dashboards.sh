@@ -215,8 +215,17 @@ import_dashboard() {
         return 1
     fi
     
-    # Extract dashboard title from JSON file
-    local dashboard_title=$(grep -o '"title":"[^"]*"' "$dashboard_file" | head -1 | cut -d'"' -f4)
+    # Extract dashboard title from JSON file (top-level title only)
+    # Using jq avoids matching panel titles and handles formatting reliably
+    local dashboard_title=$(jq -r '.title // empty' "$dashboard_file" 2>/dev/null)
+    # Fallback: if title not found, use the provided dashboard_name or filename
+    if [ -z "$dashboard_title" ]; then
+        if [ -n "$dashboard_name" ]; then
+            dashboard_title="$dashboard_name"
+        else
+            dashboard_title=$(basename "$dashboard_file")
+        fi
+    fi
     
     # Check if dashboard already exists
     if check_dashboard_exists "$dashboard_title"; then
@@ -314,6 +323,10 @@ main() {
     
     if import_dashboard "grafana-dashboard-advanced-pd-tuning.json" "Advanced PD Tuning Dashboard"; then
         echo -e "${GREEN}✅ Advanced dashboard imported${NC}"
+    fi
+
+    if import_dashboard "grafana-dashboard-robot-pose.json" "Robot Pose Dashboard"; then
+        echo -e "${GREEN}✅ Robot Pose dashboard imported${NC}"
     fi
     
     # Success message

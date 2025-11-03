@@ -97,6 +97,7 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  * - Right Bumper: Hold to continuously fire launcher (releases balls one by
  * one)
  * - Y Button: Emergency stop all mechanisms (toggle)
+ * - Start/Options Button: Toggle between red and blue alliance AprilTag IDs
  *
  * SOFTWARE FLOW
  * ┌─────────────────────────────────────┐
@@ -163,6 +164,12 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     private static final double DRIVE_SPEED = 0.8;
     private static final double POWER_INCREMENT = 0.05;
     private static final double ANGLE_INCREMENT = 5.0;
+    
+    // AprilTag ID configuration for red and blue alliances
+    // Typical FTC games use tags 1-3 for red and 4-6 for blue
+    // Adjust these values based on your specific game's AprilTag layout
+    private static final int RED_TAG_ID = 1;  // Red alliance tag ID (or -1 for any red tag)
+    private static final int BLUE_TAG_ID = 4; // Blue alliance tag ID (or -1 for any blue tag)
 
     // ==================== STATE VARIABLES ====================
 
@@ -171,6 +178,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     private boolean autoAlignEnabled = false;
     private boolean emergencyStop = false;
     private boolean intakeConveyorToggle = false;
+    private boolean isRedAlliance = true; // Start with red alliance
 
     // Manual control values
     private double manualLauncherPower = 0.7;
@@ -180,6 +188,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     private boolean prevA = false;
     private boolean prevB = false;
     private boolean prevY = false;
+    private boolean prevStart = false;
     private boolean prevDpadUp = false;
     private boolean prevDpadDown = false;
     private boolean prevDpadLeft = false;
@@ -265,8 +274,8 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         // Configure Drive
         drive.init(hardwareMap);
 
-        // Configure Vision
-        vision.setDesiredTagId(-1); // Any tag
+        // Configure Vision - start with red alliance
+        vision.setDesiredTagId(isRedAlliance ? RED_TAG_ID : BLUE_TAG_ID);
         vision.init(hardwareMap);
 
         // Configure Intake
@@ -300,6 +309,10 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         boolean currentA = gamepad1.a;
         boolean currentB = gamepad1.b;
         boolean currentY = gamepad1.y;
+        // Use options button for start/options button on gamepad
+        // Note: Some gamepads use 'options', others might use 'start'
+        // If 'options' doesn't work, try 'gamepad1.start' instead
+        boolean currentStart = gamepad1.options;
         boolean currentDpadUp = gamepad1.dpad_up;
         boolean currentDpadDown = gamepad1.dpad_down;
         boolean currentDpadLeft = gamepad1.dpad_left;
@@ -318,6 +331,17 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         // Emergency stop with Y button (toggle)
         if (currentY && !prevY) {
             emergencyStop = !emergencyStop;
+        }
+
+        // Toggle between red and blue alliance AprilTag IDs with Start button
+        if (currentStart && !prevStart) {
+            isRedAlliance = !isRedAlliance;
+            if (vision != null) {
+                int newTagId = isRedAlliance ? RED_TAG_ID : BLUE_TAG_ID;
+                vision.setDesiredTagId(newTagId);
+                telemetry.addData("AprilTag Alliance", isRedAlliance ? "RED (Tag " + RED_TAG_ID + ")" : "BLUE (Tag " + BLUE_TAG_ID + ")");
+                telemetry.update();
+            }
         }
 
         // Manual adjustments (only when auto-aim is disabled)
@@ -344,6 +368,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         prevA = currentA;
         prevB = currentB;
         prevY = currentY;
+        prevStart = currentStart;
         prevDpadUp = currentDpadUp;
         prevDpadDown = currentDpadDown;
         prevDpadLeft = currentDpadLeft;
@@ -415,8 +440,8 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
             vision.update();
         }
 
-        // Update ballistics calculations if vision has target
-        if (vision != null && vision.hasTarget() && ballistics != null) {
+        // Update ballistics calculations if vision has target (skip when shooting to avoid vibrations affecting detection)
+        if (vision != null && vision.hasTarget() && ballistics != null && !gamepad1.right_bumper) {
             // Get camera-frame coordinates from vision (X = lateral, Y = forward)
             double cameraX = vision.getTargetX();
             double cameraY = vision.getTargetY();
@@ -461,16 +486,18 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
                 targetVelocity = outtake.rpmToBallVelocity(manualLauncherPower * outtake.PARAMS.MOTOR_MAX_RPM);
             }
 
-            // Set angle
-            outtake.setAngle(targetAngle);
+            // Set angle (skip when shooting to avoid vibrations affecting servo)
+            if (!gamepad1.right_bumper) {
+                outtake.setAngle(targetAngle);
+            }
 
             // Handle firing with velocity-based control
             boolean shouldFire = gamepad1.right_bumper;
             outtake.updateFiring(shouldFire, targetVelocity);
         }
 
-        // Update status light
-        if (status != null) {
+        // Update status light (skip when shooting to avoid frequent updates)
+        if (status != null && !gamepad1.right_bumper) {
             if (emergencyStop) {
                 status.error();
             } else if (autoAimEnabled && vision != null && vision.hasTarget() && ballistics != null
@@ -505,6 +532,11 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         telemetryDisplay.displayShootingParameters(autoAimEnabled, ballistics, manualLaunchAngle,
                 outtake.rpmToBallVelocity(manualLauncherPower * outtake.PARAMS.MOTOR_MAX_RPM), outtake, 30.0);
         telemetryDisplay.displayVisionStatus(vision);
+        
+        // Display current alliance selection
+        telemetry.addData("🎯 AprilTag Alliance", isRedAlliance ? 
+            String.format("RED (Tag %d)", RED_TAG_ID) : 
+            String.format("BLUE (Tag %d)", BLUE_TAG_ID));
 
         // Display detailed alignment telemetry if active
         if (alignment != null && vision != null) {

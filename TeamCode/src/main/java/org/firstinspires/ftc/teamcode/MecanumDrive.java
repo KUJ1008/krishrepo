@@ -41,6 +41,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.teamcode.subsystems.DataLogger;
 import org.firstinspires.ftc.teamcode.messages.DriveCommandMessage;
 import org.firstinspires.ftc.teamcode.messages.MecanumCommandMessage;
 import org.firstinspires.ftc.teamcode.messages.MecanumLocalizerInputsMessage;
@@ -50,6 +51,8 @@ import java.lang.Math;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 @Config
 public final class MecanumDrive {
@@ -60,31 +63,31 @@ public final class MecanumDrive {
         public RevHubOrientationOnRobot.LogoFacingDirection logoFacingDirection =
                 RevHubOrientationOnRobot.LogoFacingDirection.UP;
         public RevHubOrientationOnRobot.UsbFacingDirection usbFacingDirection =
-                RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
+                RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
 
         // drive model parameters
-        public double inPerTick = 23.78 / 12100;
-        public double lateralInPerTick = 0.001443641034311584;
-        public double trackWidthTicks = 6339.01513302672;
+        public double inPerTick = 0.0029547151; // 47.5 / 16076;
+        public double lateralInPerTick = 0.0020185534536006503; // 0.0021009185143947523;  // Did not exclude the points at the beginning of the graphs
+        public double trackWidthTicks = 4251.7004298677;
 
         // feedforward parameters (in tick units)
-        public double kS = 1.1468983696436612;
-        public double kV = 0.0003622582955759539;
-        public double kA = 0.0001;
+        public double kS = 1.2666591058578405;
+        public double kV = 0.0003756095385057641;
+        public double kA = 0.00005;
 
         // path profile parameters (in inches)
-        public double maxWheelVel = 25;
+        public double maxWheelVel = 50;
         public double minProfileAccel = -30;
-        public double maxProfileAccel = 25;
+        public double maxProfileAccel = 50;
 
         // turn profile parameters (in radians)
         public double maxAngVel = Math.PI; // shared with path
         public double maxAngAccel = Math.PI;
 
         // path controller gains
-        public double axialGain = 2.5;
-        public double lateralGain = 0.9;
-        public double headingGain = 2.0; // shared with turn
+        public double axialGain = 0.0;
+        public double lateralGain = 0.0;
+        public double headingGain = 0.0; // shared with turn
 
         public double axialVelGain = 0.0;
         public double lateralVelGain = 0.0;
@@ -249,6 +252,15 @@ public final class MecanumDrive {
         localizer = new ThreeDeadWheelLocalizer(hardwareMap, PARAMS.inPerTick, pose);
 
         FlightRecorder.write("MECANUM_PARAMS", PARAMS);
+
+		// Ensure DataLogger is initialized so pose logs are sent
+		try {
+			if (!org.firstinspires.ftc.teamcode.subsystems.DataLogger.isConnected()) {
+				org.firstinspires.ftc.teamcode.subsystems.DataLogger.init();
+			}
+		} catch (Exception _) {
+			// Ignore init/log errors to keep drive functional
+		}
     }
 
     public void setDrivePowers(PoseVelocity2d powers) {
@@ -344,6 +356,24 @@ public final class MecanumDrive {
             p.put("xError", error.position.x);
             p.put("yError", error.position.y);
             p.put("headingError (deg)", Math.toDegrees(error.heading.toDouble()));
+
+            // Log pose and error using DataLogger
+            try {
+                    Map<String, Object> fields = new HashMap<>();
+                    fields.put("x", localizer.getPose().position.x);
+                    fields.put("y", localizer.getPose().position.y);
+                    fields.put("heading", Math.toDegrees(localizer.getPose().heading.toDouble()));
+                    fields.put("xError", error.position.x);
+                    fields.put("yError", error.position.y);
+                    fields.put("headingError", Math.toDegrees(error.heading.toDouble()));
+
+                    Map<String, String> tags = new HashMap<>();
+                    tags.put("action", "FollowTrajectory");
+
+                    DataLogger.logTelemetry("MecanumDrive", "pose", fields, tags);
+            } catch (Exception _) {
+                    // Ignore logging errors to avoid impacting control loop
+            }
 
             // only draw when active; only one drive action should be active at a time
             Canvas c = p.fieldOverlay();
