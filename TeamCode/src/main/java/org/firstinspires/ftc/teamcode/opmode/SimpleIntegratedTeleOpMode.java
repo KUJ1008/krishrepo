@@ -168,8 +168,8 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     // AprilTag ID configuration for red and blue alliances
     // Typical FTC games use tags 1-3 for red and 4-6 for blue
     // Adjust these values based on your specific game's AprilTag layout
-    private static final int RED_TAG_ID = 1;  // Red alliance tag ID (or -1 for any red tag)
-    private static final int BLUE_TAG_ID = 4; // Blue alliance tag ID (or -1 for any blue tag)
+    private static final int RED_TAG_ID = 24;  // Red alliance tag ID (or -1 for any red tag)
+    private static final int BLUE_TAG_ID = 20; // Blue alliance tag ID (or -1 for any blue tag)
 
     // ==================== STATE VARIABLES ====================
 
@@ -289,6 +289,13 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
 
         // Configure Status
         status.init(hardwareMap);
+        if (status != null) {
+            if (isRedAlliance) {
+                status.redAlliance();
+            } else {
+                status.blueAlliance();
+            }
+        }
 
         // Configure Alignment
         alignment.init(hardwareMap);
@@ -341,6 +348,13 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
                 vision.setDesiredTagId(newTagId);
                 telemetry.addData("AprilTag Alliance", isRedAlliance ? "RED (Tag " + RED_TAG_ID + ")" : "BLUE (Tag " + BLUE_TAG_ID + ")");
                 telemetry.update();
+            }
+            if (status != null) {
+                if (isRedAlliance) {
+                    status.redAlliance();
+                } else {
+                    status.blueAlliance();
+                }
             }
         }
 
@@ -508,7 +522,11 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
             } else if (!autoAimEnabled) {
                 status.manualMode();
             } else {
-                status.off();
+                if (isRedAlliance) {
+                    status.redAlliance();
+                } else {
+                    status.blueAlliance();
+                }
             }
         }
     }

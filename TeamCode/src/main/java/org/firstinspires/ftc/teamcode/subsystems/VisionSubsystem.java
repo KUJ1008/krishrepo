@@ -30,7 +30,7 @@ public class VisionSubsystem {
 
     public static class Params {
         // Camera mounting
-        public double CAMERA_TILT_ANGLE_DEGREES = 30.0; // Camera tilted on ramp
+        public double CAMERA_TILT_ANGLE_DEGREES = 21.0; // Camera tilted on ramp
         public double CAMERA_TILT_ANGLE_RADIANS = Math.toRadians(CAMERA_TILT_ANGLE_DEGREES);
 
         // Camera settings

@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.Servo;
  * Responsibilities:
  * - Control RGB light servo for visual feedback
  * - Provide status indication (target detected, ready to fire, etc.)
- * - Support different light colors/patterns for different states
+ * - Indicate alliance selection and driver feedback cues with color states
  */
 public class StatusSubsystem {
 
@@ -17,10 +17,12 @@ public class StatusSubsystem {
 
     // RGB Light positions (servo-based RGB light strip controller)
     public static final double LIGHT_OFF = 0.0;
-    public static final double LIGHT_YELLOW = 0.347; // Target detected
-    public static final double LIGHT_GREEN = 0.45; // Ready to fire
-    public static final double LIGHT_RED = 0.61; // Error/warning
-    public static final double LIGHT_BLUE = 0.78; // Manual mode
+    public static final double LIGHT_YELLOW = 0.36; // Target detected
+    public static final double LIGHT_GREEN = 0.5; // Ready to fire
+    public static final double LIGHT_ORANGE = 0.3; // Error/warning
+    public static final double LIGHT_PURPLE = 0.72; // Manual mode
+    public static final double LIGHT_RED = 0.28; // Red alliance
+    public static final double LIGHT_BLUE = 0.8; // Blue alliance
 
     public static final String HARDWARE_NAME = "rgbLight";
 
@@ -41,7 +43,9 @@ public class StatusSubsystem {
         TARGET_DETECTED,
         READY_TO_FIRE,
         ERROR,
-        MANUAL_MODE
+        MANUAL_MODE,
+        RED_ALLIANCE,
+        BLUE_ALLIANCE
     }
 
     // ==================== CONSTRUCTOR ====================
@@ -101,9 +105,15 @@ public class StatusSubsystem {
                 currentPosition = LIGHT_GREEN;
                 break;
             case ERROR:
-                currentPosition = LIGHT_RED;
+                currentPosition = LIGHT_ORANGE;
                 break;
             case MANUAL_MODE:
+                currentPosition = LIGHT_PURPLE;
+                break;
+            case RED_ALLIANCE:
+                currentPosition = LIGHT_RED;
+                break;
+            case BLUE_ALLIANCE:
                 currentPosition = LIGHT_BLUE;
                 break;
         }
@@ -144,6 +154,20 @@ public class StatusSubsystem {
      */
     public void manualMode() {
         setState(LightState.MANUAL_MODE);
+    }
+
+    /**
+     * Indicate red alliance selection (red)
+     */
+    public void redAlliance() {
+        setState(LightState.RED_ALLIANCE);
+    }
+
+    /**
+     * Indicate blue alliance selection (blue)
+     */
+    public void blueAlliance() {
+        setState(LightState.BLUE_ALLIANCE);
     }
 
     /**
@@ -197,9 +221,13 @@ public class StatusSubsystem {
             case READY_TO_FIRE:
                 return "READY TO FIRE (Green)";
             case ERROR:
-                return "ERROR (Red)";
+                return "ERROR (Orange)";
             case MANUAL_MODE:
-                return "MANUAL MODE (Blue)";
+                return "MANUAL MODE (Purple)";
+            case RED_ALLIANCE:
+                return "RED ALLIANCE (Red)";
+            case BLUE_ALLIANCE:
+                return "BLUE ALLIANCE (Blue)";
             default:
                 return "UNKNOWN";
         }

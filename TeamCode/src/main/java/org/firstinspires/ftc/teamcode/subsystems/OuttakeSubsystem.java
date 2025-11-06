@@ -51,7 +51,7 @@ public class OuttakeSubsystem {
         // Launcher mounting
         public double MIN_LAUNCH_ANGLE_DEGREES = 30.0;
         public double MAX_LAUNCH_ANGLE_DEGREES = 66.0;
-        public double LAUNCHER_RAMP_ANGLE_DEGREES = 30.0; // Launcher mounted on 30° ramp
+        public double LAUNCHER_RAMP_ANGLE_DEGREES = 34.0; // Launcher mounted on 30° ramp
         public double LAUNCHER_FORWARD_OFFSET = 0.0; // inches from camera
         public double TARGET_HORIZONTAL_OFFSET = 0.0; // inches left/right
 
