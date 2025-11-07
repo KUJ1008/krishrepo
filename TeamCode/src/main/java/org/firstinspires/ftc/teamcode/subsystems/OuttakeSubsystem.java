@@ -35,9 +35,51 @@ public class OuttakeSubsystem {
         public double MOTOR_MAX_RPM = 6000.0;
         public double MAX_LAUNCHER_POWER = 1.0;
         public double MIN_LAUNCHER_POWER = 0.1;
-        public double VELOCITY_CALIBRATION_FACTOR = 1.5; // 50% boost
-        public double TARGET_RPM_PERCENTAGE = 0.95; // 70% of target RPM to consider "ready"
+        public double VELOCITY_CALIBRATION_FACTOR = 2; // % boost
+        public double TARGET_RPM_PERCENTAGE = 0.95; // % of target RPM to consider "ready"
         public long SPINUP_TIMEOUT_MS = 2000; // Maximum time to wait for motors to reach speed
+
+        // Launcher motor velocity PIDF (tuned for GoBILDA 6000 RPM motors on REV
+        // Control Hub)
+        //
+        // For the goBILDA 6000 RPM flywheel motors, the REV Control Hub uses a PIDF
+        // loop (run on-motor-controller) to hold whatever velocity you command:
+        //
+        //  - P / Proportional (Kp): compares target vs. measured RPM. Too low → sluggish
+        // correction; too high → oscillation or buzzing.
+        //
+        //  - I / Integral (Ki): accumulates any long-term error (useful if friction or
+        // battery sag keeps it below target). Start tiny; big values will wind up and
+        // slow recovery.
+        //
+        //  - D / Derivative (Kd): reacts to the rate of change; usually left at zero for
+        // shooters—our velocity sensor is quantized, so D often injects noise.
+        //
+        //  - F / Feed-forward (Kf): baseline voltage needed to spin at a given speed.
+        //
+        // Think of it as the open-loop “throttle” from 0→6000 RPM. If Kf is too small,
+        // the wheel can’t reach target even with PID; too big and it overshoots before
+        // PID reins it in.
+        //
+        // The controller first applies Kf × targetVel to get close, then trims with PID
+        // so the actual speed matches. When you load the wheel (ball contact), P and I
+        // spike motor output to maintain the setpoint. When the ball leaves, those
+        // terms drop so it doesn’t overshoot.
+        //
+        // Practical tuning sequence for these motors:
+        //
+        //  - Set Kf so the wheel, unloaded, lands near your desired RPM.
+        //  - Raise Kp until it corrects quickly but doesn’t oscillate.
+        //  - Add a little Ki only if there’s still a steady bias under load.
+        //  - Leave Kd at 0 unless you see ringing you can’t solve with Kp.
+        // 
+        // Log actual vs. target RPM while firing to validate; adjust the constants
+        // until the spike/settle behavior is acceptable.
+        public boolean USE_VELOCITY_PID = true;
+        public double VELOCITY_KP = 0.2;
+        public double VELOCITY_KI = 0.001;
+        public double VELOCITY_KD = 0.0;
+        public double VELOCITY_KF = 12;
 
         // Wheel specifications - GoBILDA Rhino Wheel
         public double WHEEL_DIAMETER_MM = 72.0; // 72mm diameter
@@ -98,6 +140,8 @@ public class OuttakeSubsystem {
 
     private double currentAngle = 45.0; // Degrees - will be set to params.minLaunchAngleDegrees on init
     private double currentServoPosition = 1.0; // Will be set to params.servoMinPosition on init
+    private double targetRPM = 0.0;
+    private double targetBallVelocity = 0.0;
 
     // ==================== CONSTRUCTOR ====================
 
@@ -135,6 +179,20 @@ public class OuttakeSubsystem {
 
             leftLauncherMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             rightLauncherMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+            if (PARAMS.USE_VELOCITY_PID) {
+                // Apply tuned velocity PIDF coefficients
+                leftLauncherMotor.setVelocityPIDFCoefficients(
+                        PARAMS.VELOCITY_KP,
+                        PARAMS.VELOCITY_KI,
+                        PARAMS.VELOCITY_KD,
+                        PARAMS.VELOCITY_KF);
+                rightLauncherMotor.setVelocityPIDFCoefficients(
+                        PARAMS.VELOCITY_KP,
+                        PARAMS.VELOCITY_KI,
+                        PARAMS.VELOCITY_KD,
+                        PARAMS.VELOCITY_KF);
+            }
 
             leftLauncherMotor.setPower(0.0);
             rightLauncherMotor.setPower(0.0);
@@ -207,25 +265,44 @@ public class OuttakeSubsystem {
         if (leftLauncherMotor == null || rightLauncherMotor == null)
             return;
 
-        // Convert required ball velocity to motor RPM
-        double requiredRPM = ballVelocityToRpm(requiredBallVelocity);
-        
-        // Convert RPM to motor velocity (ticks per second)
-        double targetVelocity = (requiredRPM * PARAMS.MOTOR_TICKS_PER_REV) / 60.0;
-        
-        // Set motor velocities
+        if (requiredBallVelocity <= 0.0) {
+            stopLauncherMotors();
+            targetRPM = 0.0;
+            targetBallVelocity = 0.0;
+            return;
+        }
+
+        // Convert required ball velocity to motor RPM and clamp to achievable range
+        double requiredRPM = Math.abs(ballVelocityToRpm(requiredBallVelocity));
+        double maxRPM = PARAMS.MOTOR_MAX_RPM * PARAMS.MAX_LAUNCHER_POWER;
+        double minRPM = PARAMS.MOTOR_MAX_RPM * PARAMS.MIN_LAUNCHER_POWER;
+        targetRPM = Range.clip(requiredRPM, 0.0, maxRPM);
+        if (!PARAMS.USE_VELOCITY_PID && targetRPM > 0.0) {
+            targetRPM = Math.max(targetRPM, minRPM);
+        }
+        targetBallVelocity = rpmToBallVelocity(targetRPM);
+
+        double targetVelocity = (targetRPM * PARAMS.MOTOR_TICKS_PER_REV) / 60.0;
         leftLauncherMotor.setVelocity(targetVelocity);
         rightLauncherMotor.setVelocity(targetVelocity);
+    }
+
+    private void stopLauncherMotors() {
+        if (leftLauncherMotor == null || rightLauncherMotor == null) {
+            return;
+        }
+
+        leftLauncherMotor.setVelocity(0.0);
+        rightLauncherMotor.setVelocity(0.0);
+        targetRPM = 0.0;
+        targetBallVelocity = 0.0;
     }
 
     /**
      * Stop the launcher motors
      */
     public void stop() {
-        if (leftLauncherMotor != null && rightLauncherMotor != null) {
-            leftLauncherMotor.setVelocity(0.0);
-            rightLauncherMotor.setVelocity(0.0);
-        }
+        stopLauncherMotors();
         pusherState = PusherState.IDLE;
         if (ballPusherServo != null) {
             ballPusherServo.setPosition(PARAMS.PUSHER_REST_POSITION);
@@ -247,8 +324,7 @@ public class OuttakeSubsystem {
         // If button released, go back to idle
         if (!shouldFire && pusherState != PusherState.IDLE) {
             pusherState = PusherState.IDLE;
-            leftLauncherMotor.setVelocity(0.0);
-            rightLauncherMotor.setVelocity(0.0);
+            stopLauncherMotors();
             ballPusherServo.setPosition(PARAMS.PUSHER_REST_POSITION);
             return;
         }
@@ -264,8 +340,7 @@ public class OuttakeSubsystem {
                     setVelocity(targetVelocity);
                 } else {
                     // Keep motors off when idle
-                    leftLauncherMotor.setVelocity(0.0);
-                    rightLauncherMotor.setVelocity(0.0);
+                    stopLauncherMotors();
                     ballPusherServo.setPosition(PARAMS.PUSHER_REST_POSITION);
                 }
                 break;
@@ -426,6 +501,23 @@ public class OuttakeSubsystem {
             return 0.0;
         double velocity = rightLauncherMotor.getVelocity();
         return Math.abs((velocity / PARAMS.MOTOR_TICKS_PER_REV) * 60.0);
+    }
+
+
+    /**
+     * Get current target RPM for launcher motors
+     */
+    public double getTargetRPM() {
+        return targetRPM;
+    }
+
+    /**
+     * Get current target ball velocity based on commanded RPM
+     * 
+     * @return Target ball velocity in inches per second
+     */
+    public double getTargetBallVelocity() {
+        return targetBallVelocity;
     }
 
 

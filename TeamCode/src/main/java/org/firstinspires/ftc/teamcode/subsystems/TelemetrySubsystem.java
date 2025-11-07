@@ -255,6 +255,8 @@ public class TelemetrySubsystem {
                         leftRPM, outtake.rpmToBallVelocity(leftRPM), speedIndicator);
                 telemetry.addData("  Right Motor", "%.0f RPM (%.1f in/s) %s",
                         rightRPM, outtake.rpmToBallVelocity(rightRPM), speedIndicator);
+                telemetry.addData("  Target", "%.0f RPM (%.1f in/s)",
+                        outtake.getTargetRPM(), outtake.getTargetBallVelocity());
                 telemetry.addData("  Ball Pusher", "%s", outtake.getPusherState());
                 telemetry.addData("    Position", "%.3f", outtake.getBallPusherPosition());
                 
@@ -296,7 +298,10 @@ public class TelemetrySubsystem {
             // Auto-aim values
             if (ballistics != null) {
                 telemetry.addData("─── Auto-Aim Values ───", "");
-                telemetry.addData("  Calc. Angle", FORMAT_ANGLE, ballistics.getCalculatedAngle());
+                telemetry.addData("  Angle Limits", "%.1f°–%.1f°",
+                        OuttakeSubsystem.PARAMS.MIN_LAUNCH_ANGLE_DEGREES,
+                        OuttakeSubsystem.PARAMS.MAX_LAUNCH_ANGLE_DEGREES);
+                telemetry.addData("  Calc. Angle (Clipped by Limits)", FORMAT_ANGLE, ballistics.getCalculatedAngle());
                 telemetry.addData("  Req. Velocity (w/ boost)", "%.1f in/s", ballistics.getRequiredVelocity());
                 telemetry.addData("  Req. Velocity (no boost)", "%.1f in/s", ballistics.getRequiredVelocityWithoutBoost());
                 telemetry.addData("  Target Distance", "%.2f inches", ballistics.getTargetDistance());
@@ -305,6 +310,7 @@ public class TelemetrySubsystem {
                 
                 // Debug values
                 telemetry.addData("─── Debug Values ───", "");
+                telemetry.addData("  Angle (deg)", "%.2f", ballistics.getCalculatedAngle());
                 telemetry.addData("  Angle (rad)", "%.4f", ballistics.getAngleRadians());
                 telemetry.addData("  Cos(θ)", "%.4f", ballistics.getCosTheta());
                 telemetry.addData("  Numerator", "%.2f", ballistics.getNumerator());
@@ -542,7 +548,7 @@ public class TelemetrySubsystem {
             } else {
                 return "✗ Disconnected";
             }
-        } catch (Exception _) {
+        } catch (Exception ignored) {
             return STATUS_OFFLINE;
         }
     }

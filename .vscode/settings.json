@@ -1,3 +1,11 @@
 {
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "liveServer.settings.root": "/concepts",
+    "liveServer.settings.ignoreFiles": [
+        "**/.git/**",
+        "**/.idea/**",
+        "**/.gradle/**",
+        "**/build/**",
+        "**/TeamCode/build/**"
+    ]
 }

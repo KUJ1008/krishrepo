@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.util.Range;
 
 /**
@@ -18,39 +19,40 @@ import com.qualcomm.robotcore.util.Range;
  * - minLauncherPower: Minimum launcher power (0.0 to 1.0)
  * - maxLauncherPower: Maximum launcher power (0.0 to 1.0)
  */
+@Config
 public class BallisticCalculator {
 
     // ==================== CONFIGURATION PARAMETERS ====================
 
     // Physics Constants
-    public static final double GRAVITY = 386.4; // inches/s² (32.2 ft/s² * 12)
+    public static double GRAVITY = 386.4; // inches/s² (32.2 ft/s² * 12)
 
     // Heights and Offsets
-    public static final double APRIL_TAG_HEIGHT_ABOVE_GROUND = 30.0; // inches (measured)
-    public static final double TARGET_HEIGHT_OFFSET = 15.0; // inches above AprilTag
-    public static final double LAUNCHER_HEIGHT_ABOVE_GROUND = 12.0; // inches
+    public static double APRIL_TAG_HEIGHT_ABOVE_GROUND = 30.0; // inches (measured)
+    public static double TARGET_HEIGHT_OFFSET = 15.0; // inches above AprilTag
+    public static double LAUNCHER_HEIGHT_ABOVE_GROUND = 12.0; // inches
 
     // Camera mounting
-    public static final double CAMERA_TILT_ANGLE_DEGREES = VisionSubsystem.PARAMS.CAMERA_TILT_ANGLE_DEGREES; // Camera tilted on ramp
-    public static final double CAMERA_TILT_ANGLE_RADIANS = VisionSubsystem.PARAMS.CAMERA_TILT_ANGLE_RADIANS;
+    public static double CAMERA_TILT_ANGLE_DEGREES = VisionSubsystem.PARAMS.CAMERA_TILT_ANGLE_DEGREES; // Camera tilted on ramp
+    public static double CAMERA_TILT_ANGLE_RADIANS = VisionSubsystem.PARAMS.CAMERA_TILT_ANGLE_RADIANS;
 
     // Launcher mounting
-    public static final double LAUNCHER_RAMP_ANGLE_DEGREES = OuttakeSubsystem.PARAMS.LAUNCHER_RAMP_ANGLE_DEGREES; // Ball launches off 30° ramp
-    public static final double LAUNCHER_FORWARD_OFFSET = OuttakeSubsystem.PARAMS.LAUNCHER_FORWARD_OFFSET; // inches from camera
-    public static final double TARGET_HORIZONTAL_OFFSET = OuttakeSubsystem.PARAMS.TARGET_HORIZONTAL_OFFSET; // inches left/right
+    public static double LAUNCHER_RAMP_ANGLE_DEGREES = OuttakeSubsystem.PARAMS.LAUNCHER_RAMP_ANGLE_DEGREES; // Ball launches off 30° ramp
+    public static double LAUNCHER_FORWARD_OFFSET = OuttakeSubsystem.PARAMS.LAUNCHER_FORWARD_OFFSET; // inches from camera
+    public static double TARGET_HORIZONTAL_OFFSET = OuttakeSubsystem.PARAMS.TARGET_HORIZONTAL_OFFSET; // inches left/right
 
     // Launcher Velocity Characteristics
     private double maxBallVelocity; // inches/s at full power (uncalibrated)
     private double minBallVelocity; // inches/s at min power (uncalibrated)
 
     // Trajectory Configuration
-    public static final double ARCH_BOOST_DEGREES = 15.0; // Extra angle for parabolic trajectory
+    public static double ARCH_BOOST_DEGREES = 15.0; // Extra angle for parabolic trajectory
     // Power boost for energy losses
-    public static final double POWER_BOOST_PER_ARCH_DEGREE = 0.01; // Additional boost per degree of arch
+    public static double POWER_BOOST_PER_ARCH_DEGREE = 0.01; // Additional boost per degree of arch
 
     // Angle Constraints
-    public static final double MIN_LAUNCH_ANGLE_DEGREES = OuttakeSubsystem.PARAMS.MIN_LAUNCH_ANGLE_DEGREES; // Lowest angle
-    public static final double MAX_LAUNCH_ANGLE_DEGREES = OuttakeSubsystem.PARAMS.MAX_LAUNCH_ANGLE_DEGREES; // Highest angle
+    public static double MIN_LAUNCH_ANGLE_DEGREES = OuttakeSubsystem.PARAMS.MIN_LAUNCH_ANGLE_DEGREES; // Lowest angle
+    public static double MAX_LAUNCH_ANGLE_DEGREES = OuttakeSubsystem.PARAMS.MAX_LAUNCH_ANGLE_DEGREES; // Highest angle
 
     // ==================== CALCULATED RESULTS ====================
 
@@ -90,10 +92,10 @@ public class BallisticCalculator {
      * @return true if target can be hit with current constraints
      */
     public boolean calculate(double cameraX, double cameraY) {
+        double robotX = cameraX; // Lateral unchanged
         // Transform camera Y to horizontal distance (camera tilted)
         double cosAngle = Math.cos(CAMERA_TILT_ANGLE_RADIANS);
         double robotY = cameraY * cosAngle; // Horizontal distance to target
-        double robotX = cameraX; // Lateral unchanged
 
         // Apply offsets
         double targetX = robotX + TARGET_HORIZONTAL_OFFSET;
@@ -111,7 +113,7 @@ public class BallisticCalculator {
         // Calculate launch angle with arch boost
         // Shooting upward - use steep angle for high arc
         double elevationRatio = targetElevation / targetDistance;
-        double baseAngle = CAMERA_TILT_ANGLE_DEGREES + elevationRatio * 15.0;
+        double baseAngle = CAMERA_TILT_ANGLE_DEGREES + elevationRatio * 15.0;  // nudge the angle up due to elevation ratio
         angleRadians = Math.toRadians(baseAngle + ARCH_BOOST_DEGREES);
 
         // Calculate required velocity using projectile motion equation

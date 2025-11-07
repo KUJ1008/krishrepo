@@ -132,7 +132,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Config
 @TeleOp(name = "🎮 IntegratedTeleOpMode", group = "Competition")
-//@Disabled
+@Disabled
 public class IntegratedTeleOpMode extends LinearOpMode {
 
     // FTC Dashboard

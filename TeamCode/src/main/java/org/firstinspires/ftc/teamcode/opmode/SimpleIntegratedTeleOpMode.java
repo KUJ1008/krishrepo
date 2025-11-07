@@ -184,6 +184,11 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     private double manualLauncherPower = 0.7;
     private double manualLaunchAngle = 45.0;
 
+    // Launcher target latching while firing
+    private boolean firingTargetLatched = false;
+    private double latchedTargetVelocity = 0.0;
+    private double latchedTargetAngle = 0.0;
+
     // Button edge detection
     private boolean prevA = false;
     private boolean prevB = false;
@@ -500,14 +505,29 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
                 targetVelocity = outtake.rpmToBallVelocity(manualLauncherPower * outtake.PARAMS.MOTOR_MAX_RPM);
             }
 
+            boolean shouldFire = gamepad1.right_bumper;
+
+            if (shouldFire && !firingTargetLatched) {
+                // Latch the commanded values at the moment we start firing
+                latchedTargetVelocity = targetVelocity;
+                latchedTargetAngle = targetAngle;
+                firingTargetLatched = true;
+            } else if (!shouldFire) {
+                // Update latch with latest values when not firing
+                latchedTargetVelocity = targetVelocity;
+                latchedTargetAngle = targetAngle;
+                firingTargetLatched = false;
+            }
+
+            double commandedVelocity = firingTargetLatched ? latchedTargetVelocity : targetVelocity;
+
             // Set angle (skip when shooting to avoid vibrations affecting servo)
-            if (!gamepad1.right_bumper) {
+            if (!shouldFire) {
                 outtake.setAngle(targetAngle);
             }
 
             // Handle firing with velocity-based control
-            boolean shouldFire = gamepad1.right_bumper;
-            outtake.updateFiring(shouldFire, targetVelocity);
+            outtake.updateFiring(shouldFire, commandedVelocity);
         }
 
         // Update status light (skip when shooting to avoid frequent updates)
@@ -544,11 +564,11 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         telemetryDisplay.displaySystemStatus(loopInterval, emergencyStop);
 
         telemetryDisplay.displayDriveStatus(DRIVE_SPEED, autoAlignEnabled, vision, autoAimEnabled,
-                alignment != null ? alignment.PARAMS.tolerance : 4.0,
-                alignment != null ? alignment.PARAMS.deadband : 3.5);
+                alignment != null ? alignment.PARAMS.tolerance : 0,
+                alignment != null ? alignment.PARAMS.deadband : 0);
         telemetryDisplay.displayBallHandling(intake, transfer, outtake, ballistics, intakeConveyorToggle);
         telemetryDisplay.displayShootingParameters(autoAimEnabled, ballistics, manualLaunchAngle,
-                outtake.rpmToBallVelocity(manualLauncherPower * outtake.PARAMS.MOTOR_MAX_RPM), outtake, 30.0);
+                outtake.rpmToBallVelocity(manualLauncherPower * outtake.PARAMS.MOTOR_MAX_RPM), outtake, outtake.PARAMS.LAUNCHER_RAMP_ANGLE_DEGREES);
         telemetryDisplay.displayVisionStatus(vision);
         
         // Display current alliance selection
