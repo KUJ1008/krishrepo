@@ -76,10 +76,14 @@ public class OuttakeSubsystem {
         // Log actual vs. target RPM while firing to validate; adjust the constants
         // until the spike/settle behavior is acceptable.
         public boolean USE_VELOCITY_PID = true;
-        public double VELOCITY_KP = 0.2;
-        public double VELOCITY_KI = 0.001;
-        public double VELOCITY_KD = 0.0;
-        public double VELOCITY_KF = 12;
+        public double LEFT_VELOCITY_KP = 0.2;
+        public double LEFT_VELOCITY_KI = 0.001;
+        public double LEFT_VELOCITY_KD = 0.0;
+        public double LEFT_VELOCITY_KF = 13;
+        public double RIGHT_VELOCITY_KP = 0.2;
+        public double RIGHT_VELOCITY_KI = 0.001;
+        public double RIGHT_VELOCITY_KD = 0.0;
+        public double RIGHT_VELOCITY_KF = 12.8;
 
         // Wheel specifications - GoBILDA Rhino Wheel
         public double WHEEL_DIAMETER_MM = 72.0; // 72mm diameter
@@ -183,15 +187,15 @@ public class OuttakeSubsystem {
             if (PARAMS.USE_VELOCITY_PID) {
                 // Apply tuned velocity PIDF coefficients
                 leftLauncherMotor.setVelocityPIDFCoefficients(
-                        PARAMS.VELOCITY_KP,
-                        PARAMS.VELOCITY_KI,
-                        PARAMS.VELOCITY_KD,
-                        PARAMS.VELOCITY_KF);
+                        PARAMS.LEFT_VELOCITY_KP,
+                        PARAMS.LEFT_VELOCITY_KI,
+                        PARAMS.LEFT_VELOCITY_KD,
+                        PARAMS.LEFT_VELOCITY_KF);
                 rightLauncherMotor.setVelocityPIDFCoefficients(
-                        PARAMS.VELOCITY_KP,
-                        PARAMS.VELOCITY_KI,
-                        PARAMS.VELOCITY_KD,
-                        PARAMS.VELOCITY_KF);
+                        PARAMS.RIGHT_VELOCITY_KP,
+                        PARAMS.RIGHT_VELOCITY_KI,
+                        PARAMS.RIGHT_VELOCITY_KD,
+                        PARAMS.RIGHT_VELOCITY_KF);
             }
 
             leftLauncherMotor.setPower(0.0);
