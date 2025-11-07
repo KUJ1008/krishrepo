@@ -114,6 +114,7 @@ public class OuttakeSubsystem {
         public double PUSHER_REST_POSITION = 0.8;
         public double PUSHER_PUSH_POSITION = 0.3;
         public double PUSHER_SAFETY_MARGIN = 1.0; // Safety margin for pusher timeout calculation
+        public long PUSHER_REST_EXTRA_TIME_MS = 800; // Additional dwell time at rest to let conveyor feed
     }
 
     public static Params PARAMS = new Params();
@@ -406,7 +407,7 @@ public class OuttakeSubsystem {
 
                 // Check if enough time has elapsed for servo to reach rest position
                 long restWaitTime = System.currentTimeMillis() - positionWaitStartTime;
-                if (restWaitTime >= calculatePusherTimeout()) {
+                if (restWaitTime >= calculateRestWaitTimeout()) {
                     // Servo should have physically reached rest position
                     // If button still held, cycle back to pushing (check speed first)
                     if (shouldFire && targetVelocity > 0) {
@@ -672,6 +673,10 @@ public class OuttakeSubsystem {
         double travelDegrees = travelRange * PARAMS.PUSHER_SERVO_RANGE_DEGREES; // 180° (0.6 × 300°)
         double baseTimeMs = (travelDegrees / 360.0) * timePerRevMs; // 750ms
         return (long) (baseTimeMs * PARAMS.PUSHER_SAFETY_MARGIN); // 975ms
+    }
+
+    private long calculateRestWaitTimeout() {
+        return calculatePusherTimeout() + PARAMS.PUSHER_REST_EXTRA_TIME_MS;
     }
 
     public double getMinLaunchAngleDegrees() {
