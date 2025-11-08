@@ -350,18 +350,18 @@ while opModeIsActive():
 cleanup()
 ```
 
-### 6.2 Driver Input → Actuation Path
+### 6.2 Driver Input -> Actuation Path
 ```mermaid
 flowchart LR
     gp[Gamepad Input] --> ctrl[handleControls]
     ctrl --> auto{Auto aim enabled?}
     auto -->|Yes| vision{Vision target available?}
-    vision -->|Yes| align[AlignmentController.calculate]
-    align --> driveCmd[drive.drive(forward, strafe, turn + correction)]
+    vision -->|Yes| align[Alignment controller]
+    align --> driveCmd[Drive command with correction]
     auto -->|No| driveCmd
     ctrl --> intake[Intake toggle or triggers]
     intake --> intakeSub[Intake & Transfer subsystems]
-    ctrl --> shooterAdj[Manual angle / power adjust]
+    ctrl --> shooterAdj[Manual angle or power adjust]
     shooterAdj --> shooterTarget[Outtake target values]
     ctrl --> statusCmd[Alliance switch / LED state]
 ```
@@ -410,7 +410,7 @@ flowchart TD
     lb -->|Yes| vision{Vision target present?}
     vision -->|No| reset
     vision -->|Yes| error[Compute bearing error]
-    error --> calc[alignment.calculate()]
+    error --> calc[Call alignment.calculate]
     calc --> addTurn[Add correction to turn axis]
     addTurn --> manualTurn
 ```
@@ -559,7 +559,7 @@ After hardware updates, the OpMode:
 
 ### 10.2 Safety Cutoffs
 - Gamepad `Y` toggles an emergency stop flag; when active, `updateSubsystems()` halts intake, transfer, and shooter subsystems and commands `StatusSubsystem.error()`.
-- Drive motors use BRAKE zero-power behavior; shooter velocity targets are clipped within safe RPM ranges and set to zero when commanded velocity <= 0.
+- Drive motors use BRAKE zero-power behavior; shooter velocity targets are clipped within safe RPM ranges and set to zero when commanded velocity ≤ 0.
 - Angle servo and pusher servo positions are clipped between defined min/max limits to avoid mechanical over-travel.
 - Alignment controller enforces deadband, tolerance, and acceleration limits to reduce aggressive corrections.
 
@@ -599,7 +599,7 @@ After hardware updates, the OpMode:
 - **Background Logging Thread**: `DataLogger` creates a single-threaded executor that asynchronously drains a `LinkedBlockingQueue<Point>` and writes batches of up to 50 points to InfluxDB every 100 ms. Queue operations are thread-safe via the blocking queue; the main loop simply enqueues data without waiting for I/O.
 - **Camera Configuration Waits**: During `VisionSubsystem.init`, the thread waits for VisionPortal to reach `STREAMING` state before applying exposure/focus settings, using `Thread.sleep(20)` polling. This occurs prior to starting the main loop, avoiding runtime blocking.
 - **Timing Constraints**:
-  - Drive/shot updates assume a <= 20 ms control period; telemetry reports the loop interval for quick detection of overruns.
+  - Drive/shot updates assume a ≤20 ms control period; telemetry reports the loop interval for quick detection of overruns.
   - Shooter state machine relies on `System.currentTimeMillis()` to manage servo dwell times, ensuring consistent cycle durations even with slight loop jitter.
   - `DataLogger` health checks run every 10 s inside the executor thread to verify connection status without impacting control loop timing.
 - **Synchronization**:
@@ -632,7 +632,7 @@ After hardware updates, the OpMode:
   - InfluxDB endpoint is configured with credentials (`admin/admin123`) for development. In competition environments, use secure passwords, isolate the logging network, or disable logging when external network exposure is not allowed.
   - Logging data primarily contains performance metrics—no personal data is stored.
 - **Secure Communications**:
-  - Telemetry and control operate over standard FTC DS <-> Robot Wi-Fi link; no additional encryption provided beyond network security.
+  - Telemetry and control operate over standard FTC DS ↔ Robot Wi-Fi link; no additional encryption provided beyond network security.
   - Dashboard HTTP traffic is unencrypted; avoid exposing outside controlled practice environments unless tunneled over secure channels.
 - **Operational Practices**:
   - Coordinate with event staff before enabling telemetry/logging networks; ensure auxiliary Wi-Fi devices comply with competition rules.
@@ -666,7 +666,7 @@ StatusSubsystem.[ready/manual/alliance]()
 - **Key Test Cases**:
   - `AlignmentController`: Validate PD controller output given known error sequences; confirm deadband, acceleration limiting, and derivative filtering behave as expected.
   - `BallisticCalculator`: Feed representative distances/elevations and assert reachability flag, angle limits, velocity bounds.
-  - `OuttakeSubsystem` conversions: Verify RPM <-> velocity conversions, servo mapping for min/max angle.
+  - `OuttakeSubsystem` conversions: Verify RPM ↔ velocity conversions, servo mapping for min/max angle.
   - `StatusSubsystem.LightState`: Ensure enum mapping to servo positions matches expected colors.
 - **Approach**: Incorporate small harness methods or console output tests during development, run on Control Hub in INIT mode while observing telemetry/logs.
 
