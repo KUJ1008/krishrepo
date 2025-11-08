@@ -35,7 +35,7 @@ public class OuttakeSubsystem {
         public double MOTOR_MAX_RPM = 6000.0;
         public double MAX_LAUNCHER_POWER = 1.0;
         public double MIN_LAUNCHER_POWER = 0.1;
-        public double VELOCITY_CALIBRATION_FACTOR = 1.85; // % boost
+        public double VELOCITY_CALIBRATION_FACTOR = 1.8; // % boost
         public double TARGET_RPM_PERCENTAGE = 0.95; // % of target RPM to consider "ready"
         public long SPINUP_TIMEOUT_MS = 2000; // Maximum time to wait for motors to reach speed
 
