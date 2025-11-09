@@ -459,6 +459,69 @@ After hardware updates, the OpMode:
 - **Projectile Solver**: Calculates required launch angle and velocity from target geometry, adds configurable arch boost (15°) to clear obstacles, clamps to servo and velocity limits.
 - **Pusher State Machine**: `SPINNING_UP → PUSHING → WAITING → RETURNING` with computed timeouts using servo RPM and range; ensures consistent feed timing.
 
+### 8.1 PD Alignment Overview
+- **Activation gating**: `calculate()` returns `0` until the controller is initialized and a target has been seen for enough consecutive frames, using `updateTargetDetectionStatus()` to debounce brief vision dropouts.
+```184:209:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/AlignmentController.java
+updateTargetDetectionStatus(aprilTagDetected);
+// If no target detected, reset and return zero correction
+if (!targetDetected) {
+    isActive = false;
+    return 0.0;
+}
+// ... existing code ...
+if (Math.abs(bearingError) <= PARAMS.deadband) {
+    lastError = bearingError;
+    lastUpdateTime = currentTime;
+    lastTurnCorrection = 0.0;
+    if (Math.abs(bearingError) <= PARAMS.tolerance) {
+        consecutiveAlignedFrames++;
+    }
+    return 0.0;
+}
+```
+- **Proportional term (`P`)**: scales the present heading error with `kp`, giving an immediate corrective torque that grows linearly with deviation.
+```228:233:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/AlignmentController.java
+double pTerm = PARAMS.kp * bearingError;
+double dTerm = PARAMS.kd * derivative;
+double rawCorrection = pTerm + dTerm;
+```
+- **Derivative term (`D`)**: estimates how quickly the error is changing to damp the motion. The controller measures the error delta over the loop time, filters it with an exponential moving average (`derivativeFilterAlpha`), then multiplies by `kd`.
+```213:226:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/AlignmentController.java
+double deltaTime = (currentTime - lastUpdateTime) / 1e9;
+// ... existing code ...
+double rawDerivative = (bearingError - lastError) / deltaTime;
+filteredDerivative = (PARAMS.derivativeFilterAlpha * rawDerivative) +
+        ((1.0 - PARAMS.derivativeFilterAlpha) * filteredDerivative);
+derivative = filteredDerivative;
+```
+- **Output shaping**: the PD sum is first clipped to `±maxTurnPower`, then passed through an acceleration limiter that caps how fast the command can change based on `maxAcceleration` and loop time.
+```233:247:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/AlignmentController.java
+rawCorrection = Range.clip(rawCorrection, -PARAMS.maxTurnPower, PARAMS.maxTurnPower);
+if (lastUpdateTime != 0 && deltaTime >= PARAMS.minDeltaTime && deltaTime <= PARAMS.maxDeltaTime) {
+    double maxDelta = PARAMS.maxAcceleration * deltaTime;
+    turnCorrection = Range.clip(
+            rawCorrection,
+            lastTurnCorrection - maxDelta,
+            lastTurnCorrection + maxDelta);
+}
+```
+- **Static friction compensation**: once the acceleration limit is applied, very small magnitudes are bumped up to `minTurnPower` to ensure the drivetrain actually starts turning.
+```249:252:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/AlignmentController.java
+if (Math.abs(turnCorrection) > 0 && Math.abs(turnCorrection) < PARAMS.minTurnPower) {
+    turnCorrection = Math.copySign(PARAMS.minTurnPower, turnCorrection);
+}
+```
+- **State bookkeeping**: after each loop the controller stores the latest error, timestamp, and issued correction and logs diagnostics for FTC Dashboard tuning and telemetry.
+```254:265:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/AlignmentController.java
+lastError = bearingError;
+lastUpdateTime = currentTime;
+lastTurnCorrection = turnCorrection;
+consecutiveAlignedFrames = 0;
+logPDControllerData(bearingError, derivative, pTerm, dTerm, rawCorrection, turnCorrection, deltaTime);
+```
+
+Together these steps yield a PD controller tailored for vision-based alignment: proportional action pulls the robot toward the tag, derivative damping brakes overshoot, while detection gating, deadband/tolerance windows, acceleration limiting, and minimum power thresholds keep the motion smooth, stable, and robust to sensor noise.
+
 ## 9. Configuration and Parameters
 - **Dashboard-Tunable Sets**:
   - Shooter (`OuttakeSubsystem.Params`): `LEFT/RIGHT_VELOCITY_KP/KI/KD/KF`, `MOTOR_MAX_RPM`, `MIN/MAX_LAUNCHER_POWER`, `SERVO_MIN/MAX_ANGLE_POSITION`, `LAUNCHER_RAMP_ANGLE_DEGREES`, `PUSHER_*` timing constants.
