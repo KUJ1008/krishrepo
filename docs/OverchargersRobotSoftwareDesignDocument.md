@@ -376,7 +376,7 @@ flowchart TD
     lb -->|Yes| vision{Vision target present?}
     vision -->|No| reset
     vision -->|Yes| error[Compute bearing error]
-    error --> calc[alignment.calculate()]
+    error --> calc[alignment.calculate]
     calc --> addTurn[Add correction to turn axis]
     addTurn --> manualTurn
 ```
