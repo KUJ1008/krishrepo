@@ -1,8 +1,6 @@
----
-title: Overchargers Robot Software Design Document
----
-
 # Overchargers Robot Software Design Document
+
+> Companion to `Overchargers Robot Hardware Design Document`. Refer there for chassis, mechanism, and electrical design details complementing the software architecture described here.
 
 ## 1. Introduction
 
@@ -18,6 +16,7 @@ The content covers the LinearOpMode-based `SimpleIntegratedTeleOpMode`, all supp
 - VisionPortal AprilTag processor documentation.
 - TeamCode repository subsystems under `org.firstinspires.ftc.teamcode.subsystems`.
 - InfluxDB/Grafana setup described in the project `README.md`.
+- Overchargers Robot Hardware Design Document (`docs/OverchargersRobotHardwareDesignDocument.md`).
 
 ### 1.4 Definitions and Acronyms
 - **FTC** – FIRST Tech Challenge.
