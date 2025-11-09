@@ -1,11 +1,15 @@
 # Overchargers Robot Hardware Design Document
 
+Project: FTC Team 26886 – The Overchargers
+Season: 2025 Decode
+Revision: 1.0
+
 > Companion to `Overchargers Robot Software Design Document`. See that document for software architecture, control algorithms, and telemetry/logging flows.
 
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document captures the physical architecture, mechanisms, electronics, and maintenance considerations for the Overchargers FTC robot used in the Decode season. It provides builders, mentors, and software collaborators with a shared reference for how the robot is constructed and how subsystems are expected to behave mechanically.
+This document defines the hardware architecture, mechanical design, electrical systems, and maintenance standards for the Overchargers FTC robot. It provides a shared reference for builders, mentors, software developers, and inspectors to ensure consistency across design, fabrication, testing, and operation.
 
 ### 1.2 Scope
 - In scope: drivetrain, intake, transfer, launcher, sensor suite, control electronics, wiring, pneumatics (if any), structural layout, service procedures, bill of materials.
