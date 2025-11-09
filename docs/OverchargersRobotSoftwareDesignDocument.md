@@ -31,63 +31,29 @@ The content covers the LinearOpMode-based `SimpleIntegratedTeleOpMode`, all supp
 ## 2. System Overview
 The system delivers a single-driver experience that blends manual control with automation for intake, transfer, alignment, and shooting so the robot can score AprilTag-referenced targets quickly and reliably. Its primary users are the FTC driver and operator using standard gamepad inputs while monitoring feedback through the Driver Station app and FTC Dashboard; mentors and developers tune behavior via dashboard-configurable parameters, subsystem APIs, and analytics dashboards fed by InfluxDB/Grafana. The software runs on a REV Control Hub executing the FTC SDK (v8.x) and driving REV Expansion Hub peripherals, a GoBILDA mecanum drivetrain, dual flywheel launchers with angle servos, Logitech/FTC-class gamepad controllers, and a VisionPortal-compatible HD USB webcam. Within the broader competition software ecosystem, this TeleOp complements autonomous routines, diagnostic utilities, and data analysis tools, and its modular subsystems act as reusable components for other OpModes.
 
+The architecture follows a layered design with a procedural control loop at the top and modular subsystems underneath. `SimpleIntegratedTeleOpMode` forms the presentation/coordination layer: it reads gamepad inputs, manages mode state (auto-aim, alignment, emergency stop), and sequences subsystem calls roughly every 20 ms. Beneath it, cohesive subsystem modules encapsulate hardware-specific logic: the Drive, Intake, Transfer, Outtake, Vision, Status, and Telemetry subsystems expose high-level APIs while hiding device configuration and state machines. Supporting utilities such as `AlignmentController`, `BallisticCalculator`, and `DataLogger` act as service components providing control algorithms, physics calculations, and asynchronous telemetry persistence. This layered, service-assisted design keeps hardware access localized while allowing the OpMode to orchestrate behavior procedurally.
+
 ### High-Level Architecture Diagram
 ```mermaid
 graph LR
     Gamepad((FTC Driver Station<br/>Gamepad Inputs)) -->|Commands| TeleOp[SimpleIntegrated<br/>TeleOpMode]
     TeleOp -->|Drive Vectors| DriveSubsystem
-    TeleOp -->|Intake / Conveyor Commands| IntakeSubsystem
-    TeleOp -->|Intake / Conveyor Commands| TransferSubsystem
-    TeleOp -->|Angle & Velocity Targets| OuttakeSubsystem
-    TeleOp -->|Bearing / Pose| VisionSubsystem
-    VisionSubsystem -->|Target Pose| TeleOp
-    TeleOp -->|Alignment Error| AlignmentController
+    TeleOp -->|Intake Commands| IntakeSubsystem
+    TeleOp -->|Conveyor Commands| TransferSubsystem
+    TeleOp -->|Shooter Commands & State| OuttakeSubsystem
+    TeleOp -->|Vision Update Requests| VisionSubsystem
+    VisionSubsystem -->|Pose Data| BallisticCalculator
+    VisionSubsystem -->|Bearing Error| AlignmentController
+    VisionSubsystem -->|Target Detection| StatusSubsystem
+    TeleOp -->|Alignment Commands| AlignmentController
     AlignmentController -->|Turn Correction| DriveSubsystem
-    TeleOp -->|Trajectory Inputs| BallisticCalculator
+    TeleOp -->|Trajectory Solve Request| BallisticCalculator
+    BallisticCalculator -->|Calculated Angle & Velocity| OuttakeSubsystem
     TeleOp -->|Status Updates| StatusSubsystem
     TeleOp -->|Telemetry Payloads| TelemetrySubsystem
     TelemetrySubsystem -->|Dashboard & DS| Dashboard[(FTC Dashboard<br/>Driver Station)]
     TeleOp -->|Metrics| DataLogger
     DataLogger -->|Time-Series Data| InfluxDB[(InfluxDB / Grafana)]
-```
-
-## 3. System Architecture
-The software follows a layered architecture with a procedural control loop at the top and modular subsystems underneath. `SimpleIntegratedTeleOpMode` forms the presentation/coordination layer: it reads gamepad inputs, manages mode state (auto-aim, alignment, emergency stop), and sequences subsystem calls roughly every 20 ms. Beneath it, cohesive subsystem modules encapsulate hardware-specific logic: the Drive, Intake, Transfer, Outtake, Vision, Status, and Telemetry subsystems expose high-level APIs while hiding device configuration and state machines. Supporting utilities such as `AlignmentController`, `BallisticCalculator`, and `DataLogger` act as service components providing control algorithms, physics calculations, and asynchronous telemetry persistence. This layered, service-assisted design keeps hardware access localized while allowing the OpMode to orchestrate behavior procedurally.
-
-### Component Diagram
-```mermaid
-graph TD
-    subgraph OpMode Layer
-        TeleOp[SimpleIntegrated TeleOp Mode]
-    end
-    subgraph Subsystem Layer
-        Drive[DriveSubsystem]
-        Intake[IntakeSubsystem]
-        Transfer[TransferSubsystem]
-        Outtake[OuttakeSubsystem]
-        Vision[VisionSubsystem]
-        Status[StatusSubsystem]
-        Telemetry[TelemetrySubsystem]
-    end
-    subgraph Services & Utilities
-        Align[AlignmentController]
-        Ballistics[BallisticCalculator]
-        Logger[DataLogger]
-    end
-    TeleOp --> Drive
-    TeleOp --> Intake
-    TeleOp --> Transfer
-    TeleOp --> Outtake
-    TeleOp --> Vision
-    TeleOp --> Status
-    TeleOp --> Telemetry
-    TeleOp --> Align
-    TeleOp --> Ballistics
-    TeleOp --> Logger
-    Vision --> Ballistics
-    Align --> Drive
-    Ballistics --> Outtake
-    Telemetry --> Logger
 ```
 
 ### External Interfaces
