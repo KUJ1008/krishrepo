@@ -299,7 +299,7 @@ sequenceDiagram
 ## 6. Control Logic and Flow
 
 ### 6.1 Main Loop Scheduler
-The LinearOpMode executes a cooperative loop at approximately 50 Hz. Each iteration processes inputs, propagates decisions to subsystems, then publishes telemetry, keeping the control cycle deterministic.
+The LinearOpMode executes a cooperative loop at approximately 20 Hz. Each iteration processes inputs, propagates decisions to subsystems, then publishes telemetry, keeping the control cycle deterministic.
 
 ```pseudo
 initializeSubsystems()
@@ -323,7 +323,7 @@ flowchart LR
     ctrl --> auto{Auto aim enabled?}
     auto -->|Yes| vision{Vision target available?}
     vision -->|Yes| align[AlignmentController.calculate]
-    align --> driveCmd[drive.drive(forward, strafe, turn + correction)]
+    align --> driveCmd[drive.drive with correction]
     auto -->|No| driveCmd
     ctrl --> intake[Intake toggle or triggers]
     intake --> intakeSub[Intake & Transfer subsystems]
