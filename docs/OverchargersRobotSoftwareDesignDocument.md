@@ -350,18 +350,18 @@ while opModeIsActive():
 cleanup()
 ```
 
-### 6.2 Driver Input -> Actuation Path
+### 6.2 Driver Input → Actuation Path
 ```mermaid
 flowchart LR
     gp[Gamepad Input] --> ctrl[handleControls]
     ctrl --> auto{Auto aim enabled?}
     auto -->|Yes| vision{Vision target available?}
-    vision -->|Yes| align[Alignment controller]
-    align --> driveCmd[Drive command with correction]
+    vision -->|Yes| align[AlignmentController.calculate]
+    align --> driveCmd[drive.drive(forward, strafe, turn + correction)]
     auto -->|No| driveCmd
     ctrl --> intake[Intake toggle or triggers]
     intake --> intakeSub[Intake & Transfer subsystems]
-    ctrl --> shooterAdj[Manual angle or power adjust]
+    ctrl --> shooterAdj[Manual angle / power adjust]
     shooterAdj --> shooterTarget[Outtake target values]
     ctrl --> statusCmd[Alliance switch / LED state]
 ```
@@ -410,7 +410,7 @@ flowchart TD
     lb -->|Yes| vision{Vision target present?}
     vision -->|No| reset
     vision -->|Yes| error[Compute bearing error]
-    error --> calc[Call alignment.calculate]
+    error --> calc[alignment.calculate()]
     calc --> addTurn[Add correction to turn axis]
     addTurn --> manualTurn
 ```

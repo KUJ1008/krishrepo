@@ -1,6 +1,6 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
-    "liveServer.settings.root": "/concepts",
+    "liveServer.settings.root": "/docs",
     "liveServer.settings.ignoreFiles": [
         "**/.git/**",
         "**/.idea/**",
