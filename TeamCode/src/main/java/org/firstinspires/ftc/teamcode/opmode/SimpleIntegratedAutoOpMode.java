@@ -184,19 +184,19 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 return builder
                         .setReversed(false)
                         .strafeTo(new Vector2d(-30, -30))
-                        .afterDisp(0, shooter.get())
+                        .stopAndAdd(shooter.get())
                         .setReversed(true)
                         .strafeToLinearHeading(new Vector2d(-12, -30), Math.toRadians(90))
                         .strafeTo(new Vector2d(-12, -45))
                         .setReversed(false)
                         .strafeToLinearHeading(new Vector2d(-30, -30), Math.toRadians(234))
-                        .afterDisp(0, shooter.get())
+                        .stopAndAdd(shooter.get())
                         .setReversed(true)
                         .strafeToLinearHeading(new Vector2d(12, -30), Math.toRadians(90))
                         .strafeTo(new Vector2d(12, -45))
                         .setReversed(false)
                         .strafeToLinearHeading(new Vector2d(-30, -30), Math.toRadians(234))
-                        .afterDisp(0, shooter.get())
+                        .stopAndAdd(shooter.get())
                         .build();
             }
         },
@@ -206,13 +206,13 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     TrajectoryActionBuilder builder, Supplier<Action> shooter) {
                 return builder
                         .strafeToLinearHeading(new Vector2d(35, -30), Math.toRadians(90))
-                        .afterDisp(0, shooter.get())
+                        .stopAndAdd(shooter.get())
                         .strafeTo(new Vector2d(35, -45))
                         .strafeToLinearHeading(new Vector2d(56, -15), Math.toRadians(210))
                         .strafeToLinearHeading(new Vector2d(56, -56), Math.toRadians(100))
                         .strafeTo(new Vector2d(60, -56))
                         .strafeToLinearHeading(new Vector2d(56, -15), Math.toRadians(210))
-                        .afterDisp(0, shooter.get())
+                        .stopAndAdd(shooter.get())
                         .build();
             }
         };
