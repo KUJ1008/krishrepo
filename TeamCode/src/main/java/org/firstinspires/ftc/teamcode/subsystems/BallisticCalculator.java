@@ -97,6 +97,9 @@ public class BallisticCalculator {
         double cosAngle = Math.cos(CAMERA_TILT_ANGLE_RADIANS);
         double robotY = cameraY * cosAngle; // Horizontal distance to target
 
+        // Determine arch boost based on distance
+        double archBoostDegrees = (robotY < 100.0) ? 30.0 : ARCH_BOOST_DEGREES;
+
         // Apply offsets
         double targetX = robotX + TARGET_HORIZONTAL_OFFSET;
         double targetY = robotY + LAUNCHER_FORWARD_OFFSET;
@@ -114,7 +117,7 @@ public class BallisticCalculator {
         // Shooting upward - use steep angle for high arc
         double elevationRatio = targetElevation / targetDistance;
         double baseAngle = CAMERA_TILT_ANGLE_DEGREES + elevationRatio * 15.0;  // nudge the angle up due to elevation ratio
-        angleRadians = Math.toRadians(baseAngle + ARCH_BOOST_DEGREES);
+        angleRadians = Math.toRadians(baseAngle + archBoostDegrees);
 
         // Calculate required velocity using projectile motion equation
         cosTheta = Math.cos(angleRadians);
@@ -133,8 +136,8 @@ public class BallisticCalculator {
 
         // Apply arch boost to required velocity for high trajectory
         double velocityBoost = 1.0;
-        if (ARCH_BOOST_DEGREES > 0) {
-            velocityBoost += (ARCH_BOOST_DEGREES * POWER_BOOST_PER_ARCH_DEGREE);
+        if (archBoostDegrees > 0) {
+            velocityBoost += (archBoostDegrees * POWER_BOOST_PER_ARCH_DEGREE);
         }
         requiredVelocity *= velocityBoost;
 

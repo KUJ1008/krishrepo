@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
@@ -154,19 +155,15 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         String label = selectedPath.getLabel();
         logPhase("Trajectory", "Executing " + label);
         try {
-            Actions.runBlocking(buildIntegratedPath());
+            drive.updatePoseEstimate();
+            TrajectoryActionBuilder builder = drive.actionBuilder(drive.localizer.getPose());
+            Action action = selectedPath.buildTrajectory(builder, this::shootAction);
+            Actions.runBlocking(action);
         } catch (RuntimeException e) {
             telemetryDisplay.addData("Trajectory Error", e.getMessage());
             telemetryDisplay.update();
         }
         logPhase("Trajectory", label + " complete");
-    }
-
-    private com.acmerobotics.roadrunner.Action buildIntegratedPath() {
-        drive.updatePoseEstimate();
-        TrajectoryActionBuilder builder = drive.actionBuilder(drive.localizer.getPose());
-
-        return selectedPath.buildTrajectory(builder, this::shootAction);
     }
 
     private com.acmerobotics.roadrunner.Action shootAction() {
@@ -182,8 +179,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
     private enum PathSpec {
         PATH_ONE("Path 1 (Left Field)", new Pose2d(-49.0, -49.0, Math.toRadians(234.0))) {
             @Override
-            com.acmerobotics.roadrunner.Action buildTrajectory(
-                    TrajectoryActionBuilder builder, Supplier<com.acmerobotics.roadrunner.Action> shooter) {
+            Action buildTrajectory(
+                    TrajectoryActionBuilder builder, Supplier<Action> shooter) {
                 return builder
                         .setReversed(false)
                         .strafeTo(new Vector2d(-30, -30))
@@ -205,8 +202,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         },
         PATH_TWO("Path 2 (Right Field)", new Pose2d(56.0, -15.0, Math.toRadians(210.0))) {
             @Override
-            com.acmerobotics.roadrunner.Action buildTrajectory(
-                    TrajectoryActionBuilder builder, Supplier<com.acmerobotics.roadrunner.Action> shooter) {
+            Action buildTrajectory(
+                    TrajectoryActionBuilder builder, Supplier<Action> shooter) {
                 return builder
                         .strafeToLinearHeading(new Vector2d(35, -30), Math.toRadians(90))
                         .afterDisp(0, shooter.get())
@@ -248,7 +245,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
         abstract com.acmerobotics.roadrunner.Action buildTrajectory(
                 TrajectoryActionBuilder builder,
-                Supplier<com.acmerobotics.roadrunner.Action> shooter);
+                Supplier<Action> shooter);
     }
 
     private class ShootAction implements com.acmerobotics.roadrunner.Action {
@@ -256,6 +253,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         private long startTime;
         private long resetStartTime;
         private boolean hasFired;
+        private boolean hasCompletedCycle;
+        private long cycleCompleteTime;
         private double requestedVelocity = 0.0;
         private double requestedAngle = SHOOTER_ANGLE_DEG;
         private boolean usingBallistics = false;
@@ -278,6 +277,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     }
                     startTime = System.currentTimeMillis();
                     hasFired = false;
+                    hasCompletedCycle = false;
+                    cycleCompleteTime = 0;
                     phase = Phase.RUNNING;
                     break;
 
@@ -287,8 +288,22 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         hasFired = true;
                     }
 
+                    // Check if pusher has completed a full cycle (reached WAITING_AT_REST state)
+                    // This indicates the ball has been pushed and the pusher is returning
+                    String pusherState = outtake.getPusherState();
+                    if (hasFired && "WAITING_AT_REST".equals(pusherState) && !hasCompletedCycle) {
+                        hasCompletedCycle = true;
+                        cycleCompleteTime = System.currentTimeMillis();
+                    }
+
                     boolean timedOut = System.currentTimeMillis() - startTime >= SHOOT_TIMEOUT_MS;
-                    if ((hasFired && !outtake.isFiring()) || timedOut) {
+                    // Wait for cycle to complete AND pusher to return to IDLE, or timeout
+                    // Add extra time after cycle completion to ensure ball is fully released
+                    boolean cycleCompleteAndIdle = hasCompletedCycle && 
+                        !outtake.isFiring() && 
+                        (System.currentTimeMillis() - cycleCompleteTime >= SHOOT_RELEASE_MS);
+                    
+                    if (cycleCompleteAndIdle || timedOut) {
                         resetStartTime = System.currentTimeMillis();
                         phase = Phase.RESET;
                     }

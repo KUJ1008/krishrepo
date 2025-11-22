@@ -30,14 +30,14 @@ public class VisionSubsystem {
 
     public static class Params {
         // Camera mounting
-        public double CAMERA_TILT_ANGLE_DEGREES = 21.0; // Camera tilted on ramp
+        public double CAMERA_TILT_ANGLE_DEGREES = 20.0; // Camera tilted on ramp
         public double CAMERA_TILT_ANGLE_RADIANS = Math.toRadians(CAMERA_TILT_ANGLE_DEGREES);
 
         // Camera settings
         public int CAMERA_WIDTH = 640;
         public int CAMERA_HEIGHT = 480;
-        public int EXPOSURE_MS = 6;
-        public int GAIN = 250;
+        public int EXPOSURE_MS = 32;
+        public int GAIN = 320;
         public int FOCUS_LENGTH = 50; // For medium distance AprilTag detection
 
         // Vision Processing Configuration
