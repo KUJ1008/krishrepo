@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.Range;
 
 /**
@@ -115,6 +116,11 @@ public class OuttakeSubsystem {
         public double PUSHER_PUSH_POSITION = 0.3;
         public double PUSHER_SAFETY_MARGIN = 1.0; // Safety margin for pusher timeout calculation
         public long PUSHER_REST_EXTRA_TIME_MS = 800; // Additional dwell time at rest to let conveyor feed
+
+        // Voltage compensation - compensates for battery voltage variations
+        // Robot shoots correctly at 12.5V-12.7V, so we use 12.6V as reference
+        public double REFERENCE_VOLTAGE = 12.6; // Voltage at which shooting is calibrated
+        public boolean ENABLE_VOLTAGE_COMPENSATION = true; // Enable/disable voltage compensation
     }
 
     public static Params PARAMS = new Params();
@@ -125,6 +131,7 @@ public class OuttakeSubsystem {
     private DcMotorEx rightLauncherMotor = null;
     private Servo angleServo = null;
     private Servo ballPusherServo = null;
+    private VoltageSensor voltageSensor = null;
     private boolean isInitialized = false;
 
     // ==================== STATE VARIABLES ====================
@@ -226,6 +233,15 @@ public class OuttakeSubsystem {
             success = false;
         }
 
+        // Initialize voltage sensor for voltage compensation
+        // Note: Voltage sensor is optional - subsystem will work without it, just without compensation
+        try {
+            voltageSensor = hardwareMap.voltageSensor.iterator().next();
+        } catch (Exception e) {
+            // Voltage sensor not critical - subsystem will work without compensation
+            // Don't set success = false here, as the subsystem can still function
+        }
+
         isInitialized = success && (leftLauncherMotor != null) && (rightLauncherMotor != null);
         return isInitialized;
     }
@@ -263,6 +279,7 @@ public class OuttakeSubsystem {
 
     /**
      * Set launcher velocity directly from required ball velocity
+     * Applies voltage compensation to maintain consistent launch velocity across battery voltages
      * 
      * @param requiredBallVelocity Required ball velocity in inches per second
      */
@@ -277,8 +294,20 @@ public class OuttakeSubsystem {
             return;
         }
 
+        // Apply voltage compensation if enabled
+        double compensatedBallVelocity = requiredBallVelocity;
+        if (PARAMS.ENABLE_VOLTAGE_COMPENSATION && voltageSensor != null) {
+            double currentVoltage = voltageSensor.getVoltage();
+            if (currentVoltage > 0) {
+                // Compensate: higher voltage = reduce target velocity proportionally
+                // Formula: compensated = target * (reference / actual)
+                // At 13V with 12.6V reference: compensated = target * (12.6/13.0) = target * 0.969
+                compensatedBallVelocity = requiredBallVelocity * (PARAMS.REFERENCE_VOLTAGE / currentVoltage);
+            }
+        }
+
         // Convert required ball velocity to motor RPM and clamp to achievable range
-        double requiredRPM = Math.abs(ballVelocityToRpm(requiredBallVelocity));
+        double requiredRPM = Math.abs(ballVelocityToRpm(compensatedBallVelocity));
         double maxRPM = PARAMS.MOTOR_MAX_RPM * PARAMS.MAX_LAUNCHER_POWER;
         double minRPM = PARAMS.MOTOR_MAX_RPM * PARAMS.MIN_LAUNCHER_POWER;
         targetRPM = Range.clip(requiredRPM, 0.0, maxRPM);
@@ -685,6 +714,27 @@ public class OuttakeSubsystem {
 
     public double getMaxLaunchAngleDegrees() {
         return PARAMS.MAX_LAUNCH_ANGLE_DEGREES;
+    }
+
+    /**
+     * Get current battery voltage
+     * 
+     * @return Current battery voltage in volts, or 0.0 if voltage sensor not available
+     */
+    public double getBatteryVoltage() {
+        if (voltageSensor != null) {
+            return voltageSensor.getVoltage();
+        }
+        return 0.0;
+    }
+
+    /**
+     * Check if voltage compensation is active
+     * 
+     * @return true if voltage compensation is enabled and voltage sensor is available
+     */
+    public boolean isVoltageCompensationActive() {
+        return PARAMS.ENABLE_VOLTAGE_COMPENSATION && voltageSensor != null;
     }
 
 }
