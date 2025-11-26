@@ -425,9 +425,15 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
             return;
         }
 
-        // Update vision
+        // Update vision - manages servo pause/resume when shooting is requested
+        boolean servosShouldRun = true;
+        boolean isShootingRequested = gamepad1.right_bumper;
+        
         if (vision != null) {
-            vision.update();
+            // Vision update returns whether servos should be running
+            // Pass shooting state so vision can pause servos for clean detection
+            // Temporal filtering will handle unstable detections from motion blur
+            servosShouldRun = vision.update(false, isShootingRequested, intake, transfer);
         }
 
         // Update ballistics calculations if vision has target (skip when shooting to avoid vibrations affecting detection)
@@ -438,24 +444,28 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
             ballistics.calculate(cameraX, cameraY);
         }
 
-        // Update intake
+        // Update intake - respect vision's servo pause/resume control
         if (intake != null) {
-            if (intakeConveyorToggle) {
+            if (servosShouldRun && intakeConveyorToggle) {
                 intake.start();
             } else {
                 intake.stop();
             }
         }
 
-        // Update transfer (conveyor)
+        // Update transfer (conveyor) - respect vision's servo pause/resume control
         if (transfer != null) {
-            if (intakeConveyorToggle) {
-                transfer.forward();
+            if (servosShouldRun) {
+                if (intakeConveyorToggle) {
+                    transfer.forward();
+                } else {
+                    // Use trigger control
+                    double forwardPower = gamepad1.right_trigger;
+                    double reversePower = gamepad1.left_trigger;
+                    transfer.setPower(forwardPower - reversePower);
+                }
             } else {
-                // Use trigger control
-                double forwardPower = gamepad1.right_trigger;
-                double reversePower = gamepad1.left_trigger;
-                transfer.setPower(forwardPower - reversePower);
+                transfer.stop();
             }
         }
 
