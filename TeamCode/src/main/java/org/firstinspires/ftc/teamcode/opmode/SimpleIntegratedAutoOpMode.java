@@ -15,7 +15,6 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 import org.firstinspires.ftc.teamcode.subsystems.BallisticCalculator;
-import org.firstinspires.ftc.teamcode.subsystems.DataLogger;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.OuttakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.StatusSubsystem;
@@ -80,10 +79,6 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
     }
 
     private void initializeSubsystems() {
-        try {
-            DataLogger.init();
-        } catch (Exception ignored) {
-        }
 
         drive = new MecanumDrive(hardwareMap, selectedPath.getStartPose());
         drive.localizer.setPose(selectedPath.getStartPose());
@@ -156,8 +151,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         logPhase("Trajectory", "Executing " + label);
         try {
             drive.updatePoseEstimate();
-            TrajectoryActionBuilder builder = drive.actionBuilder(drive.localizer.getPose());
-            Action action = selectedPath.buildTrajectory(builder, this::shootAction);
+            Action action = selectedPath.buildTrajectory(drive, this::shootAction);
             Actions.runBlocking(action);
         } catch (RuntimeException e) {
             telemetryDisplay.addData("Trajectory Error", e.getMessage());
@@ -180,30 +174,16 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         PATH_ONE("Path 1 (Left Field)", new Pose2d(-49.0, -49.0, Math.toRadians(234.0))) {
             @Override
             Action buildTrajectory(
-                    TrajectoryActionBuilder builder, Supplier<Action> shooter) {
-                return builder
-                        .setReversed(false)
-                        .strafeTo(new Vector2d(-30, -30))
-                        .stopAndAdd(shooter.get())
-                        .setReversed(true)
-                        .strafeToLinearHeading(new Vector2d(-12, -30), Math.toRadians(90))
-                        .strafeTo(new Vector2d(-12, -45))
-                        .setReversed(false)
-                        .strafeToLinearHeading(new Vector2d(-30, -30), Math.toRadians(234))
-                        .stopAndAdd(shooter.get())
-                        .setReversed(true)
-                        .strafeToLinearHeading(new Vector2d(12, -30), Math.toRadians(90))
-                        .strafeTo(new Vector2d(12, -45))
-                        .setReversed(false)
-                        .strafeToLinearHeading(new Vector2d(-30, -30), Math.toRadians(234))
-                        .stopAndAdd(shooter.get())
-                        .build();
+                    MecanumDrive drive, Supplier<Action> shooter) {
+                // Return a custom action that sequences the segments with proper pose updates
+                return new PathOneSequentialAction(drive, shooter);
             }
         },
         PATH_TWO("Path 2 (Right Field)", new Pose2d(56.0, -15.0, Math.toRadians(210.0))) {
             @Override
             Action buildTrajectory(
-                    TrajectoryActionBuilder builder, Supplier<Action> shooter) {
+                    MecanumDrive drive, Supplier<Action> shooter) {
+                TrajectoryActionBuilder builder = drive.actionBuilder(drive.localizer.getPose());
                 return builder
                         .strafeToLinearHeading(new Vector2d(35, -30), Math.toRadians(90))
                         .stopAndAdd(shooter.get())
@@ -244,8 +224,88 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         }
 
         abstract com.acmerobotics.roadrunner.Action buildTrajectory(
-                TrajectoryActionBuilder builder,
+                MecanumDrive drive,
                 Supplier<Action> shooter);
+    }
+
+    private static class PathOneSequentialAction implements Action {
+        private final MecanumDrive drive;
+        private final Supplier<Action> shooter;
+        private int segmentIndex = 0;
+        private Action currentSegment;
+        double slowMaxWheelVel;
+        double slowMaxAccel;
+
+        PathOneSequentialAction(MecanumDrive drive, Supplier<Action> shooter) {
+            this.drive = drive;
+            this.shooter = shooter;
+            this.slowMaxWheelVel = drive.PARAMS.maxWheelVel * 0.5;
+            this.slowMaxAccel = drive.PARAMS.maxProfileAccel * 0.5;
+
+        }
+        
+        @Override
+        public boolean run(@NonNull com.acmerobotics.dashboard.telemetry.TelemetryPacket packet) {
+            if (currentSegment == null) {
+                // Check if all segments are complete
+                if (segmentIndex >= 3) {
+                    return false;
+                }
+                
+                // Initialize or move to next segment
+                drive.updatePoseEstimate();
+                Pose2d currentPose = drive.localizer.getPose();
+
+
+                switch (segmentIndex) {
+                    case 0:
+                        // First segment - normal speed
+                        currentSegment = drive.actionBuilder(currentPose)
+                                .setReversed(false)
+                                .strafeTo(new Vector2d(-30, -30))
+                                .stopAndAdd(shooter.get())
+                                .setReversed(true)
+                                .strafeToLinearHeading(new Vector2d(-12, -30), Math.toRadians(90))
+                                .build();
+                        break;
+                    case 1:
+                        // Slow speed segment (50% of normal max velocity)
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel, slowMaxAccel)
+                                .strafeTo(new Vector2d(-12, -45))
+                                .build();
+                        break;
+                    case 2:
+                        // Remaining segments - normal speed
+                        currentSegment = drive.actionBuilder(currentPose)
+                                .setReversed(false)
+                                .strafeToLinearHeading(new Vector2d(-30, -30), Math.toRadians(234))
+                                .stopAndAdd(shooter.get())
+                                .setReversed(true)
+                                .strafeToLinearHeading(new Vector2d(12, -30), Math.toRadians(90))
+                                .strafeTo(new Vector2d(12, -45))
+                                .setReversed(false)
+                                .strafeToLinearHeading(new Vector2d(-30, -30), Math.toRadians(234))
+                                .stopAndAdd(shooter.get())
+                                .build();
+                        break;
+                }
+            }
+            
+            // Run current segment
+            boolean segmentRunning = currentSegment.run(packet);
+            
+            if (!segmentRunning) {
+                // Segment completed, move to next
+                currentSegment = null;
+                segmentIndex++;
+                // Check if we've completed all segments
+                if (segmentIndex >= 3) {
+                    return false;
+                }
+            }
+            
+            return true; // Continue running
+        }
     }
 
     private class ShootAction implements com.acmerobotics.roadrunner.Action {
@@ -409,11 +469,6 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         }
         if (dashboard != null) {
             dashboard.stopCameraStream();
-        }
-
-        try {
-            DataLogger.shutdown();
-        } catch (Exception ignored) {
         }
 
         telemetryDisplay.addData("Status", "Autonomous complete");
