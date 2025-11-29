@@ -309,6 +309,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
     }
 
     private class ShootAction implements com.acmerobotics.roadrunner.Action {
+        private static final int SHOTS_PER_ACTION = 3;
         private Phase phase = Phase.INIT;
         private long startTime;
         private long resetStartTime;
@@ -318,6 +319,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         private double requestedVelocity = 0.0;
         private double requestedAngle = SHOOTER_ANGLE_DEG;
         private boolean usingBallistics = false;
+        private int shotCount = 0;
 
         @Override
         public boolean run(@NonNull com.acmerobotics.dashboard.telemetry.TelemetryPacket packet) {
@@ -370,7 +372,6 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     break;
 
                 case RESET:
-                    outtake.updateFiring(false, 0.0);
                     if (transfer != null) {
                         transfer.stop();
                     }
@@ -379,7 +380,14 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         if (status != null) {
                             status.readyToFire();
                         }
-                        return false;
+                        shotCount++;
+                        // If we've completed all shots, finish the action
+                        if (shotCount >= SHOTS_PER_ACTION) {
+                            outtake.updateFiring(false, 0.0);
+                            return false;
+                        }
+                        // Otherwise, prepare for the next shot
+                        phase = Phase.INIT;
                     }
                     break;
             }
@@ -388,6 +396,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             packet.put("TargetAngle", requestedAngle);
             packet.put("TargetVelocity", requestedVelocity);
             packet.put("BallisticsUsed", usingBallistics);
+            packet.put("ShotCount", String.format("%d/%d", shotCount + (phase == Phase.RUNNING || phase == Phase.RESET ? 1 : 0), SHOTS_PER_ACTION));
             return true;
         }
 

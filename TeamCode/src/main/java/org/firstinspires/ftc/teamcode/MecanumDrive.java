@@ -41,7 +41,6 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
-import org.firstinspires.ftc.teamcode.subsystems.DataLogger;
 import org.firstinspires.ftc.teamcode.messages.DriveCommandMessage;
 import org.firstinspires.ftc.teamcode.messages.MecanumCommandMessage;
 import org.firstinspires.ftc.teamcode.messages.MecanumLocalizerInputsMessage;
@@ -253,14 +252,6 @@ public final class MecanumDrive {
 
         FlightRecorder.write("MECANUM_PARAMS", PARAMS);
 
-		// Ensure DataLogger is initialized so pose logs are sent
-		try {
-			if (!org.firstinspires.ftc.teamcode.subsystems.DataLogger.isConnected()) {
-				org.firstinspires.ftc.teamcode.subsystems.DataLogger.init();
-			}
-		} catch (Exception _) {
-			// Ignore init/log errors to keep drive functional
-		}
     }
 
     public void setDrivePowers(PoseVelocity2d powers) {
@@ -369,8 +360,6 @@ public final class MecanumDrive {
 
                     Map<String, String> tags = new HashMap<>();
                     tags.put("action", "FollowTrajectory");
-
-                    DataLogger.logTelemetry("MecanumDrive", "pose", fields, tags);
             } catch (Exception _) {
                     // Ignore logging errors to avoid impacting control loop
             }
