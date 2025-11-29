@@ -410,7 +410,6 @@ public class TelemetrySubsystem {
             telemetry.addData("Outtake", getStatus(outtake));
             telemetry.addData("Status Light", getStatus(status));
             telemetry.addData("Ballistics", ballistics != null ? STATUS_ONLINE : STATUS_OFFLINE);
-            telemetry.addData("Logging", getLoggingStatus());
 
             telemetry.addLine();
         }
@@ -529,26 +528,6 @@ public class TelemetrySubsystem {
             Boolean initialized = (Boolean) method.invoke(subsystem);
             return initialized ? STATUS_ONLINE : STATUS_OFFLINE;
         } catch (Exception e) {
-            return STATUS_OFFLINE;
-        }
-    }
-
-    /**
-     * Get status string for DataLogger with additional details
-     */
-    private String getLoggingStatus() {
-        try {
-            boolean connected = DataLogger.isConnected();
-            boolean enabled = DataLogger.isLoggingEnabled();
-            
-            if (connected && enabled) {
-                return STATUS_ONLINE;
-            } else if (connected && !enabled) {
-                return "✓ Connected (Disabled)";
-            } else {
-                return "✗ Disconnected";
-            }
-        } catch (Exception ignored) {
             return STATUS_OFFLINE;
         }
     }

@@ -108,14 +108,10 @@ public class DriveSubsystem {
 
             isInitialized = true;
             
-            // Log initialization
-            DataLogger.logInfo(SUBSYSTEM_NAME, "Drive subsystem initialized successfully", DataLogger.DataType.STATUS);
-            
             return true;
 
         } catch (Exception e) {
             isInitialized = false;
-            DataLogger.logError(SUBSYSTEM_NAME, "Failed to initialize drive subsystem", e);
             return false;
         }
     }
@@ -331,26 +327,5 @@ public class DriveSubsystem {
         }
         lastLogTime = currentTime;
         
-        // Create fields map
-        Map<String, Object> fields = new HashMap<>();
-        fields.put("forward_input", forward);
-        fields.put("strafe_input", strafe);
-        fields.put("turn_input", turn);
-        fields.put("front_left_power", frontLeftPower);
-        fields.put("front_right_power", frontRightPower);
-        fields.put("back_left_power", backLeftPower);
-        fields.put("back_right_power", backRightPower);
-        fields.put("front_left_position", getFrontLeftPosition());
-        fields.put("front_right_position", getFrontRightPosition());
-        fields.put("back_left_position", getBackLeftPosition());
-        fields.put("back_right_position", getBackRightPosition());
-        fields.put("is_moving", isMoving());
-        
-        // Create tags map
-        Map<String, String> tags = new HashMap<>();
-        tags.put("status", getStatus());
-        
-        // Log the data
-        DataLogger.logTelemetry(SUBSYSTEM_NAME, "drive_telemetry", fields, tags);
     }
 }

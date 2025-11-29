@@ -152,10 +152,6 @@ public class AlignmentController {
     public void init(HardwareMap hardwareMap) {
         reset();
         initialized = true;
-        
-        // Log initialization
-        DataLogger.logInfo(CONTROLLER_NAME, "Initialized with PD parameters", DataLogger.DataType.STATUS);
-        logPDParameters();
     }
 
     /**
@@ -258,9 +254,6 @@ public class AlignmentController {
 
         // Reset aligned frame counter when actively correcting
         consecutiveAlignedFrames = 0;
-
-        // Log PD controller data for tuning
-        logPDControllerData(bearingError, derivative, pTerm, dTerm, rawCorrection, turnCorrection, deltaTime);
 
         return turnCorrection;
     }
@@ -453,126 +446,5 @@ public class AlignmentController {
                 "PD(Kp=%.3f, Kd=%.3f) Accel=%.1f Deadband=±%.1f° Tolerance=±%.1f° Power[%.3f-%.3f] Filter=%.2f DetectionThreshold=%d",
                 PARAMS.kp, PARAMS.kd, PARAMS.maxAcceleration, PARAMS.deadband, PARAMS.tolerance, PARAMS.minTurnPower,
                 PARAMS.maxTurnPower, PARAMS.derivativeFilterAlpha, NO_DETECTION_FRAME_THRESHOLD);
-    }
-
-    // ==================== LOGGING METHODS ====================
-
-    // Constants for logging
-    private static final String CONTROLLER_TAG = "alignment";
-    private static final String CONTROLLER_NAME = "AlignmentController";
-    private static final String CONSECUTIVE_ALIGNED_FRAMES_FIELD = "consecutive_aligned_frames";
-    private static final String TARGET_DETECTED_TAG = "target_detected";
-
-    /**
-     * Log PD controller parameters for tuning
-     */
-    private void logPDParameters() {
-
-        Map<String, Object> fields = new HashMap<>();
-        fields.put("kp", PARAMS.kp);
-        fields.put("kd", PARAMS.kd);
-        fields.put("deadband", PARAMS.deadband);
-        fields.put("tolerance", PARAMS.tolerance);
-        fields.put("max_turn_power", PARAMS.maxTurnPower);
-        fields.put("min_turn_power", PARAMS.minTurnPower);
-        fields.put("max_acceleration", PARAMS.maxAcceleration);
-        fields.put("derivative_filter_alpha", PARAMS.derivativeFilterAlpha);
-        fields.put("no_detection_threshold", NO_DETECTION_FRAME_THRESHOLD);
-
-        Map<String, String> tags = new HashMap<>();
-        tags.put("controller", CONTROLLER_TAG);
-        tags.put("type", "parameters");
-
-        DataLogger.logCustom(CONTROLLER_NAME, "pd_parameters", fields, tags, DataLogger.LogLevel.INFO);
-    }
-
-    /**
-     * Log PD controller data for tuning analysis
-     */
-    private void logPDControllerData(double error, double derivative, double pTerm, double dTerm, 
-                                   double rawCorrection, double finalCorrection, double deltaTime) {
-
-        Map<String, Object> fields = new HashMap<>();
-        fields.put("error", error);
-        fields.put("derivative", derivative);
-        fields.put("p_term", pTerm);
-        fields.put("d_term", dTerm);
-        fields.put("raw_correction", rawCorrection);
-        fields.put("final_correction", finalCorrection);
-        fields.put("delta_time", deltaTime);
-        fields.put("filtered_derivative", filteredDerivative);
-        fields.put(CONSECUTIVE_ALIGNED_FRAMES_FIELD, consecutiveAlignedFrames);
-        fields.put("consecutive_no_detection_frames", consecutiveNoDetectionFrames);
-
-        Map<String, String> tags = new HashMap<>();
-        tags.put("controller", CONTROLLER_TAG);
-        tags.put("type", "pd_data");
-        tags.put(TARGET_DETECTED_TAG, String.valueOf(targetDetected));
-        tags.put("is_active", String.valueOf(isActive));
-
-        DataLogger.logCustom(CONTROLLER_NAME, "pd_controller_data", fields, tags, DataLogger.LogLevel.DEBUG);
-    }
-
-    /**
-     * Log alignment status and performance metrics
-     */
-    public void logAlignmentStatus(double currentError, boolean aprilTagDetected) {
-
-        Map<String, Object> fields = new HashMap<>();
-        fields.put("current_error", currentError);
-        fields.put("april_tag_detected", aprilTagDetected);
-        fields.put("target_detected", targetDetected);
-        fields.put("is_active", isActive);
-        fields.put("is_aligned", isAligned(currentError));
-        fields.put("is_in_deadband", isInDeadband(currentError));
-        fields.put("is_stably_aligned", isStablyAligned(currentError));
-        fields.put(CONSECUTIVE_ALIGNED_FRAMES_FIELD, consecutiveAlignedFrames);
-        fields.put("consecutive_no_detection_frames", consecutiveNoDetectionFrames);
-        fields.put("last_turn_correction", lastTurnCorrection);
-
-        Map<String, String> tags = new HashMap<>();
-        tags.put("controller", CONTROLLER_TAG);
-        tags.put("type", "status");
-        tags.put("status", getStatus(currentError, aprilTagDetected));
-
-        DataLogger.logCustom(CONTROLLER_NAME, "alignment_status", fields, tags, DataLogger.LogLevel.INFO);
-    }
-
-    /**
-     * Log alignment performance metrics
-     */
-    public void logAlignmentPerformance(double currentError, boolean aprilTagDetected, long loopTime) {
-
-        Map<String, Object> fields = new HashMap<>();
-        fields.put("error_magnitude", Math.abs(currentError));
-        fields.put("correction_magnitude", Math.abs(lastTurnCorrection));
-        fields.put("loop_time_ms", loopTime);
-        fields.put("target_detected", targetDetected);
-        fields.put("is_aligned", isAligned(currentError));
-        fields.put("is_stably_aligned", isStablyAligned(currentError));
-        fields.put(CONSECUTIVE_ALIGNED_FRAMES_FIELD, consecutiveAlignedFrames);
-
-        Map<String, String> tags = new HashMap<>();
-        tags.put("controller", CONTROLLER_TAG);
-        tags.put("type", "performance");
-        tags.put("phase", isActive ? "correcting" : "stable");
-
-        DataLogger.logPerformance(CONTROLLER_NAME, "alignment_performance", fields, tags);
-    }
-
-    /**
-     * Log alignment errors and issues
-     */
-    public void logAlignmentError(String errorMessage, Exception exception) {
-
-        DataLogger.logError(CONTROLLER_NAME, errorMessage, exception);
-    }
-
-    /**
-     * Log alignment warnings
-     */
-    public void logAlignmentWarning(String warningMessage) {
-
-        DataLogger.logWarning(CONTROLLER_NAME, warningMessage, DataLogger.DataType.STATUS);
     }
 }

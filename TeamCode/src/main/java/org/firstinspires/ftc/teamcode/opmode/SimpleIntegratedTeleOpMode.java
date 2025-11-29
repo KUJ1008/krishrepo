@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.subsystems.AlignmentController;
 import org.firstinspires.ftc.teamcode.subsystems.BallisticCalculator;
-import org.firstinspires.ftc.teamcode.subsystems.DataLogger;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.OuttakeSubsystem;
@@ -67,7 +66,7 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  * - B Button: Toggle intake and conveyor on/off (both at full speed)
  * - Right Bumper: Hold to continuously fire launcher (releases balls one by
  * one)
- * - Y Button: Emergency stop all mechanisms (toggle)
+ * - Y Button: Toggle drive speed between normal and slow
  * - Start/Options Button: Toggle between red and blue alliance AprilTag IDs
  *
  * SOFTWARE FLOW
@@ -133,6 +132,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     // ==================== CONFIGURATION ====================
 
     private static final double DRIVE_SPEED = 0.8;
+    private static final double DRIVE_SPEED_SLOW = 0.3;
     private static final double POWER_INCREMENT = 0.05; // for launcher motors
     private static final double ANGLE_INCREMENT = 5.0;  // for the angle servo
     
@@ -150,6 +150,9 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     private boolean emergencyStop = false;
     private boolean intakeConveyorToggle = false;
     private boolean isRedAlliance = true; // Start with red alliance
+    
+    // Drive speed control
+    private double currentDriveSpeed = DRIVE_SPEED; // Start with normal speed
 
     // Manual control values
     private double manualLauncherPower = 0.7;
@@ -276,10 +279,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         // Configure Alignment
         alignment.init(hardwareMap);
 
-        // Configure DataLogger
-        DataLogger.init();
-
-        sleep(500); // Give hardware time to initialize
+//        sleep(500); // Give hardware time to initialize
     }
 
     // ==================== CONTROL HANDLING ====================
@@ -311,9 +311,13 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
             intakeConveyorToggle = !intakeConveyorToggle;
         }
 
-        // Emergency stop with Y button (toggle)
+        // Toggle drive speed between normal and slow with Y button
         if (currentY && !prevY) {
-            emergencyStop = !emergencyStop;
+            if (currentDriveSpeed == DRIVE_SPEED) {
+                currentDriveSpeed = DRIVE_SPEED_SLOW;
+            } else {
+                currentDriveSpeed = DRIVE_SPEED;
+            }
         }
 
         // Toggle between red and blue alliance AprilTag IDs with Start button
@@ -394,13 +398,18 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
             double turnCorrection = alignment.calculate(bearingError, vision.hasTarget());
 
             // Apply correction (normalize since drive speed is already applied to turn)
-            turn += turnCorrection / DRIVE_SPEED;
+            turn += turnCorrection / currentDriveSpeed;
         } else {
             // Reset alignment subsystem when not active
             if (alignment != null) {
                 alignment.reset();
             }
         }
+
+        // Apply current drive speed multiplier
+        forward *= currentDriveSpeed;
+        strafe *= currentDriveSpeed;
+        turn *= currentDriveSpeed;
 
         // Drive the robot using subsystem
         drive.drive(forward, strafe, turn);
@@ -544,7 +553,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         // Display all sections
         telemetryDisplay.displaySystemStatus(loopInterval, emergencyStop);
 
-        telemetryDisplay.displayDriveStatus(DRIVE_SPEED, autoAlignEnabled, vision, autoAimEnabled,
+        telemetryDisplay.displayDriveStatus(currentDriveSpeed, autoAlignEnabled, vision, autoAimEnabled,
                 alignment != null ? alignment.PARAMS.tolerance : 0,
                 alignment != null ? alignment.PARAMS.deadband : 0);
         telemetryDisplay.displayBallHandling(intake, transfer, outtake, ballistics, intakeConveyorToggle);
@@ -589,8 +598,6 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
             status.off();
         if (vision != null)
             vision.close();
-        // Shutdown logging
-        DataLogger.shutdown();
 
         // Stop camera streaming
         if (dashboard != null) {

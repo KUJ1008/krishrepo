@@ -72,12 +72,10 @@ public class LiftSubsystem {
             stopAll();
 
             isInitialized = true;
-            DataLogger.logInfo(SUBSYSTEM_NAME, "Lift subsystem initialized successfully", DataLogger.DataType.STATUS);
             return true;
 
         } catch (Exception e) {
             isInitialized = false;
-            DataLogger.logError(SUBSYSTEM_NAME, "Failed to initialize lift subsystem", e);
             return false;
         }
     }
@@ -280,19 +278,6 @@ public class LiftSubsystem {
             return;
         }
         lastLogTimestamp = now;
-
-        Map<String, Object> fields = new HashMap<>();
-        fields.put("left_power", currentLeftPower);
-        fields.put("right_power", currentRightPower);
-        fields.put("left_position", getLeftPosition());
-        fields.put("right_position", getRightPosition());
-        fields.put("left_velocity", getLeftVelocity());
-        fields.put("right_velocity", getRightVelocity());
-
-        Map<String, String> tags = new HashMap<>();
-        tags.put("status", getStatus());
-
-        DataLogger.logTelemetry(SUBSYSTEM_NAME, "lift_telemetry", fields, tags);
     }
 }
 
