@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.util.Range;
 
 /**
  * TransferSubsystem - Manages ball transfer/conveyor mechanism
- * 
+ *
  * Responsibilities:
  * - Control conveyor servo motor
  * - Provide forward/reverse/stop functionality
@@ -43,7 +43,7 @@ public class TransferSubsystem {
 
     /**
      * Initialize the transfer subsystem
-     * 
+     *
      * @param hardwareMap The robot's hardware map
      * @return true if initialization successful
      */
@@ -66,7 +66,7 @@ public class TransferSubsystem {
 
     /**
      * Start conveyor forward at specified power
-     * 
+     *
      * @param power Power level (0.0 to 1.0, will be scaled to maxConveyorSpeed)
      */
     public void forward(double power) {
@@ -88,7 +88,7 @@ public class TransferSubsystem {
 
     /**
      * Reverse conveyor at specified power
-     * 
+     *
      * @param power Power level (0.0 to 1.0, will be scaled to maxConveyorSpeed)
      */
     public void reverse(double power) {
@@ -123,7 +123,7 @@ public class TransferSubsystem {
     /**
      * Set conveyor power directly (-1.0 to 1.0)
      * Negative = reverse, Positive = forward
-     * 
+     *
      * @param power Power level (-1.0 to 1.0)
      */
     public void setPower(double power) {

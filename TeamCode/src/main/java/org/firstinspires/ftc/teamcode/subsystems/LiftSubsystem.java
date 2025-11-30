@@ -72,10 +72,12 @@ public class LiftSubsystem {
             stopAll();
 
             isInitialized = true;
+
             return true;
 
         } catch (Exception e) {
             isInitialized = false;
+
             return false;
         }
     }
@@ -280,4 +282,3 @@ public class LiftSubsystem {
         lastLogTimestamp = now;
     }
 }
-

@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.util.Range;
 
 /**
  * OuttakeSubsystem - Manages ball launching mechanism
- * 
+ *
  * Responsibilities:
  * - Control launcher motors (velocity control)
  * - Control angle servo (launch angle adjustment)
@@ -36,9 +36,9 @@ public class OuttakeSubsystem {
         public double MOTOR_MAX_RPM = 6000.0;
         public double MAX_LAUNCHER_POWER = 1.0;
         public double MIN_LAUNCHER_POWER = 0.1;
-        public double VELOCITY_CALIBRATION_FACTOR = 1.8; // % boost
+        public double VELOCITY_CALIBRATION_FACTOR = 1.7; // % boost
         public double TARGET_RPM_PERCENTAGE = 0.95; // % of target RPM to consider "ready"
-        public long SPINUP_TIMEOUT_MS = 2000; // Maximum time to wait for motors to reach speed
+        public long SPINUP_TIMEOUT_MS = 1000; // Maximum time to wait for motors to reach speed
 
         // Launcher motor velocity PIDF (tuned for GoBILDA 6000 RPM motors on REV
         // Control Hub)
@@ -73,18 +73,18 @@ public class OuttakeSubsystem {
         //  - Raise Kp until it corrects quickly but doesn’t oscillate.
         //  - Add a little Ki only if there’s still a steady bias under load.
         //  - Leave Kd at 0 unless you see ringing you can’t solve with Kp.
-        // 
+        //
         // Log actual vs. target RPM while firing to validate; adjust the constants
         // until the spike/settle behavior is acceptable.
         public boolean USE_VELOCITY_PID = true;
         public double LEFT_VELOCITY_KP = 0.2;
         public double LEFT_VELOCITY_KI = 0.001;
         public double LEFT_VELOCITY_KD = 0.0;
-        public double LEFT_VELOCITY_KF = 13;
+        public double LEFT_VELOCITY_KF = 12;
         public double RIGHT_VELOCITY_KP = 0.2;
         public double RIGHT_VELOCITY_KI = 0.001;
         public double RIGHT_VELOCITY_KD = 0.0;
-        public double RIGHT_VELOCITY_KF = 12.8;
+        public double RIGHT_VELOCITY_KF = 13;
 
         // Wheel specifications - GoBILDA Rhino Wheel
         public double WHEEL_DIAMETER_MM = 72.0; // 72mm diameter
@@ -113,7 +113,7 @@ public class OuttakeSubsystem {
         public double PUSHER_SERVO_RPM = 40.0; // At 4.8V (use 50 for 6.0V, 60 for 7.4V)
         public double PUSHER_SERVO_RANGE_DEGREES = 300.0; // GoBilda dual mode servo spec
         public double PUSHER_REST_POSITION = 0.8;
-        public double PUSHER_PUSH_POSITION = 0.3;
+        public double PUSHER_PUSH_POSITION = 0.2;
         public double PUSHER_SAFETY_MARGIN = 1.0; // Safety margin for pusher timeout calculation
         public long PUSHER_REST_EXTRA_TIME_MS = 800; // Additional dwell time at rest to let conveyor feed
 
@@ -168,7 +168,7 @@ public class OuttakeSubsystem {
 
     /**
      * Initialize the outtake subsystem
-     * 
+     *
      * @param hardwareMap The robot's hardware map
      * @return true if initialization successful
      */
@@ -251,7 +251,7 @@ public class OuttakeSubsystem {
     /**
      * Set launch angle in degrees (absolute angle from horizontal)
      * Automatically converts to ramp-relative servo position
-     * 
+     *
      * @param angleDegrees Launch angle in degrees
      */
     public void setAngle(double angleDegrees) {
@@ -280,7 +280,7 @@ public class OuttakeSubsystem {
     /**
      * Set launcher velocity directly from required ball velocity
      * Applies voltage compensation to maintain consistent launch velocity across battery voltages
-     * 
+     *
      * @param requiredBallVelocity Required ball velocity in inches per second
      */
     public void setVelocity(double requiredBallVelocity) {
@@ -346,7 +346,7 @@ public class OuttakeSubsystem {
     /**
      * Update the firing state machine
      * Call this in the main loop when firing is active
-     * 
+     *
      * @param shouldFire  true to continue firing, false to stop
      * @param targetVelocity The desired ball velocity in inches per second
      */
@@ -459,7 +459,7 @@ public class OuttakeSubsystem {
 
     /**
      * Check if launcher motors are at target velocity
-     * 
+     *
      * @param targetVelocity The target ball velocity in inches per second
      * @return true if both motors are at or above target percentage of velocity
      */
@@ -547,7 +547,7 @@ public class OuttakeSubsystem {
 
     /**
      * Get current target ball velocity based on commanded RPM
-     * 
+     *
      * @return Target ball velocity in inches per second
      */
     public double getTargetBallVelocity() {
@@ -589,7 +589,7 @@ public class OuttakeSubsystem {
     /**
      * Calculate ball velocity (inches/s) from motor RPM
      * Uses Gobilda Rhino wheel specifications (72mm diameter)
-     * 
+     *
      * @param rpm Motor RPM
      * @return Ball velocity in inches per second
      */
@@ -601,7 +601,7 @@ public class OuttakeSubsystem {
 
     /**
      * Calculate required motor RPM from desired ball velocity
-     * 
+     *
      * @param velocityInchesPerSecond Desired ball velocity in inches per second
      * @return Required motor RPM
      */
@@ -613,7 +613,7 @@ public class OuttakeSubsystem {
 
     /**
      * Get current ball velocity based on left motor RPM
-     * 
+     *
      * @return Current ball velocity in inches per second
      */
     public double getCurrentBallVelocity() {
@@ -622,7 +622,7 @@ public class OuttakeSubsystem {
 
     /**
      * Get average ball velocity from both motors
-     * 
+     *
      * @return Average ball velocity in inches per second
      */
     public double getAverageBallVelocity() {
@@ -632,7 +632,7 @@ public class OuttakeSubsystem {
 
     /**
      * Get maximum ball velocity at full motor power
-     * 
+     *
      * @return Maximum ball velocity in inches per second
      */
     public double getMaxBallVelocity() {
@@ -641,7 +641,7 @@ public class OuttakeSubsystem {
 
     /**
      * Get minimum ball velocity at minimum launcher power
-     * 
+     *
      * @return Minimum ball velocity in inches per second
      */
     public double getMinBallVelocity() {
@@ -658,7 +658,7 @@ public class OuttakeSubsystem {
 
     /**
      * Get maximum ball velocity at full motor power (uncalibrated)
-     * 
+     *
      * @return Maximum ball velocity in inches per second (raw, no calibration factor)
      */
     public double getMaxBallVelocityUncalibrated() {
@@ -668,7 +668,7 @@ public class OuttakeSubsystem {
 
     /**
      * Get minimum ball velocity at minimum launcher power (uncalibrated)
-     * 
+     *
      * @return Minimum ball velocity in inches per second (raw, no calibration factor)
      */
     public double getMinBallVelocityUncalibrated() {
@@ -678,7 +678,7 @@ public class OuttakeSubsystem {
 
     /**
      * Get the velocity calibration factor
-     * 
+     *
      * @return The velocity calibration factor
      */
     public double getVelocityCalibrationFactor() {
@@ -687,7 +687,7 @@ public class OuttakeSubsystem {
 
     /**
      * Get current ball velocity without calibration factor (raw velocity)
-     * 
+     *
      * @return Current ball velocity in inches per second (uncalibrated)
      */
     public double getCurrentBallVelocityUncalibrated() {
@@ -718,7 +718,7 @@ public class OuttakeSubsystem {
 
     /**
      * Get current battery voltage
-     * 
+     *
      * @return Current battery voltage in volts, or 0.0 if voltage sensor not available
      */
     public double getBatteryVoltage() {
@@ -730,7 +730,7 @@ public class OuttakeSubsystem {
 
     /**
      * Check if voltage compensation is active
-     * 
+     *
      * @return true if voltage compensation is enabled and voltage sensor is available
      */
     public boolean isVoltageCompensationActive() {

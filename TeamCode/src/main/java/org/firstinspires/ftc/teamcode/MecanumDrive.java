@@ -65,14 +65,15 @@ public final class MecanumDrive {
                 RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
 
         // drive model parameters
-        public double inPerTick = 0.0029547151; // 47.5 / 16076;
-        public double lateralInPerTick = 0.0020185534536006503; // 0.0021009185143947523;  // Did not exclude the points at the beginning of the graphs
-        public double trackWidthTicks = 4251.7004298677;
+        public double inPerTick = 0.00298897814;
+        public double lateralInPerTick = 0.0022042304141608494;
+        public double trackWidthTicks = 4175.274240930549;
 
         // feedforward parameters (in tick units)
-        public double kS = 1.2666591058578405;
-        public double kV = 0.0003756095385057641;
-        public double kA = 0.00005;
+        // public double kS = 1.4099272407798797;
+        public double kS = 1.2666591058574805;
+        public double kV = 0.00037685665217862313;
+        public double kA = 0.00004;
 
         // path profile parameters (in inches)
         public double maxWheelVel = 50;
@@ -84,9 +85,9 @@ public final class MecanumDrive {
         public double maxAngAccel = Math.PI;
 
         // path controller gains
-        public double axialGain = 0.0;
-        public double lateralGain = 0.0;
-        public double headingGain = 0.0; // shared with turn
+        public double axialGain = 0.048;
+        public double lateralGain = 0;
+        public double headingGain = 3.325; // shared with turn
 
         public double axialVelGain = 0.0;
         public double lateralVelGain = 0.0;
@@ -179,7 +180,7 @@ public final class MecanumDrive {
 
                 lastHeading = heading;
 
-                return new PoseVelocity2d(new Vector2d(0.0, 0.0), 0.0);
+                return new PoseVelocity2d(new Vector2d(0.0, 0.0), 0);
             }
 
             double headingDelta = heading.minus(lastHeading);
@@ -240,6 +241,7 @@ public final class MecanumDrive {
         // TODO: reverse motor directions if needed
         leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
         leftBack.setDirection(DcMotorSimple.Direction.REVERSE);
+        //   leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
 
         // TODO: make sure your config has an IMU with this name (can be BNO or BHI)
         //   see https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/configuring/index.html
@@ -251,7 +253,6 @@ public final class MecanumDrive {
         localizer = new ThreeDeadWheelLocalizer(hardwareMap, PARAMS.inPerTick, pose);
 
         FlightRecorder.write("MECANUM_PARAMS", PARAMS);
-
     }
 
     public void setDrivePowers(PoseVelocity2d powers) {
@@ -347,22 +348,6 @@ public final class MecanumDrive {
             p.put("xError", error.position.x);
             p.put("yError", error.position.y);
             p.put("headingError (deg)", Math.toDegrees(error.heading.toDouble()));
-
-            // Log pose and error using DataLogger
-            try {
-                    Map<String, Object> fields = new HashMap<>();
-                    fields.put("x", localizer.getPose().position.x);
-                    fields.put("y", localizer.getPose().position.y);
-                    fields.put("heading", Math.toDegrees(localizer.getPose().heading.toDouble()));
-                    fields.put("xError", error.position.x);
-                    fields.put("yError", error.position.y);
-                    fields.put("headingError", Math.toDegrees(error.heading.toDouble()));
-
-                    Map<String, String> tags = new HashMap<>();
-                    tags.put("action", "FollowTrajectory");
-            } catch (Exception _) {
-                    // Ignore logging errors to avoid impacting control loop
-            }
 
             // only draw when active; only one drive action should be active at a time
             Canvas c = p.fieldOverlay();
@@ -471,14 +456,14 @@ public final class MecanumDrive {
     public PoseVelocity2d updatePoseEstimate() {
         PoseVelocity2d vel = localizer.update();
         poseHistory.add(localizer.getPose());
-        
+
         while (poseHistory.size() > 100) {
             poseHistory.removeFirst();
         }
 
         estimatedPoseWriter.write(new PoseMessage(localizer.getPose()));
-        
-        
+
+
         return vel;
     }
 

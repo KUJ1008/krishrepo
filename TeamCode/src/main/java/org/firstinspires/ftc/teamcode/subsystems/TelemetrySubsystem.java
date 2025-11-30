@@ -5,7 +5,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 /**
  * TelemetrySubsystem - Manages telemetry display and formatting
- * 
+ *
  * Responsibilities:
  * - Display system status information
  * - Format telemetry for all subsystems
@@ -49,7 +49,7 @@ public class TelemetrySubsystem {
 
     /**
      * Create a TelemetrySubsystem
-     * 
+     *
      * @param telemetry The telemetry object to use
      */
     public TelemetrySubsystem(Telemetry telemetry) {
@@ -60,7 +60,7 @@ public class TelemetrySubsystem {
 
     /**
      * Create a TelemetrySubsystem with specified mode
-     * 
+     *
      * @param telemetry The telemetry object to use
      * @param mode      The telemetry display mode
      */
@@ -74,7 +74,7 @@ public class TelemetrySubsystem {
 
     /**
      * Set the telemetry display mode
-     * 
+     *
      * @param mode The mode to set
      */
     public void setMode(TelemetryMode mode) {
@@ -83,7 +83,7 @@ public class TelemetrySubsystem {
 
     /**
      * Get the current telemetry display mode
-     * 
+     *
      * @return The current mode
      */
     public TelemetryMode getMode() {
@@ -92,7 +92,7 @@ public class TelemetrySubsystem {
 
     /**
      * Check if currently in debug mode
-     * 
+     *
      * @return true if in debug mode
      */
     public boolean isDebugMode() {
@@ -101,7 +101,7 @@ public class TelemetrySubsystem {
 
     /**
      * Check if currently in competition mode
-     * 
+     *
      * @return true if in competition mode
      */
     public boolean isCompetitionMode() {
@@ -159,7 +159,7 @@ public class TelemetrySubsystem {
     }
 
     /**
-     * Display drive status
+     * Display drive status and alignment information
      */
     public void displayDriveStatus(double driveSpeed, boolean autoAlignEnabled,
             VisionSubsystem vision, boolean autoAimEnabled,
@@ -259,7 +259,7 @@ public class TelemetrySubsystem {
                         outtake.getTargetRPM(), outtake.getTargetBallVelocity());
                 telemetry.addData("  Ball Pusher", "%s", outtake.getPusherState());
                 telemetry.addData("    Position", "%.3f", outtake.getBallPusherPosition());
-                
+
                 // Velocity with and without calibration factor
                 double calibratedVelocity = outtake.getCurrentBallVelocity();
                 double uncalibratedVelocity = outtake.getCurrentBallVelocityUncalibrated();
@@ -307,7 +307,7 @@ public class TelemetrySubsystem {
                 telemetry.addData("  Target Distance", "%.2f inches", ballistics.getTargetDistance());
                 telemetry.addData("  Target Elevation Above Launcher", "%.2f inches", ballistics.getTargetElevation());
                 telemetry.addData("  Can Hit Target", ballistics.canHitTarget() ? STATUS_YES : STATUS_NO);
-                
+
                 // Debug values
                 telemetry.addData("─── Debug Values ───", "");
                 telemetry.addData("  Angle (deg)", "%.2f", ballistics.getCalculatedAngle());
@@ -534,7 +534,7 @@ public class TelemetrySubsystem {
 
     /**
      * Display detailed alignment telemetry
-     * 
+     *
      * @param alignmentController The alignment controller instance
      * @param currentError        Current bearing error in degrees
      * @param aprilTagDetected    Current AprilTag detection status

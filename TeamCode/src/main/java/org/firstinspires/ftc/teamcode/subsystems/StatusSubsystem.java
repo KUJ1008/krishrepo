@@ -5,11 +5,11 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 /**
  * StatusSubsystem - Manages status indicators and feedback
- * 
+ *
  * Responsibilities:
  * - Control RGB light servo for visual feedback
  * - Provide status indication (target detected, ready to fire, etc.)
- * - Indicate alliance selection and driver feedback cues with color states
+ * - Support different light colors/patterns for different states
  */
 public class StatusSubsystem {
 
@@ -61,7 +61,7 @@ public class StatusSubsystem {
 
     /**
      * Initialize the status subsystem
-     * 
+     *
      * @param hardwareMap The robot's hardware map
      * @return true if initialization successful
      */
@@ -85,7 +85,7 @@ public class StatusSubsystem {
 
     /**
      * Set the light state
-     * 
+     *
      * @param state The desired light state
      */
     public void setState(LightState state) {
@@ -172,7 +172,7 @@ public class StatusSubsystem {
 
     /**
      * Set light position directly (for custom colors)
-     * 
+     *
      * @param position Servo position (0.0 to 1.0)
      */
     public void setPosition(double position) {

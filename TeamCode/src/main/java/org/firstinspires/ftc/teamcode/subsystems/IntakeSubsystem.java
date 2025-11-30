@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.util.Range;
 
 /**
  * IntakeSubsystem - Manages ball intake mechanism
- * 
+ *
  * Responsibilities:
  * - Control intake servo motor
  * - Provide intake/reverse/stop functionality
@@ -43,7 +43,7 @@ public class IntakeSubsystem {
 
     /**
      * Initialize the intake subsystem
-     * 
+     *
      * @param hardwareMap The robot's hardware map
      * @return true if initialization successful
      */
@@ -66,7 +66,7 @@ public class IntakeSubsystem {
 
     /**
      * Start intake at specified power
-     * 
+     *
      * @param power Power level (0.0 to 1.0, will be scaled to maxIntakeSpeed)
      */
     public void start(double power) {
@@ -88,7 +88,7 @@ public class IntakeSubsystem {
 
     /**
      * Reverse intake at specified power
-     * 
+     *
      * @param power Power level (0.0 to 1.0, will be scaled to maxIntakeSpeed)
      */
     public void reverse(double power) {
@@ -123,7 +123,7 @@ public class IntakeSubsystem {
     /**
      * Set intake power directly (-1.0 to 1.0)
      * Negative = reverse, Positive = intake
-     * 
+     *
      * @param power Power level (-1.0 to 1.0)
      */
     public void setPower(double power) {

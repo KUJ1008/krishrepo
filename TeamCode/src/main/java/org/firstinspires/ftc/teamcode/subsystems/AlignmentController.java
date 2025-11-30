@@ -9,10 +9,10 @@ import java.util.Map;
 
 /**
  * AlignmentController - Handles automatic alignment using a PD controller
- * 
+ *
  * This controller encapsulates the logic for automatically aligning the robot
  * with a target using a Proportional-Derivative (PD) control algorithm.
- * 
+ *
  * FEATURES:
  * - PD controller for smooth, damped alignment
  * - Acceleration limiting for smoother motion
@@ -22,27 +22,27 @@ import java.util.Map;
  * - Target loss detection with frame thresholding
  * - Tunable via FTC Dashboard (@Config)
  * - Reusable across TeleOp and Autonomous modes
- * 
+ *
  * USAGE:
  * 1. Initialize with init(hardwareMap)
  * 2. Call calculate(bearingError, aprilTagDetected) each loop to get turn
  * correction
  * 3. Use isAligned(), isInDeadband(), and isTargetDetected() for status checks
  * 4. Call reset() when alignment is not active
- * 
+ *
  * APRILTAG INTEGRATION:
  * - Pass AprilTag detection status to calculate() method
  * - Controller returns zero correction when no target is detected
  * - Uses frame thresholding to prevent false target loss from momentary
  * detection gaps
  * - All alignment status methods consider target detection status
- * 
+ *
  * PD CONTROLLER EXPLANATION:
  * - P (Proportional): Responds to current error magnitude
  * - D (Derivative): Responds to rate of error change (prevents overshoot)
  * - Acceleration Limit: Prevents sudden changes in turn power
  * - Output: turnCorrection = accelLimit(clip((Kp * error) + (Kd * derivative)))
- * 
+ *
  */
 @Config
 public class AlignmentController {
@@ -146,7 +146,7 @@ public class AlignmentController {
 
     /**
      * Initialize the alignment subsystem
-     * 
+     *
      * @param hardwareMap Hardware map
      */
     public void init(HardwareMap hardwareMap) {
@@ -166,7 +166,7 @@ public class AlignmentController {
     /**
      * Calculate turn correction using PD controller
      * Call this every loop iteration when alignment is needed
-     * 
+     *
      * @param bearingError     Current bearing error in degrees (+ = right, - =
      *                         left)
      * @param aprilTagDetected Whether an AprilTag is currently detected
@@ -260,7 +260,7 @@ public class AlignmentController {
 
     /**
      * Update target detection status with frame thresholding
-     * 
+     *
      * @param currentlyDetected Whether target is currently detected
      */
     private void updateTargetDetectionStatus(boolean currentlyDetected) {
@@ -295,7 +295,7 @@ public class AlignmentController {
 
     /**
      * Check if currently within alignment tolerance
-     * 
+     *
      * @param currentError Current bearing error in degrees
      * @return true if aligned within TOLERANCE and target is detected
      */
@@ -305,7 +305,7 @@ public class AlignmentController {
 
     /**
      * Check if currently within deadband (stable)
-     * 
+     *
      * @param currentError Current bearing error in degrees
      * @return true if within DEADBAND and target is detected
      */
@@ -316,7 +316,7 @@ public class AlignmentController {
     /**
      * Check if alignment has been stable for multiple frames
      * Helps prevent false positives from momentary alignment
-     * 
+     *
      * @param currentError Current bearing error in degrees
      * @return true if stably aligned and target is detected
      */
@@ -326,7 +326,7 @@ public class AlignmentController {
 
     /**
      * Get the current alignment status as a descriptive string
-     * 
+     *
      * @param currentError Current bearing error in degrees
      * @return Status string for telemetry
      */
@@ -349,7 +349,7 @@ public class AlignmentController {
     /**
      * Get the current alignment status as a descriptive string with current
      * detection status
-     * 
+     *
      * @param currentError     Current bearing error in degrees
      * @param aprilTagDetected Current AprilTag detection status
      * @return Status string for telemetry
@@ -383,7 +383,7 @@ public class AlignmentController {
 
     /**
      * Check if target is currently detected
-     * 
+     *
      * @return true if target is detected
      */
     public boolean isTargetDetected() {
@@ -392,7 +392,7 @@ public class AlignmentController {
 
     /**
      * Check if target has been lost (not detected for multiple frames)
-     * 
+     *
      * @return true if target is lost
      */
     public boolean isTargetLost() {
@@ -401,7 +401,7 @@ public class AlignmentController {
 
     /**
      * Get the number of consecutive frames without target detection
-     * 
+     *
      * @return Number of frames without detection
      */
     public int getConsecutiveNoDetectionFrames() {

@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * DriveSubsystem - Manages robot drive system
- * 
+ *
  * Responsibilities:
  * - Control four drive motors (mecanum/omni configuration)
  * - Provide mecanum drive kinematics
@@ -54,7 +54,7 @@ public class DriveSubsystem {
     private double currentFrontRightPower = 0.0;
     private double currentBackLeftPower = 0.0;
     private double currentBackRightPower = 0.0;
-    
+
     // Logging configuration
     private static final String SUBSYSTEM_NAME = "DriveSubsystem";
     private long lastLogTime = 0;
@@ -73,7 +73,7 @@ public class DriveSubsystem {
 
     /**
      * Initialize the drive subsystem
-     * 
+     *
      * @param hardwareMap The robot's hardware map
      * @return true if initialization successful
      */
@@ -120,7 +120,7 @@ public class DriveSubsystem {
 
     /**
      * Drive using mecanum kinematics
-     * 
+     *
      * @param forward Forward/backward movement (positive = forward, negative =
      *                backward)
      * @param strafe  Left/right movement (positive = right, negative = left)
@@ -155,7 +155,7 @@ public class DriveSubsystem {
 
         // Set motor powers
         setMotorPowers(frontLeftPower, frontRightPower, backLeftPower, backRightPower);
-        
+
         // Log drive data periodically
         logDriveData(forward, strafe, turn, frontLeftPower, frontRightPower, backLeftPower, backRightPower);
     }
@@ -304,21 +304,21 @@ public class DriveSubsystem {
         if (backRightDrive != null)
             backRightDrive.setMode(RUN_MODE);
     }
-    
+
     // ==================== LOGGING METHODS ====================
-    
+
     /**
      * Log drive data to InfluxDB
      * @param forward Input forward value
-     * @param strafe Input strafe value  
+     * @param strafe Input strafe value
      * @param turn Input turn value
      * @param frontLeftPower Calculated front left power
      * @param frontRightPower Calculated front right power
      * @param backLeftPower Calculated back left power
      * @param backRightPower Calculated back right power
      */
-    private void logDriveData(double forward, double strafe, double turn, 
-                            double frontLeftPower, double frontRightPower, 
+    private void logDriveData(double forward, double strafe, double turn,
+                            double frontLeftPower, double frontRightPower,
                             double backLeftPower, double backRightPower) {
         // Only log periodically to avoid overwhelming the database
         long currentTime = System.currentTimeMillis();
@@ -326,6 +326,5 @@ public class DriveSubsystem {
             return;
         }
         lastLogTime = currentTime;
-        
     }
 }

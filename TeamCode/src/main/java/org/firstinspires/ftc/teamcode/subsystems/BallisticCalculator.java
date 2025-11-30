@@ -5,14 +5,14 @@ import com.qualcomm.robotcore.util.Range;
 
 /**
  * BallisticCalculator - Computes launch parameters for projectile motion
- * 
+ *
  * This class performs physics-based calculations to determine optimal:
  * - Launch angle (degrees from horizontal)
  * - Launch velocity (inches per second)
  * - Motor power (0.0 to 1.0)
- * 
+ *
  * Based on target distance and elevation using projectile motion equations.
- * 
+ *
  * Constructor requires:
  * - minBallVelocity: Minimum ball velocity in inches per second
  * - maxBallVelocity: Maximum ball velocity in inches per second
@@ -73,7 +73,7 @@ public class BallisticCalculator {
 
     /**
      * Create a BallisticCalculator with specified velocity parameters
-     * 
+     *
      * @param minBallVelocity Minimum ball velocity in inches per second (uncalibrated)
      * @param maxBallVelocity Maximum ball velocity in inches per second (uncalibrated)
      */
@@ -86,7 +86,7 @@ public class BallisticCalculator {
 
     /**
      * Calculate optimal shooting parameters based on camera-frame distances
-     * 
+     *
      * @param cameraX Lateral distance in camera frame (X-axis, inches)
      * @param cameraY Forward distance in camera frame (Y-axis, inches)
      * @return true if target can be hit with current constraints
@@ -98,7 +98,15 @@ public class BallisticCalculator {
         double robotY = cameraY * cosAngle; // Horizontal distance to target
 
         // Determine arch boost based on distance
-        double archBoostDegrees = (robotY < 100.0) ? 30.0 : ARCH_BOOST_DEGREES;
+        double archBoostDegrees;
+
+        if (robotY < 50.0) {
+            archBoostDegrees = 33.0;      // highest arch for very close shots
+        } else if (robotY < 75.0) {
+            archBoostDegrees = 33.0;    // medium arch
+        } else {
+            archBoostDegrees = ARCH_BOOST_DEGREES;  // default
+        }
 
         // Apply offsets
         double targetX = robotX + TARGET_HORIZONTAL_OFFSET;
@@ -172,7 +180,7 @@ public class BallisticCalculator {
 
     /**
      * Get the required velocity for the current target (includes arch boost)
-     * 
+     *
      * @return Required velocity in inches per second
      */
     public double getRequiredVelocity() {
@@ -181,7 +189,7 @@ public class BallisticCalculator {
 
     /**
      * Get the required velocity for the current target (without arch boost)
-     * 
+     *
      * @return Required velocity in inches per second (without boost)
      */
     public double getRequiredVelocityWithoutBoost() {
