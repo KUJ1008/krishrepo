@@ -40,9 +40,9 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  * - Left Trigger: Reverse conveyor servo (analog control, 0-100%)
  * - Right Trigger: Forward conveyor servo (analog control, 0-100%)
  * - Right Bumper: Hold to fire launcher continuously (auto-cycles ball pusher)
- * 
+ *
  * SHOOTING MODES (TOGGLE WITH A BUTTON):
- * 
+ *
  * AUTO-AIM MODE (Default):
  * - Point camera at AprilTag
  * - Hold LEFT BUMPER to align (turns to face target)
@@ -52,7 +52,7 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  * - High-arc trajectory (15° boost) for obstacle clearance
  * - Right bumper fires when aligned and locked on target
  * - D-Pad controls disabled in this mode
- * 
+ *
  * MANUAL MODE:
  * - D-Pad Up/Down: Adjust launch angle (±5° per press)
  * - D-Pad Left/Right: Adjust launcher power (±5% per press)
@@ -60,7 +60,7 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  * - Right bumper fires at current manual settings
  * - Full control over angle and power
  * - No AprilTag required
- * 
+ *
  * BUTTONS:
  * - A Button: Toggle Auto-Aim / Manual mode
  * - B Button: Toggle intake and conveyor on/off (both at full speed)
@@ -76,38 +76,37 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  * │
  * ↓
  * ┌─────────────────────────────────────┐
- * │ 1. Initialize (Set everything up) │
- * │ - Connect to motors │
- * │ - Setup camera │
- * │ - Prepare systems │
+ * │ 1. Initialize (Set everything up)   │
+ * │ - Connect to motors                 │
+ * │ - Setup camera                      │
+ * │ - Prepare systems                   │
  * └──────────────┬──────────────────────┘
- * │
- * ↓
+ *                │
+ *                ↓
  * ┌─────────────────────────────────────┐
- * │ START BUTTON PRESSED │
+ * │ START BUTTON PRESSED                │
  * └──────────────┬──────────────────────┘
- * │
- * ↓
- * ┌────────────────────────────┐
- * │ │
- * ↓ │
+ *                │
+ *                │
  * ┌─────────────────────────────────────┐ │
- * │ 2. Main Loop (Repeats forever) │ │
- * │ - Handle controls │ │
- * │ - Move robot │ │
- * │ - Update all subsystems │ │
- * │ - Update telemetry display │ │
+ * │ 2. Main Loop (Repeats forever) │    │
+ * │ - Handle controls │                 │
+ * │ - Move robot │                      │
+ * │ - Update all subsystems │           │
+ * │ - Update telemetry display │        │
  * └──────────────┬──────────────────────┘ │
- * │ │
- * └────────────────────────────┘ (Loops back! 20x per second)
- * │
- * ↓ (Press STOP to exit)
- * │
+ * ------------------------------
+ * |(Loops back! 20x per second)|
+ * └────────────────────────────┘
+ *                │
+ *                ↓
+ *       (Press STOP to exit)
+ *                │
  * ┌─────────────────────────────────────┐
- * │ 3. Stop (When you press STOP) │
- * │ - Turn everything off safely │
+ * │ 3. Stop (When you press STOP)       │
+ * │ - Turn everything off safely        │
  * └─────────────────────────────────────┘
- * 
+ *
  */
 @TeleOp(name = "🎮 SimpleIntegratedTeleOpMode", group = "Competition")
 //@Disabled
@@ -278,8 +277,6 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
 
         // Configure Alignment
         alignment.init(hardwareMap);
-
-//        sleep(500); // Give hardware time to initialize
     }
 
     // ==================== CONTROL HANDLING ====================
@@ -437,7 +434,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         // Update vision - manages servo pause/resume when shooting is requested
         boolean servosShouldRun = true;
         boolean isShootingRequested = gamepad1.right_bumper;
-        
+
         if (vision != null) {
             // Vision update returns whether servos should be running
             // Pass shooting state so vision can pause servos for clean detection
@@ -560,10 +557,10 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         telemetryDisplay.displayShootingParameters(autoAimEnabled, ballistics, manualLaunchAngle,
                 outtake.rpmToBallVelocity(manualLauncherPower * outtake.PARAMS.MOTOR_MAX_RPM), outtake, outtake.PARAMS.LAUNCHER_RAMP_ANGLE_DEGREES);
         telemetryDisplay.displayVisionStatus(vision);
-        
+
         // Display current alliance selection
-        telemetry.addData("🎯 AprilTag Alliance", isRedAlliance ? 
-            String.format("RED (Tag %d)", RED_TAG_ID) : 
+        telemetry.addData("🎯 AprilTag Alliance", isRedAlliance ?
+            String.format("RED (Tag %d)", RED_TAG_ID) :
             String.format("BLUE (Tag %d)", BLUE_TAG_ID));
 
         // Display detailed alignment telemetry if active

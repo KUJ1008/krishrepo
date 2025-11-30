@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * VisionSubsystem - Manages AprilTag detection and camera control
- * 
+ *
  * Responsibilities:
  * - Initialize camera and AprilTag processor
  * - Configure camera settings (exposure, gain, focus)
@@ -33,11 +33,11 @@ public class VisionSubsystem {
         public double CAMERA_TILT_ANGLE_DEGREES = 20.0; // Camera tilted on ramp
         public double CAMERA_TILT_ANGLE_RADIANS = Math.toRadians(CAMERA_TILT_ANGLE_DEGREES);
 
-        // Camera settings - optimized for vibration resistance
-        public int CAMERA_WIDTH = 640;
-        public int CAMERA_HEIGHT = 480;
-        public int EXPOSURE_MS = 6; // Shorter exposure reduces motion blur from vibration
-        public int GAIN = 320;
+        // Camera settings
+        public int CAMERA_WIDTH = 1280;
+        public int CAMERA_HEIGHT = 720;
+        public int EXPOSURE_MS = 6;
+        public int GAIN = 250;
         public int FOCUS_LENGTH = 50; // For medium distance AprilTag detection
 
         // Vision Processing Configuration
@@ -59,10 +59,10 @@ public class VisionSubsystem {
         public double MAX_DETECTION_CHANGE_BEARING = 8.0; // Increased tolerance for bearing changes (degrees) due to vibration
         public double MAX_DETECTION_CHANGE_RANGE = 10.0; // Increased tolerance for range changes (inches) due to vibration
         public boolean ENABLE_TEMPORAL_FILTERING = true; // Enable/disable temporal filtering
-        
+
         // Motion-based update skipping
         public double MAX_MOTION_POWER_FOR_VISION = 0.15; // Skip vision updates if any motor power exceeds this
-        
+
         // Servo pause/resume for detection when shooting
         public boolean PAUSE_SERVOS_WHEN_SHOOTING = true; // Pause servos when shooting is requested for clean detection
         public long SERVO_PAUSE_SETTLE_TIME_MS = 150; // Time to wait after stopping servos before detecting (ms)
@@ -77,23 +77,23 @@ public class VisionSubsystem {
     private AprilTagProcessor aprilTagProcessor;
     private AprilTagDetection currentTarget = null;
     private boolean isInitialized = false;
-    
+
     // ==================== TEMPORAL FILTERING STATE ====================
-    
+
     // Track detection history for stability filtering
     private AprilTagDetection[] detectionHistory;
     private int detectionHistoryIndex = 0;
     private int stableDetectionCount = 0;
     private AprilTagDetection lastStableTarget = null;
-    
+
     // ==================== SERVO PAUSE/RESUME STATE ====================
-    
+
     // Track servo pause/resume for clean detection when shooting
     private boolean servosPaused = false;
     private boolean shootingRequested = false;
     private long servoPauseStartTime = 0;
     private boolean targetDetectedAfterPause = false;
-    
+
     // Camera configuration state machine (non-blocking)
     private enum CameraConfigState {
         WAITING_FOR_STREAMING,
@@ -122,7 +122,7 @@ public class VisionSubsystem {
 
     /**
      * Initialize the vision system with camera and AprilTag processor
-     * 
+     *
      * @param hardwareMap The robot's hardware map
      * @return true if initialization successful
      */
@@ -163,7 +163,7 @@ public class VisionSubsystem {
     /**
      * Configure camera exposure, gain, and focus for optimal AprilTag detection
      * Non-blocking state machine approach - call this repeatedly until it returns true
-     * 
+     *
      * @return true if camera configuration is complete
      */
     private boolean configureCamera() {
@@ -289,27 +289,27 @@ public class VisionSubsystem {
     /**
      * Update target detection - call this in the main loop
      * Manages servo pause/resume when shooting is requested
-     * 
+     *
      * @param skipUpdate If true, skip this update (useful when robot is moving fast)
      * @param isShootingRequested True if operator is requesting to shoot (right bumper pressed)
      * @param intakeSubsystem Intake subsystem to pause/resume (can be null)
      * @param transferSubsystem Transfer/conveyor subsystem to pause/resume (can be null)
      * @return true if servos should be running, false if they should be paused
      */
-    public boolean update(boolean skipUpdate, boolean isShootingRequested, 
+    public boolean update(boolean skipUpdate, boolean isShootingRequested,
                          IntakeSubsystem intakeSubsystem, TransferSubsystem transferSubsystem) {
         if (!isInitialized || aprilTagProcessor == null) {
             currentTarget = null;
             return true; // Allow servos to run if vision not initialized
         }
-        
+
         // Continue camera configuration if not complete (non-blocking)
         if (cameraConfigState != CameraConfigState.COMPLETE) {
             configureCamera();
         }
-        
+
         long currentTime = System.currentTimeMillis();
-        
+
         // Skip update if requested (e.g., robot moving too fast)
         if (skipUpdate) {
             // Keep last stable target but don't update
@@ -329,24 +329,24 @@ public class VisionSubsystem {
                 pauseServos(intakeSubsystem, transferSubsystem);
                 targetDetectedAfterPause = false;
             }
-            
+
             // Update shooting state
             shootingRequested = isShootingRequested;
-            
+
             if (servosPaused) {
                 // Servos are paused - check if we've waited long enough for vibration to settle
                 long timeSincePause = currentTime - servoPauseStartTime;
-                
+
                 if (timeSincePause >= PARAMS.SERVO_PAUSE_SETTLE_TIME_MS) {
                     // Perform detection
                     performDetection();
                     boolean hasTarget = (currentTarget != null);
-                    
+
                     if (hasTarget && !targetDetectedAfterPause) {
                         // Target detected after pause - mark it and wait before resuming
                         targetDetectedAfterPause = true;
                     }
-                    
+
                     // Resume servos after detection (if target found) or if shooting stopped
                     if (targetDetectedAfterPause) {
                         // Wait a bit after detection before resuming
@@ -369,17 +369,17 @@ public class VisionSubsystem {
             // Servo pause/resume disabled - perform detection normally
             performDetection();
         }
-        
+
         return !servosPaused; // Return desired servo state
     }
-    
+
     /**
      * Update target detection - call this in the main loop (legacy method for compatibility)
      */
     public boolean update(boolean skipUpdate, IntakeSubsystem intakeSubsystem, TransferSubsystem transferSubsystem) {
         return update(skipUpdate, false, intakeSubsystem, transferSubsystem);
     }
-    
+
     /**
      * Perform April tag detection (internal method)
      */
@@ -397,7 +397,7 @@ public class VisionSubsystem {
                 }
             }
         }
-        
+
         // Apply temporal filtering if enabled
         if (PARAMS.ENABLE_TEMPORAL_FILTERING && rawTarget != null) {
             currentTarget = applyTemporalFilter(rawTarget);
@@ -408,24 +408,24 @@ public class VisionSubsystem {
                 lastStableTarget = rawTarget;
             }
         }
-        
+
         // If no detection found, clear temporal filter state
         if (rawTarget == null) {
             stableDetectionCount = 0;
             detectionHistory = new AprilTagDetection[PARAMS.STABILITY_FRAMES_REQUIRED];
         }
     }
-    
+
     /**
      * Pause servos for detection when shooting
      */
     private void pauseServos(IntakeSubsystem intakeSubsystem, TransferSubsystem transferSubsystem) {
         if (servosPaused) return; // Already paused
-        
+
         servosPaused = true;
         servoPauseStartTime = System.currentTimeMillis();
         targetDetectedAfterPause = false;
-        
+
         if (intakeSubsystem != null && intakeSubsystem.isInitialized()) {
             intakeSubsystem.stop();
         }
@@ -433,45 +433,45 @@ public class VisionSubsystem {
             transferSubsystem.stop();
         }
     }
-    
+
     /**
      * Resume servos after detection
      */
     private void resumeServos(IntakeSubsystem intakeSubsystem, TransferSubsystem transferSubsystem) {
         if (!servosPaused) return; // Already running
-        
+
         servosPaused = false;
         targetDetectedAfterPause = false;
         // Note: We don't restart servos here - the main opmode will handle that
         // This just signals that servos can run again
     }
-    
+
     /**
      * Update target detection - call this in the main loop (default, no skip)
      */
     public void update() {
         update(false, null, null);
     }
-    
+
     /**
      * Update target detection - call this in the main loop (legacy method)
      */
     public void update(boolean skipUpdate) {
         update(skipUpdate, null, null);
     }
-    
+
     /**
      * Check if servos are currently paused for detection
      */
     public boolean areServosPaused() {
         return servosPaused;
     }
-    
+
     /**
      * Apply temporal filtering to reject unstable detections caused by vibration.
      * Only accepts detections that are consistent across multiple frames.
      * Uses a more lenient approach: accepts detection if majority of frames agree.
-     * 
+     *
      * @param newDetection The new detection to evaluate
      * @return The stable target if found, null otherwise
      */
@@ -479,7 +479,7 @@ public class VisionSubsystem {
         // Add to history
         detectionHistory[detectionHistoryIndex] = newDetection;
         detectionHistoryIndex = (detectionHistoryIndex + 1) % PARAMS.STABILITY_FRAMES_REQUIRED;
-        
+
         // Check if we have enough history
         int validDetections = 0;
         for (AprilTagDetection d : detectionHistory) {
@@ -487,54 +487,54 @@ public class VisionSubsystem {
                 validDetections++;
             }
         }
-        
+
         if (validDetections < PARAMS.STABILITY_FRAMES_REQUIRED) {
             // Not enough history yet - don't return a target
             stableDetectionCount = 0;
             return null;
         }
-        
+
         // Use majority voting: find the most common detection in history
         // Count how many detections match each unique detection
         int bestMatchCount = 0;
         AprilTagDetection bestMatch = null;
-        
+
         for (int i = 0; i < detectionHistory.length; i++) {
             if (detectionHistory[i] == null) continue;
-            
+
             AprilTagDetection candidate = detectionHistory[i];
             int matchCount = 0;
-            
+
             // Count how many detections match this candidate
             for (int j = 0; j < detectionHistory.length; j++) {
                 if (detectionHistory[j] == null) continue;
-                
+
                 AprilTagDetection other = detectionHistory[j];
-                
+
                 // Check if same tag ID
                 if (candidate.id != other.id) continue;
-                
+
                 // Check if bearing is similar (within threshold)
                 double bearingDiff = Math.abs(candidate.ftcPose.bearing - other.ftcPose.bearing);
                 if (bearingDiff > PARAMS.MAX_DETECTION_CHANGE_BEARING) continue;
-                
+
                 // Check if range is similar (within threshold)
                 double rangeDiff = Math.abs(candidate.ftcPose.range - other.ftcPose.range);
                 if (rangeDiff > PARAMS.MAX_DETECTION_CHANGE_RANGE) continue;
-                
+
                 matchCount++;
             }
-            
+
             // Keep track of the best match
             if (matchCount > bestMatchCount) {
                 bestMatchCount = matchCount;
                 bestMatch = candidate;
             }
         }
-        
+
         // Require at least 60% of frames to agree (more lenient for vibration)
         int requiredMatches = (int) Math.ceil(PARAMS.STABILITY_FRAMES_REQUIRED * 0.6);
-        
+
         if (bestMatchCount >= requiredMatches && bestMatch != null) {
             stableDetectionCount++;
             if (stableDetectionCount >= 2) { // Require 2 consecutive good matches
@@ -546,7 +546,7 @@ public class VisionSubsystem {
             // Detection not stable enough - reset counter but keep last stable target
             stableDetectionCount = 0;
         }
-        
+
         // Return last stable target if available (helps maintain lock during brief vibration spikes)
         return lastStableTarget;
     }

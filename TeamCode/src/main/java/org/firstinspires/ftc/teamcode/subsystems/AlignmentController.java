@@ -56,7 +56,7 @@ public class AlignmentController {
          * Too high = oscillation/overshoot
          * Too low = slow, weak response
          */
-        public double kp = 0.008; // Reduced from 0.012 for smoother response
+        public double kp = 0.002; // Reduced from 0.012 for smoother response
 
         /**
          * Derivative gain (Kd)
@@ -64,7 +64,7 @@ public class AlignmentController {
          * Too high = sluggish response
          * Too low = oscillation
          */
-        public double kd = 0.035; // Increased from 0.025 for better damping
+        public double kd = 0.05; // Increased from 0.025 for better damping
 
         /**
          * Deadband threshold (degrees)

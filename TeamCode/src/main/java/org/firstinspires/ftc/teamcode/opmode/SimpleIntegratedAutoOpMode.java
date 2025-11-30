@@ -315,7 +315,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             this.slowMaxAccel = drive.PARAMS.maxProfileAccel * 0.1;
 
         }
-        
+
         @Override
         public boolean run(@NonNull com.acmerobotics.dashboard.telemetry.TelemetryPacket packet) {
             if (currentSegment == null) {
@@ -323,7 +323,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 if (segmentIndex >= 5) {
                     return false;
                 }
-                
+
                 // Initialize or move to next segment
                 drive.updatePoseEstimate();
                 Pose2d currentPose = drive.localizer.getPose();
