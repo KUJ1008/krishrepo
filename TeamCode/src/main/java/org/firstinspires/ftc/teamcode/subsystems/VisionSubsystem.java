@@ -271,7 +271,17 @@ public class VisionSubsystem {
 
     // ==================== CONTROL METHODS ====================
     public void setDesiredTagId(int tagId) {
+        int oldTagId = this.PARAMS.desiredTagId;
         this.PARAMS.desiredTagId = tagId;
+        
+        // Clear temporal filter state if tag ID changed to avoid stale detections
+        if (oldTagId != tagId) {
+            stableDetectionCount = 0;
+            detectionHistory = new AprilTagDetection[PARAMS.STABILITY_FRAMES_REQUIRED];
+            detectionHistoryIndex = 0;
+            lastStableTarget = null;
+            currentTarget = null;
+        }
     }
 
     // ==================== UPDATE METHODS ====================
@@ -636,6 +646,23 @@ public class VisionSubsystem {
      */
     public VisionPortal getVisionPortal() {
         return visionPortal;
+    }
+
+    /**
+     * Get all current AprilTag detections (for debugging/telemetry)
+     */
+    public List<AprilTagDetection> getAllDetections() {
+        if (aprilTagProcessor == null) {
+            return new java.util.ArrayList<>();
+        }
+        return aprilTagProcessor.getDetections();
+    }
+
+    /**
+     * Get the desired tag ID that the vision system is looking for
+     */
+    public int getDesiredTagId() {
+        return PARAMS.desiredTagId;
     }
 
     // ==================== CLEANUP ====================
