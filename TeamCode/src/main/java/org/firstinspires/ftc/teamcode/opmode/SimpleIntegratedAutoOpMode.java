@@ -523,12 +523,15 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
 
     private class ShootAction implements Action {
+        private static final int TARGET_CYCLES = 3;
+        
         private Phase phase = Phase.INIT;
         private long startTime;
         private long resetStartTime;
         private boolean hasFired;
-        private boolean hasCompletedCycle;
         private long cycleCompleteTime;
+        private int completedCycles = 0;
+        private String previousPusherState = "";
         private double requestedVelocity = 0.0;
         private double requestedAngle = SHOOTER_ANGLE_DEG;
         private boolean usingBallistics = false;
@@ -550,8 +553,9 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     outtake.setAngle(requestedAngle);
                     startTime = System.currentTimeMillis();
                     hasFired = false;
-                    hasCompletedCycle = false;
                     cycleCompleteTime = 0;
+                    completedCycles = 0;
+                    previousPusherState = "";
                     phase = Phase.RUNNING;
                     break;
 
@@ -564,19 +568,23 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     // Check if pusher has completed a full cycle (reached WAITING_AT_REST state)
                     // This indicates the ball has been pushed and the pusher is returning
                     String pusherState = outtake.getPusherState();
-                    if (hasFired && "WAITING_AT_REST".equals(pusherState) && !hasCompletedCycle) {
-                        hasCompletedCycle = true;
+                    // Detect cycle completion: transition TO WAITING_AT_REST FROM another state after firing
+                    boolean transitionedToRest = hasFired && 
+                            "WAITING_AT_REST".equals(pusherState) && 
+                            !"WAITING_AT_REST".equals(previousPusherState);
+                    
+                    if (transitionedToRest) {
+                        completedCycles++;
                         cycleCompleteTime = System.currentTimeMillis();
                     }
+                    
+                    // Update previous state for next iteration
+                    previousPusherState = pusherState;
 
                     boolean timedOut = System.currentTimeMillis() - startTime >= SHOOT_TIMEOUT_MS;
-                    // Wait for cycle to complete AND pusher to return to IDLE, or timeout
-                    // Add extra time after cycle completion to ensure ball is fully released
-                    boolean cycleCompleteAndIdle = hasCompletedCycle &&
-                            !outtake.isFiring() &&
-                            (System.currentTimeMillis() - cycleCompleteTime >= SHOOT_RELEASE_MS);
-
-                    if (cycleCompleteAndIdle || timedOut) {
+                    // Move to reset when 3 cycles complete or timeout reached
+                    boolean reachedTargetCycles = completedCycles >= TARGET_CYCLES;
+                    if (reachedTargetCycles || timedOut) {
                         resetStartTime = System.currentTimeMillis();
                         phase = Phase.RESET;
                     }
@@ -600,6 +608,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             packet.put("BallisticsUsed", usingBallistics);
             packet.put("BallisticsStatus", ballisticStatus);
             packet.put("BallisticsAttempts", ballisticDetectionAttempts);
+            packet.put("CompletedCycles", String.format("%d/%d", completedCycles, TARGET_CYCLES));
             
             // Add comprehensive vision debugging information
             if (vision != null && vision.isInitialized()) {
