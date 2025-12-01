@@ -4,9 +4,6 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 
-import java.util.HashMap;
-import java.util.Map;
-
 /**
  * AlignmentController - Handles automatic alignment using a PD controller
  *

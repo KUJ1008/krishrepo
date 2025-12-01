@@ -665,6 +665,48 @@ public class VisionSubsystem {
         return PARAMS.desiredTagId;
     }
 
+    /**
+     * Get the current camera configuration state (for debugging)
+     */
+    public String getCameraConfigState() {
+        return cameraConfigState != null ? cameraConfigState.name() : "UNKNOWN";
+    }
+
+    /**
+     * Check if camera configuration is complete
+     */
+    public boolean isCameraConfigured() {
+        return cameraConfigState == CameraConfigState.COMPLETE;
+    }
+
+    /**
+     * Get the current stable detection count (for debugging temporal filtering)
+     */
+    public int getStableDetectionCount() {
+        return stableDetectionCount;
+    }
+
+    /**
+     * Get the number of valid detections in history (for debugging temporal filtering)
+     */
+    public int getDetectionHistoryCount() {
+        if (detectionHistory == null) return 0;
+        int count = 0;
+        for (AprilTagDetection d : detectionHistory) {
+            if (d != null) count++;
+        }
+        return count;
+    }
+
+    /**
+     * Get camera streaming state (for debugging)
+     */
+    public String getCameraState() {
+        if (visionPortal == null) return "NOT_INITIALIZED";
+        VisionPortal.CameraState state = visionPortal.getCameraState();
+        return state != null ? state.name() : "UNKNOWN";
+    }
+
     // ==================== CLEANUP ====================
 
     /**

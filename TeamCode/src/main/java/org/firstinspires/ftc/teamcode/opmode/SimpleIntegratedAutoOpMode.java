@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Vector2d;
@@ -71,6 +72,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         telemetryDisplay.update();
 
         awaitStartSelection();
+
+        // Ensure camera configuration completes before starting autonomous
+        // This is important because configureCamera() is only called in update(),
+        // which may not have been called enough times if start was pressed quickly
+        ensureCameraConfigured();
 
         waitForStart();
 
@@ -178,9 +184,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
             handleControl();
 
-            // Update vision to detect tags
+            // Update vision to detect tags - use full method signature like TeleOp mode
+            // This ensures proper camera configuration and temporal filtering
             if (vision != null && vision.isInitialized()) {
-                vision.update();
+                vision.update(false, false, intake, transfer);
             }
 
             telemetryDisplay.clear();
@@ -190,7 +197,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             int desiredTagId = isRedAlliance ? RED_TAG_ID : BLUE_TAG_ID;
             telemetryDisplay.addData("Desired Tag ID", "%d", desiredTagId);
             
-            // Show detected tags
+            // Show detected tags with debugging information
             if (vision != null && vision.isInitialized()) {
                 java.util.List<AprilTagDetection> detections = vision.getAllDetections();
                 telemetryDisplay.addData("Tags Detected", "%d", detections.size());
@@ -207,7 +214,21 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 telemetryDisplay.addData("Has Target", vision.hasTarget() ? "YES" : "NO");
                 if (vision.hasTarget()) {
                     telemetryDisplay.addData("Target ID", "%d", vision.getTargetId());
+                    telemetryDisplay.addData("Target Range", "%.1f in", vision.getTargetRange());
+                    telemetryDisplay.addData("Target Bearing", "%.1f°", vision.getTargetBearing());
+                    telemetryDisplay.addData("Target X", "%.1f in", vision.getTargetX());
+                    telemetryDisplay.addData("Target Y", "%.1f in", vision.getTargetY());
                 }
+                
+                // Debugging information
+                telemetryDisplay.addData("--- Vision Debug ---", "");
+                telemetryDisplay.addData("Camera State", vision.getCameraState());
+                telemetryDisplay.addData("Camera Config", vision.getCameraConfigState());
+                telemetryDisplay.addData("Camera Configured", vision.isCameraConfigured() ? "YES" : "NO");
+                telemetryDisplay.addData("Servos Paused", vision.areServosPaused() ? "YES" : "NO");
+                telemetryDisplay.addData("Stable Detections", "%d", vision.getStableDetectionCount());
+                telemetryDisplay.addData("History Count", "%d/%d", vision.getDetectionHistoryCount(), 
+                    VisionSubsystem.PARAMS.STABILITY_FRAMES_REQUIRED);
             }
             
             telemetryDisplay.addData("Hint", "Use D-Pad ◀/▶ to change path");
@@ -226,6 +247,44 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         }
     }
 
+    /**
+     * Ensure camera configuration completes before starting autonomous.
+     * This is necessary because configureCamera() is only called in update(),
+     * which may not have been called enough times if start was pressed quickly.
+     */
+    private void ensureCameraConfigured() {
+        if (vision == null || !vision.isInitialized()) {
+            return;
+        }
+
+        long startTime = System.currentTimeMillis();
+        long timeoutMs = 5000; // 5 second timeout
+
+        while (!vision.isCameraConfigured() && (System.currentTimeMillis() - startTime < timeoutMs)) {
+            // Call update to progress camera configuration state machine
+            vision.update(false, false, intake, transfer);
+            
+            telemetryDisplay.addData("Status", "Configuring camera...");
+            telemetryDisplay.addData("Camera State", vision.getCameraState());
+            telemetryDisplay.addData("Camera Config", vision.getCameraConfigState());
+            telemetryDisplay.update();
+            
+            try {
+                Thread.sleep(50); // Small delay to allow camera config to progress
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+
+        if (vision.isCameraConfigured()) {
+            telemetryDisplay.addData("Status", "Camera configured ✓");
+        } else {
+            telemetryDisplay.addData("Status", "Camera config timeout ⚠");
+        }
+        telemetryDisplay.update();
+    }
+
     private void runAutonomousRoutine() {
         String label = selectedPath.getLabel();
         logPhase("Trajectory", "Executing " + label);
@@ -240,7 +299,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         logPhase("Trajectory", label + " complete");
     }
 
-    private com.acmerobotics.roadrunner.Action shootAction() {
+    private Action shootAction() {
         return new ShootAction();
     }
 
@@ -295,7 +354,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             return values[(ordinal() - 1 + values.length) % values.length];
         }
 
-        abstract com.acmerobotics.roadrunner.Action buildTrajectory(
+        abstract Action buildTrajectory(
                 MecanumDrive drive,
                 Supplier<Action> shooter);
     }
@@ -317,7 +376,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         }
 
         @Override
-        public boolean run(@NonNull com.acmerobotics.dashboard.telemetry.TelemetryPacket packet) {
+        public boolean run(@NonNull TelemetryPacket packet) {
             if (currentSegment == null) {
                 // Check if all segments are complete
                 if (segmentIndex >= 5) {
@@ -336,13 +395,13 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                                 .strafeTo(new Vector2d(-20, -20))
                                 .stopAndAdd(shooter.get())
 
-                                .strafeToLinearHeading(new Vector2d(-11, -30), Math.toRadians(102))
+                                .strafeToLinearHeading(new Vector2d(-8, -30), Math.toRadians(102))
                                 .build();
                         break;
                     case 1:
                         // Slow speed segment (50% of normal max velocity)
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel, slowMaxAccel)
-                                .strafeTo(new Vector2d(-9, -36.5))
+                                .strafeTo(new Vector2d(-8, -36.5))
                                 .build();
                         break;
                     case 2:
@@ -351,19 +410,19 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                                 .strafeToLinearHeading(new Vector2d(-20, -17), Math.toRadians(225))
                                 .stopAndAdd(shooter.get())
 
-                                .strafeToLinearHeading(new Vector2d(14, -16), Math.toRadians(95))
+                                .strafeToLinearHeading(new Vector2d(14.5, -16), Math.toRadians(93))
                                 .build();
                         break;
                     case 3:
                         // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel, slowMaxAccel)
-                                .strafeTo(new Vector2d(14, -26.5))
+                                .strafeTo(new Vector2d(14.5, -36))
                                 .build();
                         break;
                     case 4:
                         // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-20, -17), Math.toRadians(203))
+                                .strafeToLinearHeading(new Vector2d(-20, -17), Math.toRadians(225))
                                 .stopAndAdd(shooter.get())
                                 .build();
                         break;
@@ -403,7 +462,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         }
 
         @Override
-        public boolean run(@NonNull com.acmerobotics.dashboard.telemetry.TelemetryPacket packet) {
+        public boolean run(@NonNull TelemetryPacket packet) {
 
             if (currentSegment == null) {
 
@@ -416,33 +475,33 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         currentSegment = drive.actionBuilder(currentPose)
                                 .turnTo(Math.toRadians(203))
                                 .stopAndAdd(shooter.get())
-                                .strafeToLinearHeading(new Vector2d(35, -30), Math.toRadians(90))
+                                .strafeToLinearHeading(new Vector2d(30, -30), Math.toRadians(90))
                                 .build();
                         break;
 
                     case 1:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel, slowMaxAccel)
-                                .strafeTo(new Vector2d(35, -53))
+                                .strafeTo(new Vector2d(30, -53))
                                 .build();
                         break;
 
                     case 2:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(55, 0), Math.toRadians(203))
+                                .strafeToLinearHeading(new Vector2d(45, 0), Math.toRadians(203))
                                 .stopAndAdd(shooter.get())
-                                .strafeToLinearHeading(new Vector2d(45, -60), Math.toRadians(180))
+                                .strafeToLinearHeading(new Vector2d(35, -60), Math.toRadians(180))
                                 .build();
                         break;
 
                     case 3:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel, slowMaxAccel)
-                                .strafeTo(new Vector2d(60, -60))
+                                .strafeTo(new Vector2d(35, -60))
                                 .build();
                         break;
 
                     case 4:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(55, 0), Math.toRadians(203))
+                                .strafeToLinearHeading(new Vector2d(30, 0), Math.toRadians(203))
                                 .stopAndAdd(shooter.get())
                                 .build();
                         break;
@@ -463,7 +522,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
     }
 
 
-    private class ShootAction implements com.acmerobotics.roadrunner.Action {
+    private class ShootAction implements Action {
         private Phase phase = Phase.INIT;
         private long startTime;
         private long resetStartTime;
@@ -473,9 +532,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         private double requestedVelocity = 0.0;
         private double requestedAngle = SHOOTER_ANGLE_DEG;
         private boolean usingBallistics = false;
+        private String ballisticStatus = "";
+        private int ballisticDetectionAttempts = 0;
 
         @Override
-        public boolean run(@NonNull com.acmerobotics.dashboard.telemetry.TelemetryPacket packet) {
+        public boolean run(@NonNull TelemetryPacket packet) {
             switch (phase) {
                 case INIT:
                     if (outtake == null) {
@@ -537,16 +598,31 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             packet.put("TargetAngle", requestedAngle);
             packet.put("TargetVelocity", requestedVelocity);
             packet.put("BallisticsUsed", usingBallistics);
+            packet.put("BallisticsStatus", ballisticStatus);
+            packet.put("BallisticsAttempts", ballisticDetectionAttempts);
             
-            // Add vision debugging information
+            // Add comprehensive vision debugging information
             if (vision != null && vision.isInitialized()) {
                 java.util.List<AprilTagDetection> detections = vision.getAllDetections();
                 packet.put("TagsDetected", detections.size());
                 packet.put("DesiredTagId", vision.getDesiredTagId());
                 packet.put("HasTarget", vision.hasTarget());
+                packet.put("CameraState", vision.getCameraState());
+                packet.put("CameraConfig", vision.getCameraConfigState());
+                packet.put("CameraConfigured", vision.isCameraConfigured());
+                packet.put("ServosPaused", vision.areServosPaused());
+                packet.put("StableDetections", vision.getStableDetectionCount());
+                packet.put("HistoryCount", String.format("%d/%d", vision.getDetectionHistoryCount(), 
+                    VisionSubsystem.PARAMS.STABILITY_FRAMES_REQUIRED));
+                
                 if (vision.hasTarget()) {
                     packet.put("TargetTagId", vision.getTargetId());
+                    packet.put("TargetRange", String.format("%.1f", vision.getTargetRange()));
+                    packet.put("TargetBearing", String.format("%.1f", vision.getTargetBearing()));
+                    packet.put("TargetX", String.format("%.1f", vision.getTargetX()));
+                    packet.put("TargetY", String.format("%.1f", vision.getTargetY()));
                 }
+                
                 if (detections.size() > 0) {
                     StringBuilder tagIds = new StringBuilder();
                     for (int i = 0; i < detections.size(); i++) {
@@ -555,6 +631,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     }
                     packet.put("DetectedTagIds", tagIds.toString());
                 }
+            } else {
+                packet.put("VisionStatus", vision == null ? "NULL" : "NOT_INITIALIZED");
             }
             
             return true;
@@ -566,34 +644,71 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
         private boolean computeBallisticSolution() {
             if (vision == null || ballistics == null) {
+                ballisticStatus = "Error: Vision or ballistics null";
                 return false;
             }
 
             // Use the shooting-aware update method that pauses servos for clean detection
             // This gives the vision system better conditions to detect the target
-            vision.update(false, true, intake, transfer);
-
-            // // Give vision system multiple update cycles to stabilize detection
-            // // Temporal filtering requires multiple frames to confirm stable detection
+            // Temporal filtering requires STABILITY_FRAMES_REQUIRED (5) frames for stable detection
+            // We need to give it enough update cycles to build up the detection history
+            
+            ballisticStatus = "Starting detection...";
+            ballisticDetectionAttempts = 0;
+            
+            // First, ensure camera configuration is complete by doing a few updates
+            // Camera config happens asynchronously in update(), so we need to call it multiple times
             for (int i = 0; i < 3; i++) {
                 vision.update(false, true, intake, transfer);
-                if (vision.hasTarget()) {
-                    break; // Found target, can proceed
-                }
                 try {
-                    Thread.sleep(20); // Small delay between updates
+                    Thread.sleep(50); // Give camera config time to progress
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     break;
                 }
             }
+            
+            // Now perform detection updates - need at least 5-6 frames for temporal filtering
+            // The temporal filter requires STABILITY_FRAMES_REQUIRED (5) consistent frames
+            for (int i = 0; i < 8; i++) {
+                ballisticDetectionAttempts++;
+                vision.update(false, true, intake, transfer);
+                
+                boolean hasTarget = vision.hasTarget();
+                
+                if (hasTarget) {
+                    // Found target, but continue a bit more to ensure it's stable
+                    // Temporal filter needs multiple consecutive stable frames
+                    try {
+                        Thread.sleep(30); // Small delay between updates for stable detection
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                    // Check again after a few more frames to ensure stability
+                    if (i >= 5 && vision.hasTarget()) {
+                        ballisticStatus = "Stable target found";
+                        break; // Stable target found
+                    }
+                } else {
+                    try {
+                        Thread.sleep(30); // Small delay between updates
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+            }
 
             if (!vision.hasTarget()) {
+                ballisticStatus = String.format("No target after %d attempts", ballisticDetectionAttempts);
                 return false;
             }
 
             boolean solvable = ballistics.calculate(vision.getTargetX(), vision.getTargetY());
             if (!solvable) {
+                ballisticStatus = String.format("Cannot solve: X=%.1f, Y=%.1f", 
+                    vision.getTargetX(), vision.getTargetY());
                 return false;
             }
 
@@ -609,6 +724,9 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
             requestedAngle = angle;
             requestedVelocity = velocity;
+            
+            ballisticStatus = String.format("Success: %.1f° @ %.1f in/s", angle, velocity);
+            
             return true;
         }
     }
