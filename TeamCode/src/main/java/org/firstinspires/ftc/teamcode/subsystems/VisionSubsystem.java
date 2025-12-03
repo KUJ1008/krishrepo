@@ -273,7 +273,7 @@ public class VisionSubsystem {
     public void setDesiredTagId(int tagId) {
         int oldTagId = this.PARAMS.desiredTagId;
         this.PARAMS.desiredTagId = tagId;
-        
+
         // Clear temporal filter state if tag ID changed to avoid stale detections
         if (oldTagId != tagId) {
             stableDetectionCount = 0;

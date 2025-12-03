@@ -114,8 +114,8 @@ public class OuttakeSubsystem {
         public double PUSHER_SERVO_RANGE_DEGREES = 300.0; // GoBilda dual mode servo spec
         public double PUSHER_REST_POSITION = 0.8;
         public double PUSHER_PUSH_POSITION = 0.2;
-        public double PUSHER_SAFETY_MARGIN = 1.0; // Safety margin for pusher timeout calculation
-        public long PUSHER_REST_EXTRA_TIME_MS = 800; // Additional dwell time at rest to let conveyor feed
+        public double PUSHER_SAFETY_MARGIN = 0.8; // Safety margin for pusher timeout calculation
+        public long PUSHER_REST_EXTRA_TIME_MS = 0; // Additional dwell time at rest to let conveyor feed
 
         // Voltage compensation - compensates for battery voltage variations
         // Robot shoots correctly at 12.5V-12.7V, so we use 12.6V as reference

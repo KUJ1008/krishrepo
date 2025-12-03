@@ -107,7 +107,7 @@ public class DriveSubsystem {
             stop();
 
             isInitialized = true;
-            
+
             return true;
 
         } catch (Exception e) {

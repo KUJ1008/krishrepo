@@ -33,7 +33,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
     private static final double SHOOTER_ANGLE_DEG = 44.0;
     private static final double SHOOTER_POWER = 0.80;
-    private static final long SHOOT_TIMEOUT_MS = 7000;
+    private static final long SHOOT_TIMEOUT_MS = 10000;
     private static final long SHOOT_RELEASE_MS = 250;
 
     private VisionSubsystem vision;
@@ -196,7 +196,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             telemetryDisplay.addData("Alliance", isRedAlliance ? "RED" : "BLUE");
             int desiredTagId = isRedAlliance ? RED_TAG_ID : BLUE_TAG_ID;
             telemetryDisplay.addData("Desired Tag ID", "%d", desiredTagId);
-            
+
             // Show detected tags with debugging information
             if (vision != null && vision.isInitialized()) {
                 java.util.List<AprilTagDetection> detections = vision.getAllDetections();
@@ -207,7 +207,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         if (i > 0) tagIds.append(", ");
                         tagIds.append(detections.get(i).id);
                     }
-                    
+
                     telemetryDisplay.addData("Detected Tag IDs", tagIds.toString());
                 }
                 telemetryDisplay.addData("Desired Tag ID (Vision)", "%d", vision.getDesiredTagId());
@@ -219,7 +219,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     telemetryDisplay.addData("Target X", "%.1f in", vision.getTargetX());
                     telemetryDisplay.addData("Target Y", "%.1f in", vision.getTargetY());
                 }
-                
+
                 // Debugging information
                 telemetryDisplay.addData("--- Vision Debug ---", "");
                 telemetryDisplay.addData("Camera State", vision.getCameraState());
@@ -227,10 +227,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 telemetryDisplay.addData("Camera Configured", vision.isCameraConfigured() ? "YES" : "NO");
                 telemetryDisplay.addData("Servos Paused", vision.areServosPaused() ? "YES" : "NO");
                 telemetryDisplay.addData("Stable Detections", "%d", vision.getStableDetectionCount());
-                telemetryDisplay.addData("History Count", "%d/%d", vision.getDetectionHistoryCount(), 
+                telemetryDisplay.addData("History Count", "%d/%d", vision.getDetectionHistoryCount(),
                     VisionSubsystem.PARAMS.STABILITY_FRAMES_REQUIRED);
             }
-            
+
             telemetryDisplay.addData("Hint", "Use D-Pad ◀/▶ to change path");
             telemetryDisplay.addData("Hint2", "Use Options to toggle alliance");
             telemetryDisplay.update();
@@ -263,12 +263,12 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         while (!vision.isCameraConfigured() && (System.currentTimeMillis() - startTime < timeoutMs)) {
             // Call update to progress camera configuration state machine
             vision.update(false, false, intake, transfer);
-            
+
             telemetryDisplay.addData("Status", "Configuring camera...");
             telemetryDisplay.addData("Camera State", vision.getCameraState());
             telemetryDisplay.addData("Camera Config", vision.getCameraConfigState());
             telemetryDisplay.update();
-            
+
             try {
                 Thread.sleep(50); // Small delay to allow camera config to progress
             } catch (InterruptedException e) {
@@ -392,37 +392,37 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     case 0:
                         // First segment - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeTo(new Vector2d(-20, -20))
+                                .strafeToLinearHeading(new Vector2d(-27, -17), Math.toRadians(224))
                                 .stopAndAdd(shooter.get())
 
-                                .strafeToLinearHeading(new Vector2d(-8, -30), Math.toRadians(102))
+                                .strafeToLinearHeading(new Vector2d(-15, -30), Math.toRadians(94))
                                 .build();
                         break;
                     case 1:
                         // Slow speed segment (50% of normal max velocity)
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel, slowMaxAccel)
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 5, slowMaxAccel - 5)
                                 .strafeTo(new Vector2d(-8, -36.5))
                                 .build();
                         break;
                     case 2:
                         // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-20, -17), Math.toRadians(225))
+                                .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(225))
                                 .stopAndAdd(shooter.get())
 
-                                .strafeToLinearHeading(new Vector2d(14.5, -16), Math.toRadians(93))
+                                .strafeToLinearHeading(new Vector2d(18, -16), Math.toRadians(93))
                                 .build();
                         break;
                     case 3:
                         // Remaining segments - normal speed
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel, slowMaxAccel)
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel -5, slowMaxAccel - 5)
                                 .strafeTo(new Vector2d(14.5, -36))
                                 .build();
                         break;
                     case 4:
                         // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-20, -17), Math.toRadians(225))
+                                .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(225))
                                 .stopAndAdd(shooter.get())
                                 .build();
                         break;
@@ -524,7 +524,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
     private class ShootAction implements Action {
         private static final int TARGET_CYCLES = 3;
-        
+
         private Phase phase = Phase.INIT;
         private long startTime;
         private long resetStartTime;
@@ -560,6 +560,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     break;
 
                 case RUNNING:
+                    intake.start();
+                    transfer.forward();
                     outtake.updateFiring(true, requestedVelocity);
                     if (outtake.isFiring()) {
                         hasFired = true;
@@ -569,15 +571,15 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     // This indicates the ball has been pushed and the pusher is returning
                     String pusherState = outtake.getPusherState();
                     // Detect cycle completion: transition TO WAITING_AT_REST FROM another state after firing
-                    boolean transitionedToRest = hasFired && 
-                            "WAITING_AT_REST".equals(pusherState) && 
+                    boolean transitionedToRest = hasFired &&
+                            "WAITING_AT_REST".equals(pusherState) &&
                             !"WAITING_AT_REST".equals(previousPusherState);
-                    
+
                     if (transitionedToRest) {
                         completedCycles++;
                         cycleCompleteTime = System.currentTimeMillis();
                     }
-                    
+
                     // Update previous state for next iteration
                     previousPusherState = pusherState;
 
@@ -609,7 +611,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             packet.put("BallisticsStatus", ballisticStatus);
             packet.put("BallisticsAttempts", ballisticDetectionAttempts);
             packet.put("CompletedCycles", String.format("%d/%d", completedCycles, TARGET_CYCLES));
-            
+
             // Add comprehensive vision debugging information
             if (vision != null && vision.isInitialized()) {
                 java.util.List<AprilTagDetection> detections = vision.getAllDetections();
@@ -621,9 +623,9 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 packet.put("CameraConfigured", vision.isCameraConfigured());
                 packet.put("ServosPaused", vision.areServosPaused());
                 packet.put("StableDetections", vision.getStableDetectionCount());
-                packet.put("HistoryCount", String.format("%d/%d", vision.getDetectionHistoryCount(), 
+                packet.put("HistoryCount", String.format("%d/%d", vision.getDetectionHistoryCount(),
                     VisionSubsystem.PARAMS.STABILITY_FRAMES_REQUIRED));
-                
+
                 if (vision.hasTarget()) {
                     packet.put("TargetTagId", vision.getTargetId());
                     packet.put("TargetRange", String.format("%.1f", vision.getTargetRange()));
@@ -631,7 +633,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     packet.put("TargetX", String.format("%.1f", vision.getTargetX()));
                     packet.put("TargetY", String.format("%.1f", vision.getTargetY()));
                 }
-                
+
                 if (detections.size() > 0) {
                     StringBuilder tagIds = new StringBuilder();
                     for (int i = 0; i < detections.size(); i++) {
@@ -643,7 +645,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             } else {
                 packet.put("VisionStatus", vision == null ? "NULL" : "NOT_INITIALIZED");
             }
-            
+
             return true;
         }
 
@@ -661,10 +663,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             // This gives the vision system better conditions to detect the target
             // Temporal filtering requires STABILITY_FRAMES_REQUIRED (5) frames for stable detection
             // We need to give it enough update cycles to build up the detection history
-            
+
             ballisticStatus = "Starting detection...";
             ballisticDetectionAttempts = 0;
-            
+
             // First, ensure camera configuration is complete by doing a few updates
             // Camera config happens asynchronously in update(), so we need to call it multiple times
             for (int i = 0; i < 3; i++) {
@@ -676,15 +678,15 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     break;
                 }
             }
-            
+
             // Now perform detection updates - need at least 5-6 frames for temporal filtering
             // The temporal filter requires STABILITY_FRAMES_REQUIRED (5) consistent frames
             for (int i = 0; i < 8; i++) {
                 ballisticDetectionAttempts++;
                 vision.update(false, true, intake, transfer);
-                
+
                 boolean hasTarget = vision.hasTarget();
-                
+
                 if (hasTarget) {
                     // Found target, but continue a bit more to ensure it's stable
                     // Temporal filter needs multiple consecutive stable frames
@@ -716,7 +718,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
             boolean solvable = ballistics.calculate(vision.getTargetX(), vision.getTargetY());
             if (!solvable) {
-                ballisticStatus = String.format("Cannot solve: X=%.1f, Y=%.1f", 
+                ballisticStatus = String.format("Cannot solve: X=%.1f, Y=%.1f",
                     vision.getTargetX(), vision.getTargetY());
                 return false;
             }
@@ -733,9 +735,9 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
             requestedAngle = angle;
             requestedVelocity = velocity;
-            
+
             ballisticStatus = String.format("Success: %.1f° @ %.1f in/s", angle, velocity);
-            
+
             return true;
         }
     }
