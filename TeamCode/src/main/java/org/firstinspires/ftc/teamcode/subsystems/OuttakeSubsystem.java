@@ -36,7 +36,8 @@ public class OuttakeSubsystem {
         public double MOTOR_MAX_RPM = 6000.0;
         public double MAX_LAUNCHER_POWER = 1.0;
         public double MIN_LAUNCHER_POWER = 0.1;
-        public double VELOCITY_CALIBRATION_FACTOR = 1.7; // % boost
+        public double VELOCITY_CALIBRATION_FACTOR_CLOSE = 1.7; // % boost
+        public double VELOCITY_CALIBRATION_FACTOR_FAR = 1.8; // % boost
         public double TARGET_RPM_PERCENTAGE = 0.95; // % of target RPM to consider "ready"
         public long SPINUP_TIMEOUT_MS = 1000; // Maximum time to wait for motors to reach speed
 
@@ -132,6 +133,7 @@ public class OuttakeSubsystem {
     private Servo angleServo = null;
     private Servo ballPusherServo = null;
     private VoltageSensor voltageSensor = null;
+    private VisionSubsystem visionSubsystem = null;
     private boolean isInitialized = false;
 
     // ==================== STATE VARIABLES ====================
@@ -154,6 +156,7 @@ public class OuttakeSubsystem {
     private double currentServoPosition = 1.0; // Will be set to params.servoMinPosition on init
     private double targetRPM = 0.0;
     private double targetBallVelocity = 0.0;
+    private double velocityCalibrationFactor = PARAMS.VELOCITY_CALIBRATION_FACTOR_CLOSE;
 
     // ==================== CONSTRUCTOR ====================
 
@@ -280,6 +283,7 @@ public class OuttakeSubsystem {
     /**
      * Set launcher velocity directly from required ball velocity
      * Applies voltage compensation to maintain consistent launch velocity across battery voltages
+     * Automatically updates calibration factor based on vision subsystem cameraY
      *
      * @param requiredBallVelocity Required ball velocity in inches per second
      */
@@ -293,6 +297,9 @@ public class OuttakeSubsystem {
             targetBallVelocity = 0.0;
             return;
         }
+
+        // Update calibration factor based on vision subsystem cameraY
+        updateCalibrationFactorFromVision();
 
         // Apply voltage compensation if enabled
         double compensatedBallVelocity = requiredBallVelocity;
@@ -596,7 +603,7 @@ public class OuttakeSubsystem {
     public double rpmToBallVelocity(double rpm) {
         // Linear velocity = RPM * circumference / 60 (convert per minute to per second)
         double ballVelocity = (rpm * PARAMS.WHEEL_CIRCUMFERENCE_INCHES) / 60.0;
-        return ballVelocity / PARAMS.VELOCITY_CALIBRATION_FACTOR; // Apply calibration - higher factor means lower effective velocity
+        return ballVelocity / velocityCalibrationFactor; // Apply calibration - higher factor means lower effective velocity
     }
 
     /**
@@ -608,7 +615,7 @@ public class OuttakeSubsystem {
     public double ballVelocityToRpm(double velocityInchesPerSecond) {
         // RPM = (velocity * 60) / circumference
         // Apply calibration factor - higher factor means more RPM needed for same velocity
-        return (velocityInchesPerSecond * 60.0 * PARAMS.VELOCITY_CALIBRATION_FACTOR) / PARAMS.WHEEL_CIRCUMFERENCE_INCHES;
+        return (velocityInchesPerSecond * 60.0 * velocityCalibrationFactor) / PARAMS.WHEEL_CIRCUMFERENCE_INCHES;
     }
 
     /**
@@ -682,7 +689,33 @@ public class OuttakeSubsystem {
      * @return The velocity calibration factor
      */
     public double getVelocityCalibrationFactor() {
-        return PARAMS.VELOCITY_CALIBRATION_FACTOR;
+        return velocityCalibrationFactor;
+    }
+
+    /**
+     * Set the vision subsystem for automatic calibration factor updates
+     *
+     * @param visionSubsystem The vision subsystem instance
+     */
+    public void setVisionSubsystem(VisionSubsystem visionSubsystem) {
+        this.visionSubsystem = visionSubsystem;
+    }
+
+    /**
+     * Update velocity calibration factor based on vision subsystem camera Y position
+     * Sets calibration factor to 1.8 if cameraY is greater than 50, otherwise uses default value
+     * This method is called automatically from setVelocity() if vision subsystem is set
+     */
+    private void updateCalibrationFactorFromVision() {
+        if (visionSubsystem != null && visionSubsystem.hasTarget()) {
+            double cameraY = visionSubsystem.getTargetY();
+            if (cameraY > 50) {
+                velocityCalibrationFactor = PARAMS.VELOCITY_CALIBRATION_FACTOR_FAR;
+            } else {
+                // Reset to default value if cameraY is 50 or less
+                velocityCalibrationFactor = PARAMS.VELOCITY_CALIBRATION_FACTOR_CLOSE;
+            }
+        }
     }
 
     /**

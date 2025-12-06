@@ -142,6 +142,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
         outtake = new OuttakeSubsystem();
         outtake.init(hardwareMap);
+        outtake.setVisionSubsystem(vision);
 
         ballistics = new BallisticCalculator(
                 outtake.getMinBallVelocityUncalibrated(),
