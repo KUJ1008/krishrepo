@@ -264,6 +264,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
 
         // Configure Outtake
         outtake.init(hardwareMap);
+        outtake.setVisionSubsystem(vision);
 
         // Configure Status
         status.init(hardwareMap);
