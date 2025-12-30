@@ -258,7 +258,7 @@ public class TelemetrySubsystem {
                 telemetry.addData("  Target", "%.0f RPM (%.1f in/s)",
                         outtake.getTargetRPM(), outtake.getTargetBallVelocity());
                 telemetry.addData("  Ball Pusher", "%s", outtake.getPusherState());
-                telemetry.addData("    Position", "%.3f", outtake.getBallPusherPosition());
+                telemetry.addData("    Power", "%.3f", outtake.getBallPusherPower());
 
                 // Velocity with and without calibration factor
                 double calibratedVelocity = outtake.getCurrentBallVelocity();

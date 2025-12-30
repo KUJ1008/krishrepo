@@ -36,9 +36,9 @@ public class VisionSubsystem {
         // Camera settings
         public int CAMERA_WIDTH = 1280;
         public int CAMERA_HEIGHT = 720;
-        public int EXPOSURE_MS = 6;
+        public int EXPOSURE_MS = 18;
         public int GAIN = 250;
-        public int FOCUS_LENGTH = 50; // For medium distance AprilTag detection
+        public int FOCUS_LENGTH = 25; // For medium distance AprilTag detection
 
         // Vision Processing Configuration
         public boolean DRAW_AXES = true;

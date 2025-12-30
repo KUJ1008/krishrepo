@@ -46,7 +46,7 @@ public class BallisticCalculator {
     private double minBallVelocity; // inches/s at min power (uncalibrated)
 
     // Trajectory Configuration
-    public static double ARCH_BOOST_DEGREES = 15.0; // Extra angle for parabolic trajectory
+    public static double ARCH_BOOST_DEGREES = 33.0; // Extra angle for parabolic trajectory
     // Power boost for energy losses
     public static double POWER_BOOST_PER_ARCH_DEGREE = 0.01; // Additional boost per degree of arch
 
@@ -100,13 +100,11 @@ public class BallisticCalculator {
         // Determine arch boost based on distance
         double archBoostDegrees;
 
-        if (robotY < 50.0) {
-            archBoostDegrees = 33.0;      // highest arch for very close shots
-        } else if (robotY < 75.0) {
-            archBoostDegrees = 33.0;    // medium arch
-        } else {
-            archBoostDegrees = ARCH_BOOST_DEGREES;  // default
-        }
+//        if (robotY < 53.0) {
+//            archBoostDegrees = 33.0;      // highest arch for very close shots
+//        } else {
+        archBoostDegrees = ARCH_BOOST_DEGREES;  // default
+        //}
 
         // Apply offsets
         double targetX = robotX + TARGET_HORIZONTAL_OFFSET;

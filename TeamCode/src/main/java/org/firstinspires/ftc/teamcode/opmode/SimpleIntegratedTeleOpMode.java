@@ -134,7 +134,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     private static final double DRIVE_SPEED_SLOW = 0.3;
     private static final double POWER_INCREMENT = 0.05; // for launcher motors
     private static final double ANGLE_INCREMENT = 5.0;  // for the angle servo
-    
+
     // AprilTag ID configuration for red and blue alliances
     // Typical FTC games use tags 1-3 for red and 4-6 for blue
     // Adjust these values based on your specific game's AprilTag layout
@@ -149,13 +149,13 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     private boolean emergencyStop = false;
     private boolean intakeConveyorToggle = false;
     private boolean isRedAlliance = true; // Start with red alliance
-    
+
     // Drive speed control
     private double currentDriveSpeed = DRIVE_SPEED; // Start with normal speed
 
     // Manual control values
-    private double manualLauncherPower = 0.7;
-    private double manualLaunchAngle = 45.0;
+    private double manualLauncherPower = 0.562;
+    private double manualLaunchAngle = 48.0;
 
     // Launcher target latching while firing
     private boolean firingTargetLatched = false;
@@ -340,19 +340,22 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         if (!autoAimEnabled) {
             if (currentDpadUp && !prevDpadUp) {
                 manualLaunchAngle += ANGLE_INCREMENT;
-                manualLaunchAngle = Range.clip(manualLaunchAngle, 30.0, 66.0);
+                manualLaunchAngle = Range.clip(manualLaunchAngle, outtake.getMinLaunchAngleDegrees(), outtake.getMaxLaunchAngleDegrees());
             }
             if (currentDpadDown && !prevDpadDown) {
                 manualLaunchAngle -= ANGLE_INCREMENT;
-                manualLaunchAngle = Range.clip(manualLaunchAngle, 30.0, 66.0);
+                manualLaunchAngle = Range.clip(manualLaunchAngle, outtake.getMinLaunchAngleDegrees(), outtake.getMaxLaunchAngleDegrees());
             }
-            if (currentDpadRight && !prevDpadRight) {
-                manualLauncherPower += POWER_INCREMENT;
-                manualLauncherPower = Range.clip(manualLauncherPower, 0.3, 1.0);
+            if (currentDpadRight && !prevDpadRight) { //close(shooting position a)
+                manualLaunchAngle = 67.8;
+                manualLauncherPower = 0.438;
+                manualLauncherPower = Range.clip(manualLauncherPower, outtake.getMinLauncherPower(), outtake.getMaxLauncherPower());
+
             }
-            if (currentDpadLeft && !prevDpadLeft) {
-                manualLauncherPower -= POWER_INCREMENT;
-                manualLauncherPower = Range.clip(manualLauncherPower, 0.3, 1.0);
+            if (currentDpadLeft && !prevDpadLeft) { //far(shooting position b)
+                manualLaunchAngle = 48;
+                manualLauncherPower = 0.562;
+                manualLauncherPower = Range.clip(manualLauncherPower, outtake.getMinLauncherPower(), outtake.getMaxLauncherPower());
             }
         }
 

@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.Range;
@@ -28,7 +29,8 @@ public class OuttakeSubsystem {
     public static final String ANGLE_SERVO_NAME = "angleServo";
     public static final String BALL_PUSHER_NAME = "ballPusherServo";
 
-    // ==================== FTC DASHBOARD CONFIGURABLE PARAMETERS ====================
+    // ==================== FTC DASHBOARD CONFIGURABLE PARAMETERS
+    // ====================
 
     public static class Params {
         // Motor specifications - GoBILDA 6000 RPM Motors
@@ -37,9 +39,9 @@ public class OuttakeSubsystem {
         public double MAX_LAUNCHER_POWER = 1.0;
         public double MIN_LAUNCHER_POWER = 0.1;
         public double VELOCITY_CALIBRATION_FACTOR_CLOSE = 1.7; // % boost
-        public double VELOCITY_CALIBRATION_FACTOR_FAR = 1.8; // % boost
+        public double VELOCITY_CALIBRATION_FACTOR_FAR = 2.0; // % boost
         public double TARGET_RPM_PERCENTAGE = 0.95; // % of target RPM to consider "ready"
-        public long SPINUP_TIMEOUT_MS = 1000; // Maximum time to wait for motors to reach speed
+        public long SPINUP_TIMEOUT_MS = 440; // Maximum time to wait for motors to reach speed
 
         // Launcher motor velocity PIDF (tuned for GoBILDA 6000 RPM motors on REV
         // Control Hub)
@@ -47,17 +49,17 @@ public class OuttakeSubsystem {
         // For the goBILDA 6000 RPM flywheel motors, the REV Control Hub uses a PIDF
         // loop (run on-motor-controller) to hold whatever velocity you command:
         //
-        //  - P / Proportional (Kp): compares target vs. measured RPM. Too low → sluggish
+        // - P / Proportional (Kp): compares target vs. measured RPM. Too low → sluggish
         // correction; too high → oscillation or buzzing.
         //
-        //  - I / Integral (Ki): accumulates any long-term error (useful if friction or
+        // - I / Integral (Ki): accumulates any long-term error (useful if friction or
         // battery sag keeps it below target). Start tiny; big values will wind up and
         // slow recovery.
         //
-        //  - D / Derivative (Kd): reacts to the rate of change; usually left at zero for
+        // - D / Derivative (Kd): reacts to the rate of change; usually left at zero for
         // shooters—our velocity sensor is quantized, so D often injects noise.
         //
-        //  - F / Feed-forward (Kf): baseline voltage needed to spin at a given speed.
+        // - F / Feed-forward (Kf): baseline voltage needed to spin at a given speed.
         //
         // Think of it as the open-loop “throttle” from 0→6000 RPM. If Kf is too small,
         // the wheel can’t reach target even with PID; too big and it overshoots before
@@ -70,10 +72,10 @@ public class OuttakeSubsystem {
         //
         // Practical tuning sequence for these motors:
         //
-        //  - Set Kf so the wheel, unloaded, lands near your desired RPM.
-        //  - Raise Kp until it corrects quickly but doesn’t oscillate.
-        //  - Add a little Ki only if there’s still a steady bias under load.
-        //  - Leave Kd at 0 unless you see ringing you can’t solve with Kp.
+        // - Set Kf so the wheel, unloaded, lands near your desired RPM.
+        // - Raise Kp until it corrects quickly but doesn’t oscillate.
+        // - Add a little Ki only if there’s still a steady bias under load.
+        // - Leave Kd at 0 unless you see ringing you can’t solve with Kp.
         //
         // Log actual vs. target RPM while firing to validate; adjust the constants
         // until the spike/settle behavior is acceptable.
@@ -103,20 +105,15 @@ public class OuttakeSubsystem {
         public double LAUNCHER_FORWARD_OFFSET = 0.0; // inches from camera
         public double TARGET_HORIZONTAL_OFFSET = 0.0; // inches left/right
 
-        // Ball pusher configuration - GoBILDA 2000 Series Dual Mode Servo (25-2,
-        // Torque)
-        // Specs: 40 RPM @ 4.8V, 50 RPM @ 6.0V, 60 RPM @ 7.4V
-        // Operating range: 300° (not standard 180°)
-        // Calculation: 40 RPM = 1500ms per 360° rotation
-        // Travel range: 0.6 (60% of servo range) = 180° (0.6 × 300°)
-        // Base time: (180/360) × 1500ms = 750ms
-        // Safety margin: 1.3x for settling time and load variations
-        public double PUSHER_SERVO_RPM = 40.0; // At 4.8V (use 50 for 6.0V, 60 for 7.4V)
-        public double PUSHER_SERVO_RANGE_DEGREES = 300.0; // GoBilda dual mode servo spec
-        public double PUSHER_REST_POSITION = 0.8;
-        public double PUSHER_PUSH_POSITION = 0.2;
-        public double PUSHER_SAFETY_MARGIN = 0.8; // Safety margin for pusher timeout calculation
-        public long PUSHER_REST_EXTRA_TIME_MS = 0; // Additional dwell time at rest to let conveyor feed
+        // Ball pusher configuration - CR Servo
+        public double PUSHER_SERVO_FORWARD_RPM = 1.0; // move ball forward
+        public double PUSHER_SERVO_REVERSE_RPM = -1.0; // move ball backward if necessary to stop
+        public double PUSHER_SERVO_STOP_RPM = 0.0; // stop ball
+
+        // Ball pusher timing configuration (test + tune these values)
+        public long PUSHER_PUSH_TIME_MS = 1000; // Time to push ball into flywheel
+        public long PUSHER_RETRACT_TIME_MS = 200; // Time to retract/reset pusher
+        public long PUSHER_COOLDOWN_MS = 200; // Time to wait before next shot
 
         // Voltage compensation - compensates for battery voltage variations
         // Robot shoots correctly at 12.5V-12.7V, so we use 12.6V as reference
@@ -131,7 +128,7 @@ public class OuttakeSubsystem {
     private DcMotorEx leftLauncherMotor = null;
     private DcMotorEx rightLauncherMotor = null;
     private Servo angleServo = null;
-    private Servo ballPusherServo = null;
+    private CRServo ballPusherServo = null;
     private VoltageSensor voltageSensor = null;
     private VisionSubsystem visionSubsystem = null;
     private boolean isInitialized = false;
@@ -144,7 +141,6 @@ public class OuttakeSubsystem {
         SPINNING_UP,
         PUSHING,
         WAITING_AT_PUSH,
-        RETURNING,
         WAITING_AT_REST
     }
 
@@ -152,7 +148,7 @@ public class OuttakeSubsystem {
     private long spinupStartTime = 0;
     private long positionWaitStartTime = 0;
 
-    private double currentAngle = 45.0; // Degrees - will be set to params.minLaunchAngleDegrees on init
+    private double currentAngle = 67.0; // Degrees - will be set to params.minLaunchAngleDegrees on init
     private double currentServoPosition = 1.0; // Will be set to params.servoMinPosition on init
     private double targetRPM = 0.0;
     private double targetBallVelocity = 0.0;
@@ -229,15 +225,16 @@ public class OuttakeSubsystem {
 
         // Initialize ball pusher servo
         try {
-            ballPusherServo = hardwareMap.get(Servo.class, BALL_PUSHER_NAME);
-            ballPusherServo.setPosition(PARAMS.PUSHER_REST_POSITION);
+            ballPusherServo = hardwareMap.get(CRServo.class, BALL_PUSHER_NAME);
+            ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
 
         } catch (Exception e) {
             success = false;
         }
 
         // Initialize voltage sensor for voltage compensation
-        // Note: Voltage sensor is optional - subsystem will work without it, just without compensation
+        // Note: Voltage sensor is optional - subsystem will work without it, just
+        // without compensation
         try {
             voltageSensor = hardwareMap.voltageSensor.iterator().next();
         } catch (Exception e) {
@@ -273,16 +270,18 @@ public class OuttakeSubsystem {
         double angleRatio = (rampRelativeAngle - minRelativeAngle) / (maxRelativeAngle - minRelativeAngle);
 
         // Map to inverted servo range: MIN=1.0 (low angle) → MAX=0.0 (high angle)
-        currentServoPosition = PARAMS.SERVO_MIN_ANGLE_POSITION - angleRatio * (PARAMS.SERVO_MIN_ANGLE_POSITION - PARAMS.SERVO_MAX_ANGLE_POSITION);
-        currentServoPosition = Range.clip(currentServoPosition, PARAMS.SERVO_MAX_ANGLE_POSITION, PARAMS.SERVO_MIN_ANGLE_POSITION);
+        currentServoPosition = PARAMS.SERVO_MIN_ANGLE_POSITION
+                - angleRatio * (PARAMS.SERVO_MIN_ANGLE_POSITION - PARAMS.SERVO_MAX_ANGLE_POSITION);
+        currentServoPosition = Range.clip(currentServoPosition, PARAMS.SERVO_MAX_ANGLE_POSITION,
+                PARAMS.SERVO_MIN_ANGLE_POSITION);
 
         angleServo.setPosition(currentServoPosition);
     }
 
-
     /**
      * Set launcher velocity directly from required ball velocity
-     * Applies voltage compensation to maintain consistent launch velocity across battery voltages
+     * Applies voltage compensation to maintain consistent launch velocity across
+     * battery voltages
      * Automatically updates calibration factor based on vision subsystem cameraY
      *
      * @param requiredBallVelocity Required ball velocity in inches per second
@@ -308,7 +307,8 @@ public class OuttakeSubsystem {
             if (currentVoltage > 0) {
                 // Compensate: higher voltage = reduce target velocity proportionally
                 // Formula: compensated = target * (reference / actual)
-                // At 13V with 12.6V reference: compensated = target * (12.6/13.0) = target * 0.969
+                // At 13V with 12.6V reference: compensated = target * (12.6/13.0) = target *
+                // 0.969
                 compensatedBallVelocity = requiredBallVelocity * (PARAMS.REFERENCE_VOLTAGE / currentVoltage);
             }
         }
@@ -346,7 +346,7 @@ public class OuttakeSubsystem {
         stopLauncherMotors();
         pusherState = PusherState.IDLE;
         if (ballPusherServo != null) {
-            ballPusherServo.setPosition(PARAMS.PUSHER_REST_POSITION);
+            ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
         }
     }
 
@@ -354,7 +354,7 @@ public class OuttakeSubsystem {
      * Update the firing state machine
      * Call this in the main loop when firing is active
      *
-     * @param shouldFire  true to continue firing, false to stop
+     * @param shouldFire     true to continue firing, false to stop
      * @param targetVelocity The desired ball velocity in inches per second
      */
     public void updateFiring(boolean shouldFire, double targetVelocity) {
@@ -366,7 +366,7 @@ public class OuttakeSubsystem {
         if (!shouldFire && pusherState != PusherState.IDLE) {
             pusherState = PusherState.IDLE;
             stopLauncherMotors();
-            ballPusherServo.setPosition(PARAMS.PUSHER_REST_POSITION);
+            ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
             return;
         }
 
@@ -382,14 +382,14 @@ public class OuttakeSubsystem {
                 } else {
                     // Keep motors off when idle
                     stopLauncherMotors();
-                    ballPusherServo.setPosition(PARAMS.PUSHER_REST_POSITION);
+                    ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
                 }
                 break;
 
             case SPINNING_UP:
                 // Keep motors spinning at target velocity
                 setVelocity(targetVelocity);
-                ballPusherServo.setPosition(PARAMS.PUSHER_REST_POSITION);
+                ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
 
                 // Check if motors are at speed OR timeout reached
                 long spinupTime = System.currentTimeMillis() - spinupStartTime;
@@ -399,63 +399,45 @@ public class OuttakeSubsystem {
                 if (atSpeed || timedOut) {
                     // Motors are at speed (or timeout), engage pusher
                     pusherState = PusherState.PUSHING;
-                    ballPusherServo.setPosition(PARAMS.PUSHER_PUSH_POSITION);
+                    ballPusherServo.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
+                    positionWaitStartTime = System.currentTimeMillis(); // start timer for pusher to reach push position
                 }
                 break;
 
             case PUSHING:
                 // Move servo to push position
                 setVelocity(targetVelocity);
-                ballPusherServo.setPosition(PARAMS.PUSHER_PUSH_POSITION);
+                ballPusherServo.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
 
-                // Transition to waiting state
-                pusherState = PusherState.WAITING_AT_PUSH;
-                positionWaitStartTime = System.currentTimeMillis();
+                // Stay in PUSHING state as long as shouldFire is true
+                // Keep pushing continuously
                 break;
 
             case WAITING_AT_PUSH:
-                // Keep motors running while waiting for servo to physically reach push position
-                setVelocity(targetVelocity);
-                ballPusherServo.setPosition(PARAMS.PUSHER_PUSH_POSITION);
-
-                // Check if enough time has elapsed for servo to reach position
-                long pushWaitTime = System.currentTimeMillis() - positionWaitStartTime;
-                if (pushWaitTime >= calculatePusherTimeout()) {
-                    // Servo should have physically reached push position, now return to rest
-                    pusherState = PusherState.RETURNING;
-                }
-                break;
-
-            case RETURNING:
-                // Move servo to rest position
-                setVelocity(targetVelocity);
-                ballPusherServo.setPosition(PARAMS.PUSHER_REST_POSITION);
-
-                // Transition to waiting state
+                // Deprecated state for CRServo, jump to waiting at rest
                 pusherState = PusherState.WAITING_AT_REST;
-                positionWaitStartTime = System.currentTimeMillis();
                 break;
 
             case WAITING_AT_REST:
-                // Keep motors running while waiting for servo to physically return
-                setVelocity(targetVelocity);
-                ballPusherServo.setPosition(PARAMS.PUSHER_REST_POSITION);
-
-                // Check if enough time has elapsed for servo to reach rest position
-                long restWaitTime = System.currentTimeMillis() - positionWaitStartTime;
-                if (restWaitTime >= calculateRestWaitTimeout()) {
-                    // Servo should have physically reached rest position
-                    // If button still held, cycle back to pushing (check speed first)
-                    if (shouldFire && targetVelocity > 0) {
-                        // Check if still at speed, if so push again
-                        if (isAtVelocity(targetVelocity)) {
-                            pusherState = PusherState.PUSHING;
-                        } else {
-                            // Need to spin back up
-                            pusherState = PusherState.SPINNING_UP;
-                            spinupStartTime = System.currentTimeMillis();
-                        }
+                // If shouldFire is true, go back to pushing immediately
+                if (shouldFire && targetVelocity > 0) {
+                    // Check if still at speed, if so push again
+                    if (isAtVelocity(targetVelocity)) {
+                        pusherState = PusherState.PUSHING;
+                        positionWaitStartTime = System.currentTimeMillis();
                     } else {
+                        // Need to spin back up
+                        pusherState = PusherState.SPINNING_UP;
+                        spinupStartTime = System.currentTimeMillis();
+                    }
+                } else {
+                    // Keep motors running while waiting
+                    setVelocity(targetVelocity);
+                    ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
+
+                    // Check if cooldown time has passed
+                    long restWaitTime = System.currentTimeMillis() - positionWaitStartTime;
+                    if (restWaitTime >= PARAMS.PUSHER_COOLDOWN_MS) {
                         // Button released, go to idle
                         pusherState = PusherState.IDLE;
                     }
@@ -544,7 +526,6 @@ public class OuttakeSubsystem {
         return Math.abs((velocity / PARAMS.MOTOR_TICKS_PER_REV) * 60.0);
     }
 
-
     /**
      * Get current target RPM for launcher motors
      */
@@ -561,12 +542,11 @@ public class OuttakeSubsystem {
         return targetBallVelocity;
     }
 
-
     /**
-     * Get ball pusher servo position
+     * Get ball pusher servo power
      */
-    public double getBallPusherPosition() {
-        return ballPusherServo != null ? ballPusherServo.getPosition() : 0.0;
+    public double getBallPusherPower() {
+        return ballPusherServo != null ? ballPusherServo.getPower() : 0.0;
     }
 
     /**
@@ -603,7 +583,8 @@ public class OuttakeSubsystem {
     public double rpmToBallVelocity(double rpm) {
         // Linear velocity = RPM * circumference / 60 (convert per minute to per second)
         double ballVelocity = (rpm * PARAMS.WHEEL_CIRCUMFERENCE_INCHES) / 60.0;
-        return ballVelocity / velocityCalibrationFactor; // Apply calibration - higher factor means lower effective velocity
+        return ballVelocity / velocityCalibrationFactor; // Apply calibration - higher factor means lower effective
+                                                         // velocity
     }
 
     /**
@@ -614,7 +595,8 @@ public class OuttakeSubsystem {
      */
     public double ballVelocityToRpm(double velocityInchesPerSecond) {
         // RPM = (velocity * 60) / circumference
-        // Apply calibration factor - higher factor means more RPM needed for same velocity
+        // Apply calibration factor - higher factor means more RPM needed for same
+        // velocity
         return (velocityInchesPerSecond * 60.0 * velocityCalibrationFactor) / PARAMS.WHEEL_CIRCUMFERENCE_INCHES;
     }
 
@@ -666,20 +648,24 @@ public class OuttakeSubsystem {
     /**
      * Get maximum ball velocity at full motor power (uncalibrated)
      *
-     * @return Maximum ball velocity in inches per second (raw, no calibration factor)
+     * @return Maximum ball velocity in inches per second (raw, no calibration
+     *         factor)
      */
     public double getMaxBallVelocityUncalibrated() {
-        double ballVelocity = (PARAMS.MOTOR_MAX_RPM * PARAMS.MAX_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES) / 60.0;
+        double ballVelocity = (PARAMS.MOTOR_MAX_RPM * PARAMS.MAX_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES)
+                / 60.0;
         return ballVelocity; // No calibration factor applied
     }
 
     /**
      * Get minimum ball velocity at minimum launcher power (uncalibrated)
      *
-     * @return Minimum ball velocity in inches per second (raw, no calibration factor)
+     * @return Minimum ball velocity in inches per second (raw, no calibration
+     *         factor)
      */
     public double getMinBallVelocityUncalibrated() {
-        double ballVelocity = (PARAMS.MOTOR_MAX_RPM * PARAMS.MIN_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES) / 60.0;
+        double ballVelocity = (PARAMS.MOTOR_MAX_RPM * PARAMS.MIN_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES)
+                / 60.0;
         return ballVelocity; // No calibration factor applied
     }
 
@@ -702,14 +688,17 @@ public class OuttakeSubsystem {
     }
 
     /**
-     * Update velocity calibration factor based on vision subsystem camera Y position
-     * Sets calibration factor to 1.8 if cameraY is greater than 50, otherwise uses default value
-     * This method is called automatically from setVelocity() if vision subsystem is set
+     * Update velocity calibration factor based on vision subsystem camera Y
+     * position
+     * Sets calibration factor to 1.8 if cameraY is greater than 50, otherwise uses
+     * default value
+     * This method is called automatically from setVelocity() if vision subsystem is
+     * set
      */
     private void updateCalibrationFactorFromVision() {
         if (visionSubsystem != null && visionSubsystem.hasTarget()) {
             double cameraY = visionSubsystem.getTargetY();
-            if (cameraY > 50) {
+            if (cameraY > 95) {
                 velocityCalibrationFactor = PARAMS.VELOCITY_CALIBRATION_FACTOR_FAR;
             } else {
                 // Reset to default value if cameraY is 50 or less
@@ -728,19 +717,6 @@ public class OuttakeSubsystem {
         return (avgRpm * PARAMS.WHEEL_CIRCUMFERENCE_INCHES) / 60.0;
     }
 
-    // Calculate pusher timeout based on servo specs
-    private long calculatePusherTimeout() {
-        double timePerRevMs = 60000.0 / PARAMS.PUSHER_SERVO_RPM; // Time for 360° in ms (1500ms @ 40 RPM)
-        double travelRange = Math.abs(PARAMS.PUSHER_REST_POSITION - PARAMS.PUSHER_PUSH_POSITION); // 0.6
-        double travelDegrees = travelRange * PARAMS.PUSHER_SERVO_RANGE_DEGREES; // 180° (0.6 × 300°)
-        double baseTimeMs = (travelDegrees / 360.0) * timePerRevMs; // 750ms
-        return (long) (baseTimeMs * PARAMS.PUSHER_SAFETY_MARGIN); // 975ms
-    }
-
-    private long calculateRestWaitTimeout() {
-        return calculatePusherTimeout() + PARAMS.PUSHER_REST_EXTRA_TIME_MS;
-    }
-
     public double getMinLaunchAngleDegrees() {
         return PARAMS.MIN_LAUNCH_ANGLE_DEGREES;
     }
@@ -752,7 +728,8 @@ public class OuttakeSubsystem {
     /**
      * Get current battery voltage
      *
-     * @return Current battery voltage in volts, or 0.0 if voltage sensor not available
+     * @return Current battery voltage in volts, or 0.0 if voltage sensor not
+     *         available
      */
     public double getBatteryVoltage() {
         if (voltageSensor != null) {
@@ -764,7 +741,8 @@ public class OuttakeSubsystem {
     /**
      * Check if voltage compensation is active
      *
-     * @return true if voltage compensation is enabled and voltage sensor is available
+     * @return true if voltage compensation is enabled and voltage sensor is
+     *         available
      */
     public boolean isVoltageCompensationActive() {
         return PARAMS.ENABLE_VOLTAGE_COMPENSATION && voltageSensor != null;

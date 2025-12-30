@@ -6,7 +6,6 @@ import com.qualcomm.robotcore.util.Range;
 
 /**
  * TransferSubsystem - Manages ball transfer/conveyor mechanism
- *
  * Responsibilities:
  * - Control conveyor servo motor
  * - Provide forward/reverse/stop functionality
@@ -17,12 +16,17 @@ public class TransferSubsystem {
     // ==================== CONFIGURATION PARAMETERS ====================
 
     public static final double MAX_CONVEYOR_SPEED = 1.0;
-    public static final CRServo.Direction SERVO_DIRECTION = CRServo.Direction.FORWARD;
-    public static final String HARDWARE_NAME = "conveyorServo";
+    public static final CRServo.Direction SERVO_DIRECTION_FORWARD = CRServo.Direction.FORWARD;
+    public static final CRServo.Direction SERVO_DIRECTION_REVERSE = CRServo.Direction.REVERSE;
+    public static final String HARDWARE_NAME_LEFT = "conveyorServoLeft";
+
+    public static final String HARDWARE_NAME_RIGHT = "conveyorServoRight";
 
     // ==================== HARDWARE COMPONENTS ====================
 
-    private CRServo conveyorServo = null;
+    private CRServo conveyorServoLeft = null;
+
+    private CRServo conveyorServoRight = null;
     private boolean isInitialized = false;
 
     // ==================== STATE VARIABLES ====================
@@ -49,9 +53,12 @@ public class TransferSubsystem {
      */
     public boolean init(HardwareMap hardwareMap) {
         try {
-            conveyorServo = hardwareMap.get(CRServo.class, HARDWARE_NAME);
-            conveyorServo.setDirection(SERVO_DIRECTION);
-            conveyorServo.setPower(0.0);
+            conveyorServoLeft = hardwareMap.get(CRServo.class, HARDWARE_NAME_LEFT);
+            conveyorServoLeft.setDirection(SERVO_DIRECTION_REVERSE);
+            conveyorServoLeft.setPower(0.0);
+            conveyorServoRight = hardwareMap.get(CRServo.class, HARDWARE_NAME_RIGHT);
+            conveyorServoRight.setDirection(SERVO_DIRECTION_FORWARD);
+            conveyorServoRight.setPower(0.0);
 
             isInitialized = true;
             return true;
@@ -70,12 +77,13 @@ public class TransferSubsystem {
      * @param power Power level (0.0 to 1.0, will be scaled to maxConveyorSpeed)
      */
     public void forward(double power) {
-        if (!isInitialized || conveyorServo == null)
+        if (!isInitialized || conveyorServoLeft == null || conveyorServoRight == null)
             return;
 
         power = Range.clip(power, 0.0, 1.0);
         currentPower = power * MAX_CONVEYOR_SPEED;
-        conveyorServo.setPower(currentPower);
+        conveyorServoLeft.setPower(currentPower);
+        conveyorServoRight.setPower(currentPower);
         isRunning = currentPower > 0.05;
     }
 
@@ -92,12 +100,13 @@ public class TransferSubsystem {
      * @param power Power level (0.0 to 1.0, will be scaled to maxConveyorSpeed)
      */
     public void reverse(double power) {
-        if (!isInitialized || conveyorServo == null)
+        if (!isInitialized || conveyorServoLeft == null || conveyorServoRight == null)
             return;
 
         power = Range.clip(power, 0.0, 1.0);
         currentPower = -power * MAX_CONVEYOR_SPEED;
-        conveyorServo.setPower(currentPower);
+        conveyorServoLeft.setPower(currentPower);
+        conveyorServoRight.setPower(currentPower);
         isRunning = Math.abs(currentPower) > 0.05;
     }
 
@@ -112,11 +121,12 @@ public class TransferSubsystem {
      * Stop the conveyor
      */
     public void stop() {
-        if (!isInitialized || conveyorServo == null)
+        if (!isInitialized || conveyorServoLeft == null || conveyorServoRight == null)
             return;
 
         currentPower = 0.0;
-        conveyorServo.setPower(0.0);
+        conveyorServoLeft.setPower(0.0);
+        conveyorServoRight.setPower(0.0);
         isRunning = false;
     }
 
@@ -127,12 +137,13 @@ public class TransferSubsystem {
      * @param power Power level (-1.0 to 1.0)
      */
     public void setPower(double power) {
-        if (!isInitialized || conveyorServo == null)
+        if (!isInitialized || conveyorServoLeft == null || conveyorServoRight == null)
             return;
 
         power = Range.clip(power, -1.0, 1.0);
         currentPower = power * MAX_CONVEYOR_SPEED;
-        conveyorServo.setPower(currentPower);
+        conveyorServoLeft.setPower(currentPower);
+        conveyorServoRight.setPower(currentPower);
         isRunning = Math.abs(currentPower) > 0.05;
     }
 
