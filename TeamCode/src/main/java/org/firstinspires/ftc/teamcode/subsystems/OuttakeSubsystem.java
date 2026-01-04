@@ -38,12 +38,11 @@ public class OuttakeSubsystem {
         public double MOTOR_MAX_RPM = 6000.0;
         public double MAX_LAUNCHER_POWER = 1.0;
         public double MIN_LAUNCHER_POWER = 0.1;
-        public double VELOCITY_CALIBRATION_FACTOR_CLOSE = 1.7; // % boost
-        public double VELOCITY_CALIBRATION_FACTOR_FAR = 2.0; // % boost
+        public double VELOCITY_CALIBRATION_FACTOR_CLOSE = 1.5; // lower to decrease power
+        public double VELOCITY_CALIBRATION_FACTOR_FAR = 1.5; // lower to decrease power
         public double TARGET_RPM_PERCENTAGE = 0.95; // % of target RPM to consider "ready"
-        public long SPINUP_TIMEOUT_MS = 440; // Maximum time to wait for motors to reach speed
-
-        // Launcher motor velocity PIDF (tuned for GoBILDA 6000 RPM motors on REV
+        public long SPINUP_TIMEOUT_MS = 100; // Maximum time to wait for motors to reach speed
+        // Launcher motor velocity PIDF (tuned for GoBILDA 600 RPM motors on REV
         // Control Hub)
         //
         // For the goBILDA 6000 RPM flywheel motors, the REV Control Hub uses a PIDF
@@ -83,7 +82,7 @@ public class OuttakeSubsystem {
         public double LEFT_VELOCITY_KP = 0.2;
         public double LEFT_VELOCITY_KI = 0.001;
         public double LEFT_VELOCITY_KD = 0.0;
-        public double LEFT_VELOCITY_KF = 12;
+        public double LEFT_VELOCITY_KF = 14; // lower is more to the right, higher is more to the left
         public double RIGHT_VELOCITY_KP = 0.2;
         public double RIGHT_VELOCITY_KI = 0.001;
         public double RIGHT_VELOCITY_KD = 0.0;
@@ -102,7 +101,7 @@ public class OuttakeSubsystem {
         public double MIN_LAUNCH_ANGLE_DEGREES = 44.0;
         public double MAX_LAUNCH_ANGLE_DEGREES = 82.0;
         public double LAUNCHER_RAMP_ANGLE_DEGREES = 34.0; // Launcher mounted on 30° ramp
-        public double LAUNCHER_FORWARD_OFFSET = 0.0; // inches from camera
+        public double LAUNCHER_FORWARD_OFFSET = -9.0; // inches from camera
         public double TARGET_HORIZONTAL_OFFSET = 0.0; // inches left/right
 
         // Ball pusher configuration - CR Servo
@@ -114,6 +113,7 @@ public class OuttakeSubsystem {
         public long PUSHER_PUSH_TIME_MS = 1000; // Time to push ball into flywheel
         public long PUSHER_RETRACT_TIME_MS = 200; // Time to retract/reset pusher
         public long PUSHER_COOLDOWN_MS = 200; // Time to wait before next shot
+        public long PUSHER_PRE_SPIN_WAIT_MS = 100; // Wait time after pusher activates before flywheels start
 
         // Voltage compensation - compensates for battery voltage variations
         // Robot shoots correctly at 12.5V-12.7V, so we use 12.6V as reference
@@ -139,14 +139,11 @@ public class OuttakeSubsystem {
     private enum PusherState {
         IDLE,
         SPINNING_UP,
-        PUSHING,
-        WAITING_AT_PUSH,
-        WAITING_AT_REST
+        PUSHING
     }
 
     private PusherState pusherState = PusherState.IDLE;
     private long spinupStartTime = 0;
-    private long positionWaitStartTime = 0;
 
     private double currentAngle = 67.0; // Degrees - will be set to params.minLaunchAngleDegrees on init
     private double currentServoPosition = 1.0; // Will be set to params.servoMinPosition on init
@@ -375,10 +372,10 @@ public class OuttakeSubsystem {
             case IDLE:
                 // Check for button press to start sequence
                 if (shouldFire && targetVelocity > 0) {
-                    // Start spinning up the launcher
+                    // Start spinning up motors
                     pusherState = PusherState.SPINNING_UP;
                     spinupStartTime = System.currentTimeMillis();
-                    setVelocity(targetVelocity);
+                    ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
                 } else {
                     // Keep motors off when idle
                     stopLauncherMotors();
@@ -400,48 +397,14 @@ public class OuttakeSubsystem {
                     // Motors are at speed (or timeout), engage pusher
                     pusherState = PusherState.PUSHING;
                     ballPusherServo.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
-                    positionWaitStartTime = System.currentTimeMillis(); // start timer for pusher to reach push position
                 }
                 break;
 
             case PUSHING:
-                // Move servo to push position
+                // Keep motors at target velocity and pusher running
                 setVelocity(targetVelocity);
                 ballPusherServo.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
 
-                // Stay in PUSHING state as long as shouldFire is true
-                // Keep pushing continuously
-                break;
-
-            case WAITING_AT_PUSH:
-                // Deprecated state for CRServo, jump to waiting at rest
-                pusherState = PusherState.WAITING_AT_REST;
-                break;
-
-            case WAITING_AT_REST:
-                // If shouldFire is true, go back to pushing immediately
-                if (shouldFire && targetVelocity > 0) {
-                    // Check if still at speed, if so push again
-                    if (isAtVelocity(targetVelocity)) {
-                        pusherState = PusherState.PUSHING;
-                        positionWaitStartTime = System.currentTimeMillis();
-                    } else {
-                        // Need to spin back up
-                        pusherState = PusherState.SPINNING_UP;
-                        spinupStartTime = System.currentTimeMillis();
-                    }
-                } else {
-                    // Keep motors running while waiting
-                    setVelocity(targetVelocity);
-                    ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
-
-                    // Check if cooldown time has passed
-                    long restWaitTime = System.currentTimeMillis() - positionWaitStartTime;
-                    if (restWaitTime >= PARAMS.PUSHER_COOLDOWN_MS) {
-                        // Button released, go to idle
-                        pusherState = PusherState.IDLE;
-                    }
-                }
                 break;
         }
     }
@@ -550,15 +513,12 @@ public class OuttakeSubsystem {
     }
 
     /**
-     * Get time elapsed in current state (for SPINNING_UP and WAITING states)
+     * Get time elapsed in current state (for SPINNING_UP state)
      */
     public long getStateElapsedTime() {
         switch (pusherState) {
             case SPINNING_UP:
                 return System.currentTimeMillis() - spinupStartTime;
-            case WAITING_AT_PUSH:
-            case WAITING_AT_REST:
-                return System.currentTimeMillis() - positionWaitStartTime;
             default:
                 return 0;
         }
@@ -698,7 +658,7 @@ public class OuttakeSubsystem {
     private void updateCalibrationFactorFromVision() {
         if (visionSubsystem != null && visionSubsystem.hasTarget()) {
             double cameraY = visionSubsystem.getTargetY();
-            if (cameraY > 95) {
+            if (cameraY > 85) {
                 velocityCalibrationFactor = PARAMS.VELOCITY_CALIBRATION_FACTOR_FAR;
             } else {
                 // Reset to default value if cameraY is 50 or less
