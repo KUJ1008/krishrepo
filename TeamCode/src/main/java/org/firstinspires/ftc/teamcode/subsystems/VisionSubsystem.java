@@ -34,8 +34,8 @@ public class VisionSubsystem {
         public double CAMERA_TILT_ANGLE_RADIANS = Math.toRadians(CAMERA_TILT_ANGLE_DEGREES);
 
         // Camera settings
-        public int CAMERA_WIDTH = 1280;
-        public int CAMERA_HEIGHT = 720;
+        public int CAMERA_WIDTH = 800;
+        public int CAMERA_HEIGHT = 600;
         public int EXPOSURE_MS = 18;
         public int GAIN = 250;
         public int FOCUS_LENGTH = 25; // For medium distance AprilTag detection
@@ -47,10 +47,10 @@ public class VisionSubsystem {
 
         // AprilTag settings
         private int desiredTagId = -1; // -1 = any tag
-        public double LENS_INTRINSIC_FX = 622.001;
-        public double LENS_INTRINSIC_FY = 622.001;
-        public double LENS_INTRINSIC_CX = 319.803;
-        public double LENS_INTRINSIC_CY = 241.251;
+        public double LENS_INTRINSIC_FX = 775.79;
+        public double LENS_INTRINSIC_FY = 775.79;
+        public double LENS_INTRINSIC_CX = 400.898;
+        public double LENS_INTRINSIC_CY = 300.79;
         public int DECIMATION = 3; // Increased decimation for better stability during vibration
 
         // Temporal filtering for vibration resistance
@@ -347,14 +347,12 @@ public class VisionSubsystem {
                         targetDetectedAfterPause = true;
                     }
 
-                    // Resume servos after detection (if target found) or if shooting stopped
-                    if (targetDetectedAfterPause) {
-                        // Wait a bit after detection before resuming
-                        if (timeSincePause >= PARAMS.SERVO_PAUSE_SETTLE_TIME_MS + PARAMS.SERVO_RESUME_AFTER_DETECTION_MS) {
-                            resumeServos(intakeSubsystem, transferSubsystem);
-                        }
+                    // Resume servos after detection attempt completes (regardless of target detection result)
+                    // This allows shooting to proceed even if no target is detected
+                    if (timeSincePause >= PARAMS.SERVO_PAUSE_SETTLE_TIME_MS + PARAMS.SERVO_RESUME_AFTER_DETECTION_MS) {
+                        resumeServos(intakeSubsystem, transferSubsystem);
                     } else if (!isShootingRequested) {
-                        // Shooting stopped but no target - resume servos
+                        // Shooting stopped before detection complete - resume immediately
                         resumeServos(intakeSubsystem, transferSubsystem);
                     }
                 } else {

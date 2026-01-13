@@ -53,7 +53,7 @@ public class AlignmentController {
          * Too high = oscillation/overshoot
          * Too low = slow, weak response
          */
-        public double kp = 0.002; // Reduced from 0.012 for smoother response
+        public double kp = 0.008; // Increased from 0.002 for better responsiveness
 
         /**
          * Derivative gain (Kd)
@@ -62,6 +62,19 @@ public class AlignmentController {
          * Too low = oscillation
          */
         public double kd = 0.05; // Increased from 0.025 for better damping
+
+        /**
+         * Adaptive gain multiplier for large errors
+         * When error > adaptiveThreshold, gain is multiplied by this factor
+         * Helps converge faster when far from target
+         */
+        public double adaptiveGainMultiplier = 2.0;
+
+        /**
+         * Error threshold (degrees) for applying adaptive gain multiplier
+         * Errors larger than this use higher proportional gain
+         */
+        public double adaptiveThreshold = 10.0;
 
         /**
          * Deadband threshold (degrees)
@@ -115,6 +128,12 @@ public class AlignmentController {
          * Lower values = less filtering (more responsive but noisier)
          */
         public double derivativeFilterAlpha = 0.7;
+
+        /**
+         * Maximum valid bearing error (degrees)
+         * Errors beyond this are clamped to prevent instability from extreme values
+         */
+        public double maxBearingError = 90.0;
     }
 
     public static Params PARAMS = new Params();
@@ -174,6 +193,12 @@ public class AlignmentController {
             return 0.0;
         }
 
+        // Input validation - clamp to reasonable range and check for invalid values
+        if (Double.isNaN(bearingError) || Double.isInfinite(bearingError)) {
+            return 0.0;
+        }
+        bearingError = Range.clip(bearingError, -PARAMS.maxBearingError, PARAMS.maxBearingError);
+
         // Update target detection status with frame thresholding
         updateTargetDetectionStatus(aprilTagDetected);
 
@@ -218,8 +243,14 @@ public class AlignmentController {
             derivative = filteredDerivative;
         }
 
+        // Adaptive proportional gain - higher gain for larger errors
+        double adaptiveKp = PARAMS.kp;
+        if (Math.abs(bearingError) > PARAMS.adaptiveThreshold) {
+            adaptiveKp *= PARAMS.adaptiveGainMultiplier;
+        }
+
         // PD Controller Formula
-        double pTerm = PARAMS.kp * bearingError;
+        double pTerm = adaptiveKp * bearingError;
         double dTerm = PARAMS.kd * derivative;
         double rawCorrection = pTerm + dTerm;
 
@@ -240,7 +271,10 @@ public class AlignmentController {
         }
 
         // Apply minimum threshold to overcome static friction
-        if (Math.abs(turnCorrection) > 0 && Math.abs(turnCorrection) < PARAMS.minTurnPower) {
+        // Only apply when clearly outside deadband to prevent jitter when very close to aligned
+        if (Math.abs(turnCorrection) > 0 && 
+            Math.abs(turnCorrection) < PARAMS.minTurnPower &&
+            Math.abs(bearingError) > PARAMS.deadband * 1.5) {
             turnCorrection = Math.copySign(PARAMS.minTurnPower, turnCorrection);
         }
 
@@ -322,28 +356,6 @@ public class AlignmentController {
     }
 
     /**
-     * Get the current alignment status as a descriptive string
-     *
-     * @param currentError Current bearing error in degrees
-     * @return Status string for telemetry
-     */
-    public String getStatus(double currentError) {
-        if (!isActive) {
-            return "Inactive";
-        }
-        if (!targetDetected) {
-            return "No Target Detected";
-        }
-        if (isInDeadband(currentError)) {
-            return "In Deadband (Stable)";
-        }
-        if (isAligned(currentError)) {
-            return "Aligned";
-        }
-        return "Correcting";
-    }
-
-    /**
      * Get the current alignment status as a descriptive string with current
      * detection status
      *
@@ -376,33 +388,6 @@ public class AlignmentController {
      */
     public boolean isActive() {
         return isActive;
-    }
-
-    /**
-     * Check if target is currently detected
-     *
-     * @return true if target is detected
-     */
-    public boolean isTargetDetected() {
-        return targetDetected;
-    }
-
-    /**
-     * Check if target has been lost (not detected for multiple frames)
-     *
-     * @return true if target is lost
-     */
-    public boolean isTargetLost() {
-        return !targetDetected;
-    }
-
-    /**
-     * Get the number of consecutive frames without target detection
-     *
-     * @return Number of frames without detection
-     */
-    public int getConsecutiveNoDetectionFrames() {
-        return consecutiveNoDetectionFrames;
     }
 
     // ==================== GETTERS (for debugging) ====================
@@ -440,8 +425,9 @@ public class AlignmentController {
      */
     public String getConfigSummary() {
         return String.format(
-                "PD(Kp=%.3f, Kd=%.3f) Accel=%.1f Deadband=±%.1f° Tolerance=±%.1f° Power[%.3f-%.3f] Filter=%.2f DetectionThreshold=%d",
-                PARAMS.kp, PARAMS.kd, PARAMS.maxAcceleration, PARAMS.deadband, PARAMS.tolerance, PARAMS.minTurnPower,
+                "PD(Kp=%.3f, Kd=%.3f, Adaptive=%.1fx@%.1f°) Accel=%.1f Deadband=±%.1f° Tolerance=±%.1f° Power[%.3f-%.3f] Filter=%.2f DetectionThreshold=%d",
+                PARAMS.kp, PARAMS.kd, PARAMS.adaptiveGainMultiplier, PARAMS.adaptiveThreshold,
+                PARAMS.maxAcceleration, PARAMS.deadband, PARAMS.tolerance, PARAMS.minTurnPower,
                 PARAMS.maxTurnPower, PARAMS.derivativeFilterAlpha, NO_DETECTION_FRAME_THRESHOLD);
     }
 }

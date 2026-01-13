@@ -92,38 +92,21 @@ public class BallisticCalculator {
      * @return true if target can be hit with current constraints
      */
     public boolean calculate(double cameraX, double cameraY) {
-        double robotX = cameraX; // Lateral unchanged
-        // Transform camera Y to horizontal distance (camera tilted)
-        double cosAngle = Math.cos(CAMERA_TILT_ANGLE_RADIANS);
-        double robotY = cameraY * cosAngle; // Horizontal distance to target
 
-        // Determine arch boost based on distance
-        double archBoostDegrees;
-
-//        if (robotY < 53.0) {
-//            archBoostDegrees = 33.0;      // highest arch for very close shots
-//        } else {
-        archBoostDegrees = ARCH_BOOST_DEGREES;  // default
-        //}
-
-        // Apply offsets
-        double targetX = robotX + TARGET_HORIZONTAL_OFFSET;
+        // Calculate target distance from the robot
+        double robotY = cameraY;
         double targetY = robotY + LAUNCHER_FORWARD_OFFSET;
+        targetDistance = targetY;
 
         // Calculate target elevation using known absolute heights
-        double knownElevation = APRIL_TAG_HEIGHT_ABOVE_GROUND - LAUNCHER_HEIGHT_ABOVE_GROUND;
-        double targetZ = knownElevation + TARGET_HEIGHT_OFFSET;
-
-        // Calculate horizontal distance (forward Y distance primarily, with lateral X
-        // offset)
-        targetDistance = Math.sqrt(targetX * targetX + targetY * targetY);
+        double targetZ = APRIL_TAG_HEIGHT_ABOVE_GROUND - LAUNCHER_HEIGHT_ABOVE_GROUND + TARGET_HEIGHT_OFFSET;
         targetElevation = targetZ;
 
         // Calculate launch angle with arch boost
         // Shooting upward - use steep angle for high arc
         double elevationRatio = targetElevation / targetDistance;
-        double baseAngle = CAMERA_TILT_ANGLE_DEGREES + elevationRatio * 15.0;  // nudge the angle up due to elevation ratio
-        angleRadians = Math.toRadians(baseAngle + archBoostDegrees);
+        double baseAngle = Math.toDegrees(Math.atan(elevationRatio));
+        angleRadians = Math.toRadians(baseAngle + ARCH_BOOST_DEGREES);
 
         // Calculate required velocity using projectile motion equation
         cosTheta = Math.cos(angleRadians);
@@ -142,8 +125,8 @@ public class BallisticCalculator {
 
         // Apply arch boost to required velocity for high trajectory
         double velocityBoost = 1.0;
-        if (archBoostDegrees > 0) {
-            velocityBoost += (archBoostDegrees * POWER_BOOST_PER_ARCH_DEGREE);
+        if (ARCH_BOOST_DEGREES > 0) {
+            velocityBoost += (ARCH_BOOST_DEGREES * POWER_BOOST_PER_ARCH_DEGREE);
         }
         requiredVelocity *= velocityBoost;
 
