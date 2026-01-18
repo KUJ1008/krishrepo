@@ -35,7 +35,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
     private static final double SHOOTER_ANGLE_DEG = 44.0;
     private static final double SHOOTER_POWER = 0.80;
     private static final long SHOOT_TIMEOUT_MS = 10000;
-    private static final long SHOOT_RELEASE_MS = 250;
+    private static final long SHOOT_RELEASE_MS = 100; // Reduced from 250ms to 100ms
 
     private VisionSubsystem vision;
     private IntakeSubsystem intake;
@@ -411,11 +411,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                 switch (segmentIndex) {
                     case 0:
-                        // First segment - normal speed
+                        // First segment - normal speed - start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-27, -17), Math.toRadians(224))
+                                .afterDisp(15, shooter.get())
                                 .stopAndAdd(shooter.get())
-
+                                .strafeToLinearHeading(new Vector2d(-27, -17), Math.toRadians(224))
                                 .strafeToLinearHeading(new Vector2d(-11.5, -28), Math.toRadians(97))
                                 .build();
                         break;
@@ -426,11 +426,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                                 .build();
                         break;
                     case 2:
-                        // Remaining segments - normal speed
+                        // Remaining segments - normal speed - start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
                                 .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(220))
+                                .afterDisp(15, shooter.get())
                                 .stopAndAdd(shooter.get())
-
                                 .strafeToLinearHeading(new Vector2d(20, -18), Math.toRadians(91))
                                 .build();
                         break;
@@ -441,9 +441,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                                 .build();
                         break;
                     case 4:
-                        // Remaining segments - normal speed
+                        // Remaining segments - normal speed - start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
                                 .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(225))
+                                .afterDisp(15, shooter.get())
                                 .stopAndAdd(shooter.get())
                                 .strafeTo(new Vector2d(20.5, -36))
                                 .build();
@@ -508,8 +509,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
 
                     case 2:
+                        // Start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
                                 .strafeToLinearHeading(new Vector2d(45, 0), Math.toRadians(184))
+                                .afterDisp(15, shooter.get())
                                 .stopAndAdd(shooter.get())
                                 .strafeToLinearHeading(new Vector2d(35, -50), Math.toRadians(180))
                                 .build();
@@ -522,8 +525,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
 
                     case 4:
+                        // Start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
                                 .strafeToLinearHeading(new Vector2d(30, -5), Math.toRadians(203))
+                                .afterDisp(15, shooter.get())
                                 .stopAndAdd(shooter.get())
                                 .strafeTo(new Vector2d(20, -15))
                                 .build();
@@ -570,9 +575,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                 switch (segmentIndex) {
                     case 0:
-                        // MIRRORED FIRST SEGMENT
+                        // MIRRORED FIRST SEGMENT - start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
                                 .strafeToLinearHeading(new Vector2d(-20, 28), Math.toRadians(140))
+                                .afterDisp(15, shooter.get())
                                 .stopAndAdd(shooter.get())
                                 .strafeToLinearHeading(new Vector2d(-4, 38), Math.toRadians(-70))
                                 .build();
@@ -586,9 +592,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
 
                     case 2:
-                        // MIRRORED THIRD SEGMENT
+                        // MIRRORED THIRD SEGMENT - start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
                                 .strafeToLinearHeading(new Vector2d(-4, 25), Math.toRadians(160)) // 400°
+                                .afterDisp(15, shooter.get())
                                 .stopAndAdd(shooter.get())
                                 .strafeToLinearHeading(new Vector2d(20, 47), Math.toRadians(-69))
                                 .build();
@@ -602,9 +609,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
 
                     case 4:
-                        // MIRRORED FINAL SEGMENT
+                        // MIRRORED FINAL SEGMENT - start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
                                 .strafeToLinearHeading(new Vector2d(0, 19), Math.toRadians(155)) // 405°
+                                .afterDisp(15, shooter.get())
                                 .stopAndAdd(shooter.get())
                                 .strafeTo(new Vector2d(25, 50))
                                 .build();
@@ -670,8 +678,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     case 2:
                         // (45, 0) heading 193° → (-45, 0), heading = 180 - 193 = -13°
                         // (35, -50) heading 180° → (-35, -50), heading stays 0° (since 180 - 180 = 0)
+                        // Start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
                                 .strafeToLinearHeading(new Vector2d(48, 5),Math.toRadians(160))                  // = 364°
+                                .afterDisp(15, shooter.get())
                                 .stopAndAdd(shooter.get())
                                 .strafeToLinearHeading(new Vector2d(27, 57),Math.toRadians(180))
                                 .build();
@@ -687,8 +697,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     case 4:
                         // (30, -5) heading 203° → (-30, -5), heading = 180 - 203 = -23°
                         // (20, -15) → (-20, -15)
+                        // Start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
                                 .strafeToLinearHeading(new Vector2d(53, 5),Math.toRadians(160))                // = 383°
+                                .afterDisp(15, shooter.get())
                                 .stopAndAdd(shooter.get())
                                 .strafeTo(new Vector2d(20, 15))
                                 .build();
@@ -714,7 +726,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
 
     private class ShootAction implements Action {
-        private static final int TARGET_CYCLES = 3;
+        private static final int TARGET_CYCLES = 2; // Reduced from 3 to 2 for faster shooting
 
         private Phase phase = Phase.INIT;
         private long startTime;
@@ -737,22 +749,44 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         return false;
                     }
 
-                    requestedAngle = SHOOTER_ANGLE_DEG;
-                    requestedVelocity = fallbackVelocity();
-                    usingBallistics = computeBallisticSolution();
+                    // Check if shooting is already in progress (from another ShootAction instance)
+                    boolean alreadyFiring = outtake.isFiring();
 
-                    outtake.setAngle(requestedAngle);
-                    startTime = System.currentTimeMillis();
-                    hasFired = false;
-                    cycleCompleteTime = 0;
-                    completedCycles = 0;
-                    previousPusherState = "";
-                    phase = Phase.RUNNING;
+                    if (alreadyFiring) {
+                        // Shooting already started (likely from afterDisp), just monitor it
+                        // Get current state to avoid counting cycles that already happened
+                        previousPusherState = outtake.getPusherState();
+                        startTime = System.currentTimeMillis();
+                        hasFired = true; // Assume firing has started
+                        completedCycles = 0; // Start counting from now
+                        cycleCompleteTime = 0;
+                        // Use current angle/velocity settings - don't override
+                        requestedAngle = outtake.getAngle();
+                        requestedVelocity = fallbackVelocity(); // Approximate - actual velocity is already set
+                        usingBallistics = false; // Can't recompute if already firing
+                        ballisticStatus = "Monitoring existing shooting";
+                        phase = Phase.RUNNING;
+                    } else {
+                        // Start new shooting sequence
+                        requestedAngle = SHOOTER_ANGLE_DEG;
+                        requestedVelocity = fallbackVelocity();
+                        usingBallistics = computeBallisticSolution();
+
+                        outtake.setAngle(requestedAngle);
+                        startTime = System.currentTimeMillis();
+                        hasFired = false;
+                        cycleCompleteTime = 0;
+                        completedCycles = 0;
+                        previousPusherState = "";
+                        phase = Phase.RUNNING;
+                    }
                     break;
 
                 case RUNNING:
                     intake.start();
                     transfer.forward();
+                    // Always call updateFiring - it's designed to be called repeatedly
+                    // The OuttakeSubsystem state machine handles concurrent calls safely
                     outtake.updateFiring(true, requestedVelocity);
                     if (outtake.isFiring()) {
                         hasFired = true;
@@ -775,17 +809,27 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     previousPusherState = pusherState;
 
                     boolean timedOut = System.currentTimeMillis() - startTime >= SHOOT_TIMEOUT_MS;
-                    // Move to reset when 3 cycles complete or timeout reached
+                    // Move to reset when target cycles complete or timeout reached
+                    // Also check if shooting stopped (another instance finished) and we've fired at least once
+                    boolean shootingStopped = !outtake.isFiring() && hasFired;
                     boolean reachedTargetCycles = completedCycles >= TARGET_CYCLES;
-                    if (reachedTargetCycles || timedOut) {
+                    // If shooting stopped externally and we've completed at least one cycle, we're done
+                    // This handles the case where the first instance (afterDisp) completes before us
+                    if (reachedTargetCycles || timedOut || (shootingStopped && completedCycles > 0)) {
                         resetStartTime = System.currentTimeMillis();
                         phase = Phase.RESET;
                     }
                     break;
 
                 case RESET:
-                    outtake.updateFiring(false, 0.0);
+                    // Only stop firing if we're the one controlling it
+                    // If another instance is still running, let it finish
+                    if (outtake.isFiring()) {
+                        outtake.updateFiring(false, 0.0);
+                    }
                     if (System.currentTimeMillis() - resetStartTime >= SHOOT_RELEASE_MS) {
+                        // Only stop if we're sure we're done (check if another instance is still active)
+                        // For safety, always call stop - it's idempotent
                         outtake.stop();
                         if (status != null) {
                             status.readyToFire();
@@ -858,43 +902,48 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             ballisticStatus = "Starting detection...";
             ballisticDetectionAttempts = 0;
 
-            // First, ensure camera configuration is complete by doing a few updates
-            // Camera config happens asynchronously in update(), so we need to call it multiple times
-            for (int i = 0; i < 3; i++) {
-                vision.update(false, true, intake, transfer);
-                try {
-                    Thread.sleep(50); // Give camera config time to progress
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    break;
+            // Skip camera config updates if already configured - saves ~150ms
+            if (!vision.isCameraConfigured()) {
+                // Only do camera config if not already configured
+                for (int i = 0; i < 2; i++) { // Reduced from 3 to 2
+                    vision.update(false, true, intake, transfer);
+                    try {
+                        Thread.sleep(20); // Reduced from 50ms to 20ms
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
                 }
             }
 
-            // Now perform detection updates - need at least 5-6 frames for temporal filtering
+            // Optimized detection loop - reduced iterations and delays
             // The temporal filter requires STABILITY_FRAMES_REQUIRED (5) consistent frames
-            for (int i = 0; i < 8; i++) {
+            int maxAttempts = 6; // Reduced from 8 to 6
+            int minStableFrames = 3; // Reduced from 5 to 3 for faster detection
+            
+            for (int i = 0; i < maxAttempts; i++) {
                 ballisticDetectionAttempts++;
                 vision.update(false, true, intake, transfer);
 
                 boolean hasTarget = vision.hasTarget();
 
                 if (hasTarget) {
-                    // Found target, but continue a bit more to ensure it's stable
-                    // Temporal filter needs multiple consecutive stable frames
+                    // Found target, check if we have enough stable frames
+                    // Reduced sleep time and frame requirement for faster response
                     try {
-                        Thread.sleep(30); // Small delay between updates for stable detection
+                        Thread.sleep(10); // Reduced from 30ms to 10ms
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                         break;
                     }
-                    // Check again after a few more frames to ensure stability
-                    if (i >= 5 && vision.hasTarget()) {
+                    // Check again after minimum stable frames
+                    if (i >= minStableFrames && vision.hasTarget()) {
                         ballisticStatus = "Stable target found";
                         break; // Stable target found
                     }
                 } else {
                     try {
-                        Thread.sleep(30); // Small delay between updates
+                        Thread.sleep(10); // Reduced from 30ms to 10ms
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                         break;
