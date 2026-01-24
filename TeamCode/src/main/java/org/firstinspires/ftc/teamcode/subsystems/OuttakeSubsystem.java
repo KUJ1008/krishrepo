@@ -42,7 +42,7 @@ public class OuttakeSubsystem {
         public double VELOCITY_CALIBRATION_FACTOR_FAR = 1.5; // lower to decrease power
         public double TARGET_RPM_PERCENTAGE = 0.95; // % of target RPM to consider "ready"
         public long SPINUP_TIMEOUT_MS = 100; // Maximum time to wait for motors to reach speed
-        // Launcher motor velocity PIDF (tuned for GoBILDA 600 RPM motors on REV
+        // Launcher motor velocity PIDF (tuned for GoBILDA 6000 RPM motors on REV
         // Control Hub)
         //
         // For the goBILDA 6000 RPM flywheel motors, the REV Control Hub uses a PIDF
@@ -78,6 +78,17 @@ public class OuttakeSubsystem {
         //
         // Log actual vs. target RPM while firing to validate; adjust the constants
         // until the spike/settle behavior is acceptable.
+        //
+        // TUNING NOTES:
+        // - Left and right motors may have different characteristics due to mechanical
+        //   asymmetry, wear, or manufacturing tolerances. The KF difference (14 vs 13)
+        //   compensates for directional asymmetry. Monitor RPM difference in telemetry
+        //   and adjust individual parameters if motors consistently differ by >2% RPM.
+        // - Current KI (0.002) helps eliminate steady-state error. If you see windup
+        //   (overshoot after load), reduce to 0.001. If steady-state error >1% RPM,
+        //   consider increasing to 0.003-0.005.
+        // - If motors oscillate or overshoot, reduce KP. If response is too slow,
+        //   increase KP gradually (0.05 increments).
         public boolean USE_VELOCITY_PID = true;
         public double LEFT_VELOCITY_KP = 0.2;
         public double LEFT_VELOCITY_KI = 0.001;
@@ -115,6 +126,9 @@ public class OuttakeSubsystem {
         public long PUSHER_COOLDOWN_MS = 200; // Time to wait before next shot
         public long PUSHER_PRE_SPIN_WAIT_MS = 100; // Wait time after pusher activates before flywheels start
 
+        // Velocity threshold for considering launcher "at speed"
+        public double MIN_VELOCITY_THRESHOLD = 10.0; // Minimum velocity (in/s) to check against
+
         // Voltage compensation - compensates for battery voltage variations
         // Robot shoots correctly at 12.5V-12.7V, so we use 12.6V as reference
         public double REFERENCE_VOLTAGE = 12.6; // Voltage at which shooting is calibrated
@@ -139,11 +153,14 @@ public class OuttakeSubsystem {
     private enum PusherState {
         IDLE,
         SPINNING_UP,
-        PUSHING
+        PUSHING,
+        COOLDOWN
     }
 
     private PusherState pusherState = PusherState.IDLE;
     private long spinupStartTime = 0;
+    private long pushingStartTime = 0;
+    private long cooldownStartTime = 0;
 
     private double currentAngle = 67.0; // Degrees - will be set to params.minLaunchAngleDegrees on init
     private double currentServoPosition = 1.0; // Will be set to params.servoMinPosition on init
@@ -304,8 +321,7 @@ public class OuttakeSubsystem {
             if (currentVoltage > 0) {
                 // Compensate: higher voltage = reduce target velocity proportionally
                 // Formula: compensated = target * (reference / actual)
-                // At 13V with 12.6V reference: compensated = target * (12.6/13.0) = target *
-                // 0.969
+                // At 13V with 12.6V reference: compensated = target * (12.6/13.0) = target * 0.969
                 compensatedBallVelocity = requiredBallVelocity * (PARAMS.REFERENCE_VOLTAGE / currentVoltage);
             }
         }
@@ -396,6 +412,7 @@ public class OuttakeSubsystem {
                 if (atSpeed || timedOut) {
                     // Motors are at speed (or timeout), engage pusher
                     pusherState = PusherState.PUSHING;
+                    pushingStartTime = System.currentTimeMillis();
                     ballPusherServo.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
                 }
                 break;
@@ -405,6 +422,28 @@ public class OuttakeSubsystem {
                 setVelocity(targetVelocity);
                 ballPusherServo.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
 
+                // Check if push time has elapsed
+                long pushingTime = System.currentTimeMillis() - pushingStartTime;
+                if (pushingTime >= PARAMS.PUSHER_PUSH_TIME_MS) {
+                    // Push complete, enter cooldown
+                    pusherState = PusherState.COOLDOWN;
+                    cooldownStartTime = System.currentTimeMillis();
+                    ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
+                }
+                break;
+
+            case COOLDOWN:
+                // Keep motors at target velocity during cooldown
+                setVelocity(targetVelocity);
+                ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
+
+                // Check if cooldown time has elapsed
+                long cooldownTime = System.currentTimeMillis() - cooldownStartTime;
+                if (cooldownTime >= PARAMS.PUSHER_COOLDOWN_MS) {
+                    // Cooldown complete, spin up again for next ball
+                    pusherState = PusherState.SPINNING_UP;
+                    spinupStartTime = System.currentTimeMillis();
+                }
                 break;
         }
     }
@@ -421,13 +460,13 @@ public class OuttakeSubsystem {
         }
 
         // If target velocity is too low, consider it "at speed"
-        if (targetVelocity < 10.0) {
+        if (targetVelocity < PARAMS.MIN_VELOCITY_THRESHOLD) {
             return true;
         }
 
         // Calculate target RPM from velocity
-        double targetRPM = ballVelocityToRpm(targetVelocity);
-        double thresholdRPM = targetRPM * PARAMS.TARGET_RPM_PERCENTAGE;
+        double requiredRPM = ballVelocityToRpm(targetVelocity);
+        double thresholdRPM = requiredRPM * PARAMS.TARGET_RPM_PERCENTAGE;
 
         // Get current RPM for both motors
         double leftVelocity = leftLauncherMotor.getVelocity(); // ticks per second
@@ -513,12 +552,16 @@ public class OuttakeSubsystem {
     }
 
     /**
-     * Get time elapsed in current state (for SPINNING_UP state)
+     * Get time elapsed in current state
      */
     public long getStateElapsedTime() {
         switch (pusherState) {
             case SPINNING_UP:
                 return System.currentTimeMillis() - spinupStartTime;
+            case PUSHING:
+                return System.currentTimeMillis() - pushingStartTime;
+            case COOLDOWN:
+                return System.currentTimeMillis() - cooldownStartTime;
             default:
                 return 0;
         }
@@ -543,8 +586,8 @@ public class OuttakeSubsystem {
     public double rpmToBallVelocity(double rpm) {
         // Linear velocity = RPM * circumference / 60 (convert per minute to per second)
         double ballVelocity = (rpm * PARAMS.WHEEL_CIRCUMFERENCE_INCHES) / 60.0;
-        return ballVelocity / velocityCalibrationFactor; // Apply calibration - higher factor means lower effective
-                                                         // velocity
+        // Apply calibration - higher factor means lower effective velocity
+        return ballVelocity / velocityCalibrationFactor;
     }
 
     /**
@@ -555,8 +598,7 @@ public class OuttakeSubsystem {
      */
     public double ballVelocityToRpm(double velocityInchesPerSecond) {
         // RPM = (velocity * 60) / circumference
-        // Apply calibration factor - higher factor means more RPM needed for same
-        // velocity
+        // Apply calibration factor - higher factor means more RPM needed for same velocity
         return (velocityInchesPerSecond * 60.0 * velocityCalibrationFactor) / PARAMS.WHEEL_CIRCUMFERENCE_INCHES;
     }
 
@@ -612,9 +654,7 @@ public class OuttakeSubsystem {
      *         factor)
      */
     public double getMaxBallVelocityUncalibrated() {
-        double ballVelocity = (PARAMS.MOTOR_MAX_RPM * PARAMS.MAX_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES)
-                / 60.0;
-        return ballVelocity; // No calibration factor applied
+        return (PARAMS.MOTOR_MAX_RPM * PARAMS.MAX_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES) / 60.0;
     }
 
     /**
@@ -624,9 +664,7 @@ public class OuttakeSubsystem {
      *         factor)
      */
     public double getMinBallVelocityUncalibrated() {
-        double ballVelocity = (PARAMS.MOTOR_MAX_RPM * PARAMS.MIN_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES)
-                / 60.0;
-        return ballVelocity; // No calibration factor applied
+        return (PARAMS.MOTOR_MAX_RPM * PARAMS.MIN_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES) / 60.0;
     }
 
     /**
@@ -648,12 +686,10 @@ public class OuttakeSubsystem {
     }
 
     /**
-     * Update velocity calibration factor based on vision subsystem camera Y
-     * position
-     * Sets calibration factor to 1.8 if cameraY is greater than 50, otherwise uses
-     * default value
-     * This method is called automatically from setVelocity() if vision subsystem is
-     * set
+     * Update velocity calibration factor based on vision subsystem camera Y position.
+     * Sets calibration factor to far value if cameraY is greater than 85, otherwise uses
+     * default close value.
+     * This method is called automatically from setVelocity() if vision subsystem is set.
      */
     private void updateCalibrationFactorFromVision() {
         if (visionSubsystem != null && visionSubsystem.hasTarget()) {
@@ -661,7 +697,7 @@ public class OuttakeSubsystem {
             if (cameraY > 85) {
                 velocityCalibrationFactor = PARAMS.VELOCITY_CALIBRATION_FACTOR_FAR;
             } else {
-                // Reset to default value if cameraY is 50 or less
+                // Use default value for close targets (cameraY <= 85)
                 velocityCalibrationFactor = PARAMS.VELOCITY_CALIBRATION_FACTOR_CLOSE;
             }
         }
