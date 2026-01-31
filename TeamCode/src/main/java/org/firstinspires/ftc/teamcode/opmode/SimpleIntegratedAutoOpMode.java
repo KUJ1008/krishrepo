@@ -24,18 +24,22 @@ import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 /**
- * Autonomous mode executing a single custom Road Runner path supplied by the user.
+ * Autonomous mode executing a single custom Road Runner path supplied by the
+ * user.
  */
 @Autonomous(name = "🤖 SimpleIntegratedAutoOpMode", group = "Competition")
 public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
-    private static final double SHOOTER_ANGLE_DEG = 44.0;
-    private static final double SHOOTER_POWER = 0.80;
-    private static final long SHOOT_TIMEOUT_MS = 10000;
-    private static final long SHOOT_RELEASE_MS = 100; // Reduced from 250ms to 100ms
+    private static final double SHOOTER_ANGLE_DEG = 48.0;
+    // Long ZONE
+    // private static final double SHOOTER_POWER = 0.575;
+    // Short ZONE
+    private static final double SHOOTER_POWER = 0.47;
+    private static final long SHOOT_TIMEOUT_MS = 3400;
+    private static final long SHOOT_RELEASE_MS = 370;
 
     private VisionSubsystem vision;
     private IntakeSubsystem intake;
@@ -55,7 +59,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
     // AprilTag ID configuration for red and blue alliances
     // Typical FTC games use tags 1-3 for red and 4-6 for blue
     // Adjust these values based on your specific game's AprilTag layout
-    private static final int RED_TAG_ID = 24;  // Red alliance tag ID (or -1 for any red tag)
+    private static final int RED_TAG_ID = 24; // Red alliance tag ID (or -1 for any red tag)
     private static final int BLUE_TAG_ID = 20; // Blue alliance tag ID (or -1 for any blue tag)
 
     @Override
@@ -111,7 +115,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             if (vision != null) {
                 int newTagId = isRedAlliance ? RED_TAG_ID : BLUE_TAG_ID;
                 vision.setDesiredTagId(newTagId);
-                telemetry.addData("AprilTag Alliance", isRedAlliance ? "RED (Tag " + RED_TAG_ID + ")" : "BLUE (Tag " + BLUE_TAG_ID + ")");
+                telemetry.addData("AprilTag Alliance",
+                        isRedAlliance ? "RED (Tag " + RED_TAG_ID + ")" : "BLUE (Tag " + BLUE_TAG_ID + ")");
                 telemetry.update();
             }
             if (status != null) {
@@ -206,7 +211,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 if (detections.size() > 0) {
                     StringBuilder tagIds = new StringBuilder();
                     for (int i = 0; i < detections.size(); i++) {
-                        if (i > 0) tagIds.append(", ");
+                        if (i > 0)
+                            tagIds.append(", ");
                         tagIds.append(detections.get(i).id);
                     }
 
@@ -230,7 +236,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 telemetryDisplay.addData("Servos Paused", vision.areServosPaused() ? "YES" : "NO");
                 telemetryDisplay.addData("Stable Detections", "%d", vision.getStableDetectionCount());
                 telemetryDisplay.addData("History Count", "%d/%d", vision.getDetectionHistoryCount(),
-                    VisionSubsystem.PARAMS.STABILITY_FRAMES_REQUIRED);
+                        VisionSubsystem.PARAMS.STABILITY_FRAMES_REQUIRED);
             }
 
             telemetryDisplay.addData("Hint", "Use D-Pad ◀/▶ to change path");
@@ -301,8 +307,12 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         logPhase("Trajectory", label + " complete");
     }
 
-    private Action shootAction() {
-        return new ShootAction();
+    /**
+     * Returns a shoot action with the given timeout. Use -1 or any non-positive
+     * value for the default timeout.
+     */
+    private Action shootAction(long timeoutMs) {
+        return new ShootAction(timeoutMs <= 0 ? SHOOT_TIMEOUT_MS : timeoutMs);
     }
 
     public enum Phase {
@@ -315,7 +325,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         PATH_ONE("Path 1 Blue", new Pose2d(-49.0, -49.0, Math.toRadians(234.0))) {
             @Override
             Action buildTrajectory(
-                    MecanumDrive drive, Supplier<Action> shooter) {
+                    MecanumDrive drive, Function<Long, Action> shooter) {
                 // Return a custom action that sequences the segments with proper pose updates
                 return new PathOneSequentialAction(drive, shooter);
             }
@@ -323,7 +333,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         PATH_TWO("Path 2 Blue", new Pose2d(55.0, 0.0, Math.toRadians(180.0))) {
             @Override
             Action buildTrajectory(
-                    MecanumDrive drive, Supplier<Action> shooter) {
+                    MecanumDrive drive, Function<Long, Action> shooter) {
                 // Return a custom action that sequences the segments with proper pose updates
                 return new PathTwoSequentialAction(drive, shooter);
 
@@ -332,7 +342,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         PATH_THREE("Path 1 Red", new Pose2d(-49.0, 49.0, Math.toRadians(145.0))) {
             @Override
             Action buildTrajectory(
-                    MecanumDrive drive, Supplier<Action> shooter) {
+                    MecanumDrive drive, Function<Long, Action> shooter) {
                 // Return a custom action that sequences the segments with proper pose updates
                 return new PathThreeSequentialAction(drive, shooter);
 
@@ -341,13 +351,21 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         PATH_FOUR("Path 2 Red", new Pose2d(55.0, 0.0, Math.toRadians(180.0))) {
             @Override
             Action buildTrajectory(
-                    MecanumDrive drive, Supplier<Action> shooter) {
+                    MecanumDrive drive, Function<Long, Action> shooter) {
                 // Return a custom action that sequences the segments with proper pose updates
                 return new PathFourSequentialAction(drive, shooter);
 
             }
-        };
+        },
+        PATH_FIVE("Path 3 Blue", new Pose2d(-49.0, -49.0, Math.toRadians(234.0))) {
+            @Override
+            Action buildTrajectory(
+                    MecanumDrive drive, Function<Long, Action> shooter) {
+                // Return a custom action that sequences the segments with proper pose updates
+                return new PathFiveSequentialAction(drive, shooter);
 
+            }
+        };
 
         private final String label;
         private final Pose2d startPose;
@@ -377,18 +395,18 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
         abstract Action buildTrajectory(
                 MecanumDrive drive,
-                Supplier<Action> shooter);
+                Function<Long, Action> shooter);
     }
 
     private static class PathOneSequentialAction implements Action {
         private final MecanumDrive drive;
-        private final Supplier<Action> shooter;
+        private final Function<Long, Action> shooter;
         private int segmentIndex = 0;
         private Action currentSegment;
         double slowMaxWheelVel;
         double slowMaxAccel;
 
-        PathOneSequentialAction(MecanumDrive drive, Supplier<Action> shooter) {
+        PathOneSequentialAction(MecanumDrive drive, Function<Long, Action> shooter) {
             this.drive = drive;
             this.shooter = shooter;
             this.slowMaxWheelVel = drive.PARAMS.maxWheelVel * 0.1;
@@ -396,6 +414,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
         }
 
+        // The axis of the field works like, the x and y cartigian plane is facing the
+        // red goal post
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             if (currentSegment == null) {
@@ -408,45 +428,55 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 drive.updatePoseEstimate();
                 Pose2d currentPose = drive.localizer.getPose();
 
-
                 switch (segmentIndex) {
                     case 0:
-                        // First segment - normal speed - start shooting early, then wait for completion
+                        // First segment - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(15, shooter.get())
-                                .stopAndAdd(shooter.get())
-                                .strafeToLinearHeading(new Vector2d(-27, -17), Math.toRadians(224))
-                                .strafeToLinearHeading(new Vector2d(-11.5, -28), Math.toRadians(97))
+
+                                .afterDisp(5, shooter.apply(SHOOT_TIMEOUT_MS)) // This is telling the
+                                                                                               // robot to shoot after 5
+                                                                                               // inches(if
+                                // shoots too early increase)
+
+                                .strafeToLinearHeading(new Vector2d(-30, -31), Math.toRadians(235))// counterClockwise
+                                //
+
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+
+                                .strafeToLinearHeading(new Vector2d(-15, -36), Math.toRadians(118)) // make sure x is
+                                                                                                    // the same as next
+                                                                                                    // strafe
                                 .build();
                         break;
                     case 1:
                         // Slow speed segment (50% of normal max velocity)
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.5, slowMaxAccel - 9.5)
-                                .strafeTo(new Vector2d(-11.5, -42))
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10.5, slowMaxAccel)
+                                .strafeTo(new Vector2d(-15, -40))
                                 .build();
                         break;
                     case 2:
-                        // Remaining segments - normal speed - start shooting early, then wait for completion
+                        // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(220))
-                                .afterDisp(15, shooter.get())
-                                .stopAndAdd(shooter.get())
-                                .strafeToLinearHeading(new Vector2d(20, -18), Math.toRadians(91))
+                                .afterDisp(5, shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(-20, -13), Math.toRadians(230))
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+
+                                .strafeToLinearHeading(new Vector2d(14, -24), Math.toRadians(106))
                                 .build();
                         break;
                     case 3:
                         // Remaining segments - normal speed
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel + 15)
-                                .strafeTo(new Vector2d(20, -39.5))
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
+                                .strafeTo(new Vector2d(14, -40))
                                 .build();
                         break;
                     case 4:
-                        // Remaining segments - normal speed - start shooting early, then wait for completion
+                        // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(225))
-                                .afterDisp(15, shooter.get())
-                                .stopAndAdd(shooter.get())
-                                .strafeTo(new Vector2d(20.5, -36))
+                                .afterDisp(5, shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(-20, -13), Math.toRadians(230))
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeTo(new Vector2d(0, -25))
                                 .build();
                         break;
                 }
@@ -468,15 +498,16 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             return true; // Continue running
         }
     }
+
     private static class PathTwoSequentialAction implements Action {
         private final MecanumDrive drive;
-        private final Supplier<Action> shooter;
+        private final Function<Long, Action> shooter;
         private int segmentIndex = 0;
         private Action currentSegment;
         double slowMaxWheelVel;
         double slowMaxAccel;
 
-        PathTwoSequentialAction(MecanumDrive drive, Supplier<Action> shooter) {
+        PathTwoSequentialAction(MecanumDrive drive, Function<Long, Action> shooter) {
             this.drive = drive;
             this.shooter = shooter;
             this.slowMaxWheelVel = drive.PARAMS.maxWheelVel * 0.1;
@@ -496,40 +527,37 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                     case 0:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .turnTo(Math.toRadians(195))
-                                .stopAndAdd(shooter.get())
-                                .strafeToLinearHeading(new Vector2d(31.5, -22), Math.toRadians(90))
+                                .strafeTo(new Vector2d(50, 0))
+                                .turnTo(Math.toRadians(205))
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(24.5, -22), Math.toRadians(90))
                                 .build();
                         break;
 
                     case 1:
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel - 9)
-                                .strafeTo(new Vector2d(31.5, -45))
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
+                                .strafeTo(new Vector2d(24.5, -49))
                                 .build();
                         break;
 
                     case 2:
-                        // Start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(45, 0), Math.toRadians(184))
-                                .afterDisp(15, shooter.get())
-                                .stopAndAdd(shooter.get())
-                                .strafeToLinearHeading(new Vector2d(35, -50), Math.toRadians(180))
+                                .strafeToLinearHeading(new Vector2d(45, 11), Math.toRadians(206))
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(26, -50), Math.toRadians(180))
                                 .build();
                         break;
 
                     case 3:
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel - 9)
-                                .strafeTo(new Vector2d(55, -50))
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
+                                .strafeTo(new Vector2d(68, -50))
                                 .build();
                         break;
 
                     case 4:
-                        // Start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(30, -5), Math.toRadians(203))
-                                .afterDisp(15, shooter.get())
-                                .stopAndAdd(shooter.get())
+                                .strafeToLinearHeading(new Vector2d(30, 2), Math.toRadians(202))
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
                                 .strafeTo(new Vector2d(20, -15))
                                 .build();
                         break;
@@ -550,13 +578,13 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
     }
     private static class PathThreeSequentialAction implements Action {
         private final MecanumDrive drive;
-        private final Supplier<Action> shooter;
+        private final Function<Long, Action> shooter;
         private int segmentIndex = 0;
         private Action currentSegment;
         double slowMaxWheelVel;
         double slowMaxAccel;
 
-        PathThreeSequentialAction(MecanumDrive drive, Supplier<Action> shooter) {
+        PathThreeSequentialAction(MecanumDrive drive, Function<Long, Action> shooter) {
             this.drive = drive;
             this.shooter = shooter;
             this.slowMaxWheelVel = drive.PARAMS.maxWheelVel * 0.1;
@@ -575,46 +603,46 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                 switch (segmentIndex) {
                     case 0:
-                        // MIRRORED FIRST SEGMENT - start shooting early, then wait for completion
+                        // MIRRORED FIRST SEGMENT
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-20, 28), Math.toRadians(140))
-                                .afterDisp(15, shooter.get())
-                                .stopAndAdd(shooter.get())
-                                .strafeToLinearHeading(new Vector2d(-4, 38), Math.toRadians(-70))
+                                .afterDisp(5, shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(-26, 28), Math.toRadians(143))
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(-12, 33), Math.toRadians(-108))
                                 .build();
                         break;
 
                     case 1:
                         // MIRRORED SLOW SPEED SEGMENT
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 8.5, slowMaxAccel + 15)
-                                .strafeTo(new Vector2d(-4, 55))
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.5, slowMaxAccel)
+                                .strafeTo(new Vector2d(-12, 57))
                                 .build();
                         break;
 
                     case 2:
-                        // MIRRORED THIRD SEGMENT - start shooting early, then wait for completion
+                        // MIRRORED THIRD SEGMENT
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-4, 25), Math.toRadians(160)) // 400°
-                                .afterDisp(15, shooter.get())
-                                .stopAndAdd(shooter.get())
-                                .strafeToLinearHeading(new Vector2d(20, 47), Math.toRadians(-69))
+                                .afterDisp(5, shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(0, 26), Math.toRadians(158)) // 400°
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(4, 62), Math.toRadians(-65)) // this lower
                                 .build();
                         break;
 
                     case 3:
                         // MIRRORED FOURTH SEGMENT
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.5, slowMaxAccel + 15)
-                                .strafeTo(new Vector2d(20, 67))
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel)
+                                .strafeTo(new Vector2d(7, 67))
                                 .build();
                         break;
 
                     case 4:
-                        // MIRRORED FINAL SEGMENT - start shooting early, then wait for completion
+                        // MIRRORED FINAL SEGMENT
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(0, 19), Math.toRadians(155)) // 405°
-                                .afterDisp(15, shooter.get())
-                                .stopAndAdd(shooter.get())
-                                .strafeTo(new Vector2d(25, 50))
+                                .afterDisp(5, shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(-8, 20), Math.toRadians(140)) // 405°
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeTo(new Vector2d(10, 60))
                                 .build();
                         break;
                 }
@@ -634,15 +662,16 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             return true;
         }
     }
+
     private static class PathFourSequentialAction implements Action {
         private final MecanumDrive drive;
-        private final Supplier<Action> shooter;
+        private final Function<Long, Action> shooter;
         private int segmentIndex = 0;
         private Action currentSegment;
         double slowMaxWheelVel;
         double slowMaxAccel;
 
-        PathFourSequentialAction(MecanumDrive drive, Supplier<Action> shooter) {
+        PathFourSequentialAction(MecanumDrive drive, Function<Long, Action> shooter) {
             this.drive = drive;
             this.shooter = shooter;
             this.slowMaxWheelVel = drive.PARAMS.maxWheelVel * 0.1;
@@ -662,47 +691,45 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     case 0:
                         // turnTo(195) → turnTo(180 - 195 = -15°)
                         currentSegment = drive.actionBuilder(currentPose)
-                                .turn(Math.toRadians(-20))                    // = 375°
-                                .stopAndAdd(shooter.get())
-                                .strafeToLinearHeading(new Vector2d(29, 22),Math.toRadians(-90))
+                                .strafeTo(new Vector2d(50, 0))
+                                .turn(Math.toRadians(-14)) // = 375°
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(28, 12), Math.toRadians(-92))
                                 .build();
                         break;
 
                     case 1:
                         // (31.5, -45) → (-31.5, -45)
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel - 9)
-                                .strafeTo(new Vector2d(29, 37))
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel)
+                                .strafeTo(new Vector2d(28, 43))
                                 .build();
                         break;
 
                     case 2:
                         // (45, 0) heading 193° → (-45, 0), heading = 180 - 193 = -13°
                         // (35, -50) heading 180° → (-35, -50), heading stays 0° (since 180 - 180 = 0)
-                        // Start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(48, 5),Math.toRadians(160))                  // = 364°
-                                .afterDisp(15, shooter.get())
-                                .stopAndAdd(shooter.get())
-                                .strafeToLinearHeading(new Vector2d(27, 57),Math.toRadians(180))
+                                .afterDisp(5, shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(44, 1), Math.toRadians(158)) // = 364°
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(5, 65), Math.toRadians(180))
                                 .build();
                         break;
 
                     case 3:
                         // (55, -50) → (-55, -50)
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel - 9)
-                                .strafeTo(new Vector2d(55, 57))
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel)
+                                .strafeTo(new Vector2d(30, 65))
                                 .build();
                         break;
 
                     case 4:
                         // (30, -5) heading 203° → (-30, -5), heading = 180 - 203 = -23°
                         // (20, -15) → (-20, -15)
-                        // Start shooting early, then wait for completion
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(53, 5),Math.toRadians(160))                // = 383°
-                                .afterDisp(15, shooter.get())
-                                .stopAndAdd(shooter.get())
-                                .strafeTo(new Vector2d(20, 15))
+                                .strafeToLinearHeading(new Vector2d(53, -3), Math.toRadians(133)) // = 383°
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeTo(new Vector2d(33, 15))
                                 .build();
                         break;
 
@@ -722,11 +749,111 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         }
     }
 
+    private static class PathFiveSequentialAction implements Action {
+        private final MecanumDrive drive;
+        private final Function<Long, Action> shooter;
+        private int segmentIndex = 0;
+        private Action currentSegment;
+        double slowMaxWheelVel;
+        double slowMaxAccel;
 
+        PathFiveSequentialAction(MecanumDrive drive, Function<Long, Action> shooter) {
+            this.drive = drive;
+            this.shooter = shooter;
+            this.slowMaxWheelVel = drive.PARAMS.maxWheelVel * 0.1;
+            this.slowMaxAccel = drive.PARAMS.maxProfileAccel * 0.1;
 
+        }
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            if (currentSegment == null) {
+                // Check if all segments are complete
+                if (segmentIndex >= 5) {
+                    return false;
+                }
+
+                // Initialize or move to next segment
+                drive.updatePoseEstimate();
+                Pose2d currentPose = drive.localizer.getPose();
+
+                switch (segmentIndex) {
+                    case 0:
+                        // First segment - normal speed
+                        currentSegment = drive.actionBuilder(currentPose)
+                                .strafeToLinearHeading(new Vector2d(-27, -17), Math.toRadians(224))
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+
+                                .strafeToLinearHeading(new Vector2d(-11.5, -28), Math.toRadians(97))
+                                .build();
+                        break;
+                    case 1:
+                        // Slow speed segment (50% of normal max velocity)
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.5, slowMaxAccel - 9.5)
+                                .strafeTo(new Vector2d(-11.5, -42))
+                                .build();
+                        break;
+                    case 2:
+                        // Remaining segments - normal speed
+                        currentSegment = drive.actionBuilder(currentPose)
+                                .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(220))
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+
+                                .strafeToLinearHeading(new Vector2d(20, -18), Math.toRadians(91))
+                                .build();
+                        break;
+                    case 3:
+                        // Remaining segments - normal speed
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel + 15)
+                                .strafeTo(new Vector2d(20, -39.5))
+                                .build();
+                        break;
+                    case 4:
+                        // Remaining segments - normal speed
+                        currentSegment = drive.actionBuilder(currentPose)
+                                .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(225))
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeToLinearHeading(new Vector2d(51, -18), Math.toRadians(91))
+                                .build();
+                        break;
+                    case 5:
+                        // Remaining segments - normal speed
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel + 15)
+                                .strafeTo(new Vector2d(51, -39.5))
+
+                                .build();
+                        break;
+                    case 6:
+                        // Remaining segments - normal speed
+                        currentSegment = drive.actionBuilder(currentPose)
+                                .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(225))
+                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .strafeTo(new Vector2d(20.5, -36))
+
+                                .build();
+                        break;
+                }
+            }
+
+            // Run current segment
+            boolean segmentRunning = currentSegment.run(packet);
+
+            if (!segmentRunning) {
+                // Segment completed, move to next
+                currentSegment = null;
+                segmentIndex++;
+                // Check if we've completed all segments
+                if (segmentIndex >= 5) {
+                    return false;
+                }
+            }
+
+            return true; // Continue running
+        }
+    }
 
     private class ShootAction implements Action {
-        private static final int TARGET_CYCLES = 2; // Reduced from 3 to 2 for faster shooting
+        private static final int TARGET_CYCLES = 3;
 
         private Phase phase = Phase.INIT;
         private long startTime;
@@ -740,6 +867,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         private boolean usingBallistics = false;
         private String ballisticStatus = "";
         private int ballisticDetectionAttempts = 0;
+        private final long timeout;
+
+        ShootAction(long timeoutMs) {
+            this.timeout = timeoutMs;
+        }
 
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
@@ -752,34 +884,35 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     // Check if shooting is already in progress (from another ShootAction instance)
                     boolean alreadyFiring = outtake.isFiring();
 
-                    if (alreadyFiring) {
-                        // Shooting already started (likely from afterDisp), just monitor it
-                        // Get current state to avoid counting cycles that already happened
-                        previousPusherState = outtake.getPusherState();
-                        startTime = System.currentTimeMillis();
-                        hasFired = true; // Assume firing has started
-                        completedCycles = 0; // Start counting from now
-                        cycleCompleteTime = 0;
-                        // Use current angle/velocity settings - don't override
-                        requestedAngle = outtake.getAngle();
-                        requestedVelocity = fallbackVelocity(); // Approximate - actual velocity is already set
-                        usingBallistics = false; // Can't recompute if already firing
-                        ballisticStatus = "Monitoring existing shooting";
-                        phase = Phase.RUNNING;
-                    } else {
-                        // Start new shooting sequence
-                        requestedAngle = SHOOTER_ANGLE_DEG;
-                        requestedVelocity = fallbackVelocity();
-                        usingBallistics = computeBallisticSolution();
+                    // if (alreadyFiring) {
+                    // // Shooting already started (likely from afterDisp), just monitor it
+                    // // Get current state to avoid counting cycles that already happened
+                    // previousPusherState = outtake.getPusherState();
+                    // startTime = System.currentTimeMillis();
+                    // hasFired = true; // Assume firing has started
+                    // completedCycles = 0; // Start counting from now
+                    // cycleCompleteTime = 0;
+                    // // Use current angle/velocity settings - don't override
+                    // requestedAngle = outtake.getAngle();
+                    // requestedVelocity = fallbackVelocity(); // Approximate - actual velocity is
+                    // already set
+                    // usingBallistics = false; // Can't recompute if already firing
+                    // ballisticStatus = "Monitoring existing shooting";
+                    // phase = Phase.RUNNING;
+                    // } else {
+                    // Start new shooting sequence
+                    requestedAngle = SHOOTER_ANGLE_DEG;
+                    requestedVelocity = fallbackVelocity();
+                    usingBallistics = computeBallisticSolution();
 
-                        outtake.setAngle(requestedAngle);
-                        startTime = System.currentTimeMillis();
-                        hasFired = false;
-                        cycleCompleteTime = 0;
-                        completedCycles = 0;
-                        previousPusherState = "";
-                        phase = Phase.RUNNING;
-                    }
+                    outtake.setAngle(requestedAngle);
+                    startTime = System.currentTimeMillis();
+                    hasFired = false;
+                    cycleCompleteTime = 0;
+                    completedCycles = 0;
+                    previousPusherState = "";
+                    phase = Phase.RUNNING;
+                    // }
                     break;
 
                 case RUNNING:
@@ -795,7 +928,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     // Check if pusher has completed a full cycle (reached WAITING_AT_REST state)
                     // This indicates the ball has been pushed and the pusher is returning
                     String pusherState = outtake.getPusherState();
-                    // Detect cycle completion: transition TO WAITING_AT_REST FROM another state after firing
+                    // Detect cycle completion: transition TO WAITING_AT_REST FROM another state
+                    // after firing
                     boolean transitionedToRest = hasFired &&
                             "WAITING_AT_REST".equals(pusherState) &&
                             !"WAITING_AT_REST".equals(previousPusherState);
@@ -808,13 +942,16 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     // Update previous state for next iteration
                     previousPusherState = pusherState;
 
-                    boolean timedOut = System.currentTimeMillis() - startTime >= SHOOT_TIMEOUT_MS;
+                    boolean timedOut = System.currentTimeMillis() - startTime >= timeout;
                     // Move to reset when target cycles complete or timeout reached
-                    // Also check if shooting stopped (another instance finished) and we've fired at least once
+                    // Also check if shooting stopped (another instance finished) and we've fired at
+                    // least once
                     boolean shootingStopped = !outtake.isFiring() && hasFired;
                     boolean reachedTargetCycles = completedCycles >= TARGET_CYCLES;
-                    // If shooting stopped externally and we've completed at least one cycle, we're done
-                    // This handles the case where the first instance (afterDisp) completes before us
+                    // If shooting stopped externally and we've completed at least one cycle, we're
+                    // done
+                    // This handles the case where the first instance (afterDisp) completes before
+                    // us
                     if (reachedTargetCycles || timedOut || (shootingStopped && completedCycles > 0)) {
                         resetStartTime = System.currentTimeMillis();
                         phase = Phase.RESET;
@@ -828,7 +965,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         outtake.updateFiring(false, 0.0);
                     }
                     if (System.currentTimeMillis() - resetStartTime >= SHOOT_RELEASE_MS) {
-                        // Only stop if we're sure we're done (check if another instance is still active)
+                        // Only stop if we're sure we're done (check if another instance is still
+                        // active)
                         // For safety, always call stop - it's idempotent
                         outtake.stop();
                         if (status != null) {
@@ -846,6 +984,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             packet.put("BallisticsStatus", ballisticStatus);
             packet.put("BallisticsAttempts", ballisticDetectionAttempts);
             packet.put("CompletedCycles", String.format("%d/%d", completedCycles, TARGET_CYCLES));
+            packet.put("Timeout", timeout);
 
             // Add comprehensive vision debugging information
             if (vision != null && vision.isInitialized()) {
@@ -859,7 +998,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 packet.put("ServosPaused", vision.areServosPaused());
                 packet.put("StableDetections", vision.getStableDetectionCount());
                 packet.put("HistoryCount", String.format("%d/%d", vision.getDetectionHistoryCount(),
-                    VisionSubsystem.PARAMS.STABILITY_FRAMES_REQUIRED));
+                        VisionSubsystem.PARAMS.STABILITY_FRAMES_REQUIRED));
 
                 if (vision.hasTarget()) {
                     packet.put("TargetTagId", vision.getTargetId());
@@ -872,7 +1011,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 if (detections.size() > 0) {
                     StringBuilder tagIds = new StringBuilder();
                     for (int i = 0; i < detections.size(); i++) {
-                        if (i > 0) tagIds.append(", ");
+                        if (i > 0)
+                            tagIds.append(", ");
                         tagIds.append(detections.get(i).id);
                     }
                     packet.put("DetectedTagIds", tagIds.toString());
@@ -896,70 +1036,79 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
             // Use the shooting-aware update method that pauses servos for clean detection
             // This gives the vision system better conditions to detect the target
-            // Temporal filtering requires STABILITY_FRAMES_REQUIRED (5) frames for stable detection
+            // Temporal filtering requires STABILITY_FRAMES_REQUIRED (5) frames for stable
+            // detection
             // We need to give it enough update cycles to build up the detection history
 
             ballisticStatus = "Starting detection...";
             ballisticDetectionAttempts = 0;
 
-            // Skip camera config updates if already configured - saves ~150ms
-            if (!vision.isCameraConfigured()) {
-                // Only do camera config if not already configured
-                for (int i = 0; i < 2; i++) { // Reduced from 3 to 2
-                    vision.update(false, true, intake, transfer);
-                    try {
-                        Thread.sleep(20); // Reduced from 50ms to 20ms
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        break;
-                    }
-                }
-            }
+            // First, ensure camera configuration is complete by doing a few updates
+            // Camera config happens asynchronously in update(), so we need to call it
+            // multiple times
+            // for (int i = 0; i < 3; i++) {
+            // vision.update(false, true, intake, transfer);
+            // try {
+            // Thread.sleep(50); // Give camera config time to progress
+            // } catch (InterruptedException e) {
+            // Thread.currentThread().interrupt();
+            // break;
+            // }
+            // }
 
-            // Optimized detection loop - reduced iterations and delays
+            // Now perform detection updates - need at least 5-6 frames for temporal
+            // filtering
             // The temporal filter requires STABILITY_FRAMES_REQUIRED (5) consistent frames
-            int maxAttempts = 6; // Reduced from 8 to 6
-            int minStableFrames = 3; // Reduced from 5 to 3 for faster detection
-            
-            for (int i = 0; i < maxAttempts; i++) {
-                ballisticDetectionAttempts++;
-                vision.update(false, true, intake, transfer);
+            // for (int i = 0; i < 8; i++) {
+            // ballisticDetectionAttempts++;
+            // vision.update(false, true, intake, transfer);
 
-                boolean hasTarget = vision.hasTarget();
+            // boolean hasTarget = vision.hasTarget();
 
-                if (hasTarget) {
-                    // Found target, check if we have enough stable frames
-                    // Reduced sleep time and frame requirement for faster response
-                    try {
-                        Thread.sleep(10); // Reduced from 30ms to 10ms
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        break;
-                    }
-                    // Check again after minimum stable frames
-                    if (i >= minStableFrames && vision.hasTarget()) {
-                        ballisticStatus = "Stable target found";
-                        break; // Stable target found
-                    }
-                } else {
-                    try {
-                        Thread.sleep(10); // Reduced from 30ms to 10ms
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        break;
-                    }
-                }
+            // if (hasTarget) {
+            // // Found target, but continue a bit more to ensure it's stable
+            // // Temporal filter needs multiple consecutive stable frames
+            // try {
+            // Thread.sleep(30); // Small delay between updates for stable detection
+            // } catch (InterruptedException e) {
+            // Thread.currentThread().interrupt();
+            // break;
+            // }
+            // // Check again after a few more frames to ensure stability
+            // if (i >= 5 && vision.hasTarget()) {
+            // ballisticStatus = "Stable target found";
+            // break; // Stable target found
+            // }
+            // } else {
+            // try {
+            // Thread.sleep(30); // Small delay between updates
+            // } catch (InterruptedException e) {
+            // Thread.currentThread().interrupt();
+            // break;
+            // }
+            // }
+            // }
+
+            // if (!vision.hasTarget()) {
+            // ballisticStatus = String.format("No target after %d attempts",
+            // ballisticDetectionAttempts);
+            // return false;
+            // }
+
+            double targetDistance = 0;
+            if (selectedPath == PathSpec.PATH_ONE || selectedPath == PathSpec.PATH_THREE) {
+                targetDistance = 55;
+
+            }
+            if (selectedPath == PathSpec.PATH_TWO || selectedPath == PathSpec.PATH_FOUR) {
+                targetDistance = 85;
+
             }
 
-            if (!vision.hasTarget()) {
-                ballisticStatus = String.format("No target after %d attempts", ballisticDetectionAttempts);
-                return false;
-            }
-
-            boolean solvable = ballistics.calculate(vision.getTargetX(), vision.getTargetY());
+            boolean solvable = ballistics.calculate(vision.getTargetX(), targetDistance);
             if (!solvable) {
                 ballisticStatus = String.format("Cannot solve: X=%.1f, Y=%.1f",
-                    vision.getTargetX(), vision.getTargetY());
+                        vision.getTargetX(), vision.getTargetY());
                 return false;
             }
 
