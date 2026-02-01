@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.subsystems.AlignmentController;
 import org.firstinspires.ftc.teamcode.subsystems.BallisticCalculator;
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.LiftSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.OuttakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.StatusSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.TelemetrySubsystem;
@@ -71,7 +72,7 @@ import org.firstinspires.ftc.teamcode.subsystems.VisionSubsystem;
  *
  * SOFTWARE FLOW
  * ┌─────────────────────────────────────┐
- * │ INIT BUTTON PRESSED │
+ * │ INIT BUTTON PRESSED                 │
  * └──────────────┬──────────────────────┘
  * │
  * ↓
@@ -123,6 +124,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     private TelemetrySubsystem telemetryDisplay;
     private BallisticCalculator ballistics;
     private AlignmentController alignment;
+    private LiftSubsystem lift;
 
     // ==================== DASHBOARD ====================
 
@@ -130,7 +132,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
 
     // ==================== CONFIGURATION ====================
 
-    private static final double DRIVE_SPEED = 0.8;
+    private static final double DRIVE_SPEED = 0.9;
     private static final double DRIVE_SPEED_SLOW = 0.3;
     private static final double POWER_INCREMENT = 0.05; // for launcher motors
     private static final double ANGLE_INCREMENT = 5.0;  // for the angle servo
@@ -149,6 +151,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     private boolean emergencyStop = false;
     private boolean intakeConveyorToggle = false;
     private boolean isRedAlliance = true; // Start with red alliance
+    private boolean isLiftEnabled = false;
 
     // Drive speed control
     private double currentDriveSpeed = DRIVE_SPEED; // Start with normal speed
@@ -167,6 +170,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
     private boolean prevB = false;
     private boolean prevY = false;
     private boolean prevStart = false;
+    private boolean prevBack = false;
     private boolean prevDpadUp = false;
     private boolean prevDpadDown = false;
     private boolean prevDpadLeft = false;
@@ -194,7 +198,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         initializeSubsystems();
 
         // Display startup information
-        telemetryDisplay.displayStartup(autoAimEnabled, drive, vision, intake, transfer, outtake, status, ballistics);
+        telemetryDisplay.displayStartup(autoAimEnabled, drive, vision, intake, transfer, outtake, status, lift, ballistics );
 
         // Wait for driver to press START
         waitForStart();
@@ -248,6 +252,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         drive = new DriveSubsystem();
         ballistics = new BallisticCalculator(outtake.getMinBallVelocityUncalibrated(), outtake.getMaxBallVelocityUncalibrated());
         alignment = new AlignmentController();
+        lift = new LiftSubsystem();
 
         // Configure Drive
         drive.init(hardwareMap);
@@ -294,23 +299,25 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         // Note: Some gamepads use 'options', others might use 'start'
         // If 'options' doesn't work, try 'gamepad1.start' instead
         boolean currentStart = gamepad1.options;
+        boolean currentBack = gamepad1.back;
         boolean currentDpadUp = gamepad1.dpad_up;
         boolean currentDpadDown = gamepad1.dpad_down;
         boolean currentDpadLeft = gamepad1.dpad_left;
         boolean currentDpadRight = gamepad1.dpad_right;
 
+
         // Toggle auto-aim mode with A button
-        if (currentA && !prevA) {
+        if (currentA && !prevA && !isLiftEnabled) {
             autoAimEnabled = !autoAimEnabled;
         }
 
         // Toggle intake and conveyor with B button
-        if (currentB && !prevB) {
+        if (currentB && !prevB && !isLiftEnabled) {
             intakeConveyorToggle = !intakeConveyorToggle;
         }
 
         // Toggle drive speed between normal and slow with Y button
-        if (currentY && !prevY) {
+        if (currentY && !prevY && !isLiftEnabled) {
             if (currentDriveSpeed == DRIVE_SPEED) {
                 currentDriveSpeed = DRIVE_SPEED_SLOW;
             } else {
@@ -327,12 +334,49 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
                 telemetry.addData("AprilTag Alliance", isRedAlliance ? "RED (Tag " + RED_TAG_ID + ")" : "BLUE (Tag " + BLUE_TAG_ID + ")");
                 telemetry.update();
             }
-            if (status != null) {
+            if (status != null && !isLiftEnabled) {
                 if (isRedAlliance) {
                     status.redAlliance();
                 } else {
                     status.blueAlliance();
                 }
+            }
+        }
+
+        if (currentBack && !prevBack) {
+            isLiftEnabled = !isLiftEnabled;
+        }
+        if (lift != null && isLiftEnabled) {
+            if (gamepad1.dpad_right && !lift.isLeftBusy()) {
+                lift.moveLeftRelative(100, 1.0); // Moves left up
+            }
+
+            if (gamepad1.dpad_left && !lift.isLeftBusy()) {
+                lift.moveLeftRelative(-100, 1.0); // Moves left down
+            }
+
+            if (gamepad1.b && !lift.isRightBusy()) {
+                lift.moveRightRelative(100, 1.0); // Moves right up
+            }
+
+            if (gamepad1.x && !lift.isRightBusy()) {
+                lift.moveRightRelative(-100, 1.0); // Moves right down
+            }
+
+            if (gamepad1.dpad_down && !lift.isBothBusy()) {
+                lift.moveBothRelative(-100, 1.0); // Move both down slowly
+            }
+
+            if (gamepad1.dpad_up && !lift.isBothBusy()) {
+                lift.moveBothRelative(100, 1.0); // Move both up slowly
+            }
+
+            if (gamepad1.a && !lift.isBothBusy()) {
+                lift.moveBothRelative(-600, 1.0); // Move both down slowly
+            }
+
+            if (gamepad1.y && !lift.isBothBusy()) {
+                lift.moveBothRelative(600, 1.0); // Move both up slowly
             }
         }
 
@@ -346,16 +390,13 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
                 manualLaunchAngle -= ANGLE_INCREMENT;
                 manualLaunchAngle = Range.clip(manualLaunchAngle, outtake.getMinLaunchAngleDegrees(), outtake.getMaxLaunchAngleDegrees());
             }
-            if (currentDpadRight && !prevDpadRight) { //close(shooting position a)
-                manualLaunchAngle = 67.8;
-                manualLauncherPower = 0.438;
-                manualLauncherPower = Range.clip(manualLauncherPower, outtake.getMinLauncherPower(), outtake.getMaxLauncherPower());
-
+            if (currentDpadRight && !prevDpadRight) { // close
+                manualLaunchAngle = 62.45;
+                manualLauncherPower = 0.38;
             }
-            if (currentDpadLeft && !prevDpadLeft) { //far(shooting position b)
-                manualLaunchAngle = 48;
-                manualLauncherPower = 0.562;
-                manualLauncherPower = Range.clip(manualLauncherPower, outtake.getMinLauncherPower(), outtake.getMaxLauncherPower());
+            if (currentDpadLeft && !prevDpadLeft) { // far
+                manualLaunchAngle = 49.86;
+                manualLauncherPower = 0.5;
             }
         }
 
@@ -364,6 +405,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         prevB = currentB;
         prevY = currentY;
         prevStart = currentStart;
+        prevBack = currentBack;
         prevDpadUp = currentDpadUp;
         prevDpadDown = currentDpadDown;
         prevDpadLeft = currentDpadLeft;
@@ -532,6 +574,8 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
                 status.targetDetected();
             } else if (!autoAimEnabled) {
                 status.manualMode();
+            } else if (isLiftEnabled) {
+                status.liftEnable();
             } else {
                 if (isRedAlliance) {
                     status.redAlliance();
@@ -572,7 +616,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
             telemetryDisplay.displayAlignmentTelemetry(alignment, vision.getTargetBearing(), vision.hasTarget());
         }
 
-        telemetryDisplay.displaySubsystemStatus(drive, vision, intake, transfer, outtake, status, ballistics);
+        telemetryDisplay.displaySubsystemStatus(drive, vision, intake, transfer, outtake, status, ballistics, lift);
 
         telemetryDisplay.displayControls(autoAimEnabled);
 

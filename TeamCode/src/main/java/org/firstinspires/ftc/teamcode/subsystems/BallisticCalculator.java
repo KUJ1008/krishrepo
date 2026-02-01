@@ -33,13 +33,19 @@ public class BallisticCalculator {
     public static double LAUNCHER_HEIGHT_ABOVE_GROUND = 12.0; // inches
 
     // Camera mounting
-    public static double CAMERA_TILT_ANGLE_DEGREES = VisionSubsystem.PARAMS.CAMERA_TILT_ANGLE_DEGREES; // Camera tilted on ramp
+    public static double CAMERA_TILT_ANGLE_DEGREES = VisionSubsystem.PARAMS.CAMERA_TILT_ANGLE_DEGREES; // Camera tilted
+                                                                                                       // on ramp
     public static double CAMERA_TILT_ANGLE_RADIANS = VisionSubsystem.PARAMS.CAMERA_TILT_ANGLE_RADIANS;
 
     // Launcher mounting
-    public static double LAUNCHER_RAMP_ANGLE_DEGREES = OuttakeSubsystem.PARAMS.LAUNCHER_RAMP_ANGLE_DEGREES; // Ball launches off 30° ramp
-    public static double LAUNCHER_FORWARD_OFFSET = OuttakeSubsystem.PARAMS.LAUNCHER_FORWARD_OFFSET; // inches from camera
-    public static double TARGET_HORIZONTAL_OFFSET = OuttakeSubsystem.PARAMS.TARGET_HORIZONTAL_OFFSET; // inches left/right
+    public static double LAUNCHER_RAMP_ANGLE_DEGREES = OuttakeSubsystem.PARAMS.LAUNCHER_RAMP_ANGLE_DEGREES; // Ball
+                                                                                                            // launches
+                                                                                                            // off 30°
+                                                                                                            // ramp
+    public static double LAUNCHER_FORWARD_OFFSET = OuttakeSubsystem.PARAMS.LAUNCHER_FORWARD_OFFSET; // inches from
+                                                                                                    // camera
+    public static double TARGET_HORIZONTAL_OFFSET = OuttakeSubsystem.PARAMS.TARGET_HORIZONTAL_OFFSET; // inches
+                                                                                                      // left/right
 
     // Launcher Velocity Characteristics
     private double maxBallVelocity; // inches/s at full power (uncalibrated)
@@ -74,10 +80,13 @@ public class BallisticCalculator {
     /**
      * Create a BallisticCalculator with specified velocity parameters
      *
-     * @param minBallVelocity Minimum ball velocity in inches per second (uncalibrated)
-     * @param maxBallVelocity Maximum ball velocity in inches per second (uncalibrated)
+     * @param minBallVelocity Minimum ball velocity in inches per second
+     *                        (uncalibrated)
+     * @param maxBallVelocity Maximum ball velocity in inches per second
+     *                        (uncalibrated)
      */
-    public BallisticCalculator(double minBallVelocity, double maxBallVelocity) {
+    public BallisticCalculator(double minBallVelocity, double maxBallVelocity) { // S creates a constructor to change
+                                                                                 // the velocity
         this.minBallVelocity = minBallVelocity;
         this.maxBallVelocity = maxBallVelocity;
     }
@@ -92,9 +101,9 @@ public class BallisticCalculator {
      * @return true if target can be hit with current constraints
      */
     public boolean calculate(double cameraX, double cameraY) {
-
         // Calculate target distance from the robot
-        double robotY = cameraY;
+
+        double robotY = cameraY; // Horizontal distance to target
         double targetY = robotY + LAUNCHER_FORWARD_OFFSET;
         targetDistance = targetY;
 
@@ -115,9 +124,10 @@ public class BallisticCalculator {
 
         if (denominator > 0) {
             requiredVelocity = Math.sqrt(numerator / denominator);
-        } else {
+        } else  {
             // Fallback formula
-            requiredVelocity = Math.sqrt(targetDistance * GRAVITY / Math.sin(2.0 * angleRadians));
+             requiredVelocity = Math.sqrt(targetDistance * GRAVITY / Math.sin(2.0 * angleRadians));
+
         }
 
         // Store velocity without boost before applying boost

@@ -45,7 +45,8 @@ public class StatusSubsystem {
         ERROR,
         MANUAL_MODE,
         RED_ALLIANCE,
-        BLUE_ALLIANCE
+        BLUE_ALLIANCE,
+        LIFT_ENABLED
     }
 
     // ==================== CONSTRUCTOR ====================
@@ -116,6 +117,9 @@ public class StatusSubsystem {
             case BLUE_ALLIANCE:
                 currentPosition = LIGHT_BLUE;
                 break;
+            case LIFT_ENABLED:
+                currentPosition = LIGHT_ORANGE;
+                break;
         }
 
         rgbLight.setPosition(currentPosition);
@@ -162,7 +166,9 @@ public class StatusSubsystem {
     public void redAlliance() {
         setState(LightState.RED_ALLIANCE);
     }
-
+    public void liftEnable() {
+        setState(LightState.LIFT_ENABLED);
+    }
     /**
      * Indicate blue alliance selection (blue)
      */

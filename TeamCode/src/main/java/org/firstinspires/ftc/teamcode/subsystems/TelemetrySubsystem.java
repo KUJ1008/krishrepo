@@ -116,6 +116,7 @@ public class TelemetrySubsystem {
     public void displayStartup(boolean autoAimEnabled, DriveSubsystem drive, VisionSubsystem vision,
             IntakeSubsystem intake, TransferSubsystem transfer,
             OuttakeSubsystem outtake, StatusSubsystem status,
+            LiftSubsystem lift,
             BallisticCalculator ballistics) {
         if (!isInitialized)
             return;
@@ -125,7 +126,7 @@ public class TelemetrySubsystem {
 
         if (isDebugMode()) {
             // Display subsystem status
-            displaySubsystemStatus(drive, vision, intake, transfer, outtake, status, ballistics);
+            displaySubsystemStatus(drive, vision, intake, transfer, outtake, status, ballistics, lift);
 
             // Display controls
             displayControls(autoAimEnabled);
@@ -303,7 +304,8 @@ public class TelemetrySubsystem {
                         OuttakeSubsystem.PARAMS.MAX_LAUNCH_ANGLE_DEGREES);
                 telemetry.addData("  Calc. Angle (Clipped by Limits)", FORMAT_ANGLE, ballistics.getCalculatedAngle());
                 telemetry.addData("  Req. Velocity (w/ boost)", "%.1f in/s", ballistics.getRequiredVelocity());
-                telemetry.addData("  Req. Velocity (no boost)", "%.1f in/s", ballistics.getRequiredVelocityWithoutBoost());
+                telemetry.addData("  Req. Velocity (no boost)", "%.1f in/s",
+                        ballistics.getRequiredVelocityWithoutBoost());
                 telemetry.addData("  Target Distance", "%.2f inches", ballistics.getTargetDistance());
                 telemetry.addData("  Target Elevation Above Launcher", "%.2f inches", ballistics.getTargetElevation());
                 telemetry.addData("  Can Hit Target", ballistics.canHitTarget() ? STATUS_YES : STATUS_NO);
@@ -397,7 +399,7 @@ public class TelemetrySubsystem {
     public void displaySubsystemStatus(DriveSubsystem drive, VisionSubsystem vision,
             IntakeSubsystem intake, TransferSubsystem transfer,
             OuttakeSubsystem outtake, StatusSubsystem status,
-            BallisticCalculator ballistics) {
+            BallisticCalculator ballistics, LiftSubsystem lift) {
         if (!isInitialized)
             return;
 
@@ -410,6 +412,7 @@ public class TelemetrySubsystem {
             telemetry.addData("Outtake", getStatus(outtake));
             telemetry.addData("Status Light", getStatus(status));
             telemetry.addData("Ballistics", ballistics != null ? STATUS_ONLINE : STATUS_OFFLINE);
+            telemetry.addData("Lift", getStatus(lift));
 
             telemetry.addLine();
         }

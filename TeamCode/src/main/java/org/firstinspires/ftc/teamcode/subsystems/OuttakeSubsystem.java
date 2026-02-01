@@ -36,13 +36,13 @@ public class OuttakeSubsystem {
         // Motor specifications - GoBILDA 6000 RPM Motors
         public double MOTOR_TICKS_PER_REV = 28.0;
         public double MOTOR_MAX_RPM = 6000.0;
-        public double MAX_LAUNCHER_POWER = 1.0;
+        public double MAX_LAUNCHER_POWER = 1.0; // change this to change power
         public double MIN_LAUNCHER_POWER = 0.1;
-        public double VELOCITY_CALIBRATION_FACTOR_CLOSE = 1.5; // lower to decrease power
-        public double VELOCITY_CALIBRATION_FACTOR_FAR = 1.5; // lower to decrease power
-        public double TARGET_RPM_PERCENTAGE = 0.95; // % of target RPM to consider "ready"
-        public long SPINUP_TIMEOUT_MS = 100; // Maximum time to wait for motors to reach speed
-        // Launcher motor velocity PIDF (tuned for GoBILDA 6000 RPM motors on REV
+        public double VELOCITY_CALIBRATION_FACTOR_CLOSE = 1.44; // lower to decrease power
+        public double VELOCITY_CALIBRATION_FACTOR_FAR = 1.42; // lower to decrease power
+        public double TARGET_RPM_PERCENTAGE = 1.0; // % of target RPM to consider "ready"
+        public long     SPINUP_TIMEOUT_MS = 500; // Maximum time to wait for motors to reach speed
+        // Launcher motor velocity PIDF (tuned for GoBILDA 600 RPM motors on REV
         // Control Hub)
         //
         // For the goBILDA 6000 RPM flywheel motors, the REV Control Hub uses a PIDF
@@ -78,26 +78,15 @@ public class OuttakeSubsystem {
         //
         // Log actual vs. target RPM while firing to validate; adjust the constants
         // until the spike/settle behavior is acceptable.
-        //
-        // TUNING NOTES:
-        // - Left and right motors may have different characteristics due to mechanical
-        //   asymmetry, wear, or manufacturing tolerances. The KF difference (14 vs 13)
-        //   compensates for directional asymmetry. Monitor RPM difference in telemetry
-        //   and adjust individual parameters if motors consistently differ by >2% RPM.
-        // - Current KI (0.002) helps eliminate steady-state error. If you see windup
-        //   (overshoot after load), reduce to 0.001. If steady-state error >1% RPM,
-        //   consider increasing to 0.003-0.005.
-        // - If motors oscillate or overshoot, reduce KP. If response is too slow,
-        //   increase KP gradually (0.05 increments).
         public boolean USE_VELOCITY_PID = true;
-        public double LEFT_VELOCITY_KP = 0.2;
-        public double LEFT_VELOCITY_KI = 0.001;
-        public double LEFT_VELOCITY_KD = 0.0;
-        public double LEFT_VELOCITY_KF = 14; // lower is more to the right, higher is more to the left
-        public double RIGHT_VELOCITY_KP = 0.2;
-        public double RIGHT_VELOCITY_KI = 0.001;
-        public double RIGHT_VELOCITY_KD = 0.0;
-        public double RIGHT_VELOCITY_KF = 13;
+        public double LEFT_VELOCITY_KP = 0.2; // 0.2
+        public double LEFT_VELOCITY_KI = 0.001; // 0.001
+        public double LEFT_VELOCITY_KD = 0.0; // 0.0
+        public double LEFT_VELOCITY_KF = 14; // 14 lower is more to the right, higher is more to the left
+        public double RIGHT_VELOCITY_KP = 0.2; // 0.2
+        public double RIGHT_VELOCITY_KI = 0.001; //0.001
+        public double RIGHT_VELOCITY_KD = 0.0; // 0.0
+        public double RIGHT_VELOCITY_KF = 13; // 13
 
         // Wheel specifications - GoBILDA Rhino Wheel
         public double WHEEL_DIAMETER_MM = 72.0; // 72mm diameter
@@ -112,8 +101,9 @@ public class OuttakeSubsystem {
         public double MIN_LAUNCH_ANGLE_DEGREES = 44.0;
         public double MAX_LAUNCH_ANGLE_DEGREES = 82.0;
         public double LAUNCHER_RAMP_ANGLE_DEGREES = 34.0; // Launcher mounted on 30° ramp
-        public double LAUNCHER_FORWARD_OFFSET = -9.0; // inches from camera
-        public double TARGET_HORIZONTAL_OFFSET = 0.0; // inches left/right
+        public double LAUNCHER_FORWARD_OFFSET = -9.0; // change this to change offset(Height offset: 7, Vertical: 9,
+                                                      // horizontal:0)
+        public double TARGET_HORIZONTAL_OFFSET = 0.0; // change this to change offset
 
         // Ball pusher configuration - CR Servo
         public double PUSHER_SERVO_FORWARD_RPM = 1.0; // move ball forward
@@ -121,13 +111,10 @@ public class OuttakeSubsystem {
         public double PUSHER_SERVO_STOP_RPM = 0.0; // stop ball
 
         // Ball pusher timing configuration (test + tune these values)
-        public long PUSHER_PUSH_TIME_MS = 1000; // Time to push ball into flywheel
+        public long PUSHER_PUSH_TIME_MS = 5000; // Time to push ball into flywheel
         public long PUSHER_RETRACT_TIME_MS = 200; // Time to retract/reset pusher
         public long PUSHER_COOLDOWN_MS = 200; // Time to wait before next shot
-        public long PUSHER_PRE_SPIN_WAIT_MS = 100; // Wait time after pusher activates before flywheels start
-
-        // Velocity threshold for considering launcher "at speed"
-        public double MIN_VELOCITY_THRESHOLD = 10.0; // Minimum velocity (in/s) to check against
+        public long PUSHER_PRE_SPIN_WAIT_MS = 0; // Wait time after pusher activates before flywheels start
 
         // Voltage compensation - compensates for battery voltage variations
         // Robot shoots correctly at 12.5V-12.7V, so we use 12.6V as reference
@@ -321,7 +308,8 @@ public class OuttakeSubsystem {
             if (currentVoltage > 0) {
                 // Compensate: higher voltage = reduce target velocity proportionally
                 // Formula: compensated = target * (reference / actual)
-                // At 13V with 12.6V reference: compensated = target * (12.6/13.0) = target * 0.969
+                // At 13V with 12.6V reference: compensated = target * (12.6/13.0) = target *
+                // 0.969
                 compensatedBallVelocity = requiredBallVelocity * (PARAMS.REFERENCE_VOLTAGE / currentVoltage);
             }
         }
@@ -460,13 +448,13 @@ public class OuttakeSubsystem {
         }
 
         // If target velocity is too low, consider it "at speed"
-        if (targetVelocity < PARAMS.MIN_VELOCITY_THRESHOLD) {
+        if (targetVelocity < 10.0) {
             return true;
         }
 
         // Calculate target RPM from velocity
-        double requiredRPM = ballVelocityToRpm(targetVelocity);
-        double thresholdRPM = requiredRPM * PARAMS.TARGET_RPM_PERCENTAGE;
+        double targetRPM = ballVelocityToRpm(targetVelocity);
+        double thresholdRPM = targetRPM * PARAMS.TARGET_RPM_PERCENTAGE;
 
         // Get current RPM for both motors
         double leftVelocity = leftLauncherMotor.getVelocity(); // ticks per second
@@ -552,16 +540,12 @@ public class OuttakeSubsystem {
     }
 
     /**
-     * Get time elapsed in current state
+     * Get time elapsed in current state (for SPINNING_UP state)
      */
     public long getStateElapsedTime() {
         switch (pusherState) {
             case SPINNING_UP:
                 return System.currentTimeMillis() - spinupStartTime;
-            case PUSHING:
-                return System.currentTimeMillis() - pushingStartTime;
-            case COOLDOWN:
-                return System.currentTimeMillis() - cooldownStartTime;
             default:
                 return 0;
         }
@@ -586,8 +570,8 @@ public class OuttakeSubsystem {
     public double rpmToBallVelocity(double rpm) {
         // Linear velocity = RPM * circumference / 60 (convert per minute to per second)
         double ballVelocity = (rpm * PARAMS.WHEEL_CIRCUMFERENCE_INCHES) / 60.0;
-        // Apply calibration - higher factor means lower effective velocity
-        return ballVelocity / velocityCalibrationFactor;
+        return ballVelocity / velocityCalibrationFactor; // Apply calibration - higher factor means lower effective
+                                                         // velocity
     }
 
     /**
@@ -598,7 +582,8 @@ public class OuttakeSubsystem {
      */
     public double ballVelocityToRpm(double velocityInchesPerSecond) {
         // RPM = (velocity * 60) / circumference
-        // Apply calibration factor - higher factor means more RPM needed for same velocity
+        // Apply calibration factor - higher factor means more RPM needed for same
+        // velocity
         return (velocityInchesPerSecond * 60.0 * velocityCalibrationFactor) / PARAMS.WHEEL_CIRCUMFERENCE_INCHES;
     }
 
@@ -654,7 +639,9 @@ public class OuttakeSubsystem {
      *         factor)
      */
     public double getMaxBallVelocityUncalibrated() {
-        return (PARAMS.MOTOR_MAX_RPM * PARAMS.MAX_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES) / 60.0;
+        double ballVelocity = (PARAMS.MOTOR_MAX_RPM * PARAMS.MAX_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES)
+                / 60.0;
+        return ballVelocity; // No calibration factor applied
     }
 
     /**
@@ -664,7 +651,9 @@ public class OuttakeSubsystem {
      *         factor)
      */
     public double getMinBallVelocityUncalibrated() {
-        return (PARAMS.MOTOR_MAX_RPM * PARAMS.MIN_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES) / 60.0;
+        double ballVelocity = (PARAMS.MOTOR_MAX_RPM * PARAMS.MIN_LAUNCHER_POWER * PARAMS.WHEEL_CIRCUMFERENCE_INCHES)
+                / 60.0;
+        return ballVelocity; // No calibration factor applied
     }
 
     /**
@@ -686,10 +675,12 @@ public class OuttakeSubsystem {
     }
 
     /**
-     * Update velocity calibration factor based on vision subsystem camera Y position.
-     * Sets calibration factor to far value if cameraY is greater than 85, otherwise uses
-     * default close value.
-     * This method is called automatically from setVelocity() if vision subsystem is set.
+     * Update velocity calibration factor based on vision subsystem camera Y
+     * position
+     * Sets calibration factor to 1.8 if cameraY is greater than 50, otherwise uses
+     * default value
+     * This method is called automatically from setVelocity() if vision subsystem is
+     * set
      */
     private void updateCalibrationFactorFromVision() {
         if (visionSubsystem != null && visionSubsystem.hasTarget()) {
@@ -697,7 +688,7 @@ public class OuttakeSubsystem {
             if (cameraY > 85) {
                 velocityCalibrationFactor = PARAMS.VELOCITY_CALIBRATION_FACTOR_FAR;
             } else {
-                // Use default value for close targets (cameraY <= 85)
+                // Reset to default value if cameraY is 50 or less
                 velocityCalibrationFactor = PARAMS.VELOCITY_CALIBRATION_FACTOR_CLOSE;
             }
         }

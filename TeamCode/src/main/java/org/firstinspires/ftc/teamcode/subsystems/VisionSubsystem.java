@@ -30,13 +30,13 @@ public class VisionSubsystem {
 
     public static class Params {
         // Camera mounting
-        public double CAMERA_TILT_ANGLE_DEGREES = 20.0; // Camera tilted on ramp
+        public double CAMERA_TILT_ANGLE_DEGREES = 26.0; // Change this for camera angle
         public double CAMERA_TILT_ANGLE_RADIANS = Math.toRadians(CAMERA_TILT_ANGLE_DEGREES);
 
         // Camera settings
         public int CAMERA_WIDTH = 800;
         public int CAMERA_HEIGHT = 600;
-        public int EXPOSURE_MS = 18;
+        public int EXPOSURE_MS = 16;
         public int GAIN = 250;
         public int FOCUS_LENGTH = 25; // For medium distance AprilTag detection
 
@@ -56,15 +56,17 @@ public class VisionSubsystem {
         // Temporal filtering for vibration resistance
         // Since servos are always running, we need more aggressive filtering
         public int STABILITY_FRAMES_REQUIRED = 5; // Increased from 3 to 5 for better stability with constant vibration
-        public double MAX_DETECTION_CHANGE_BEARING = 8.0; // Increased tolerance for bearing changes (degrees) due to vibration
-        public double MAX_DETECTION_CHANGE_RANGE = 10.0; // Increased tolerance for range changes (inches) due to vibration
+        public double MAX_DETECTION_CHANGE_BEARING = 8.0; // Increased tolerance for bearing changes (degrees) due to
+                                                          // vibration
+        public double MAX_DETECTION_CHANGE_RANGE = 10.0; // Increased tolerance for range changes (inches) due to
+                                                         // vibration
         public boolean ENABLE_TEMPORAL_FILTERING = true; // Enable/disable temporal filtering
 
         // Motion-based update skipping
         public double MAX_MOTION_POWER_FOR_VISION = 0.15; // Skip vision updates if any motor power exceeds this
 
         // Servo pause/resume for detection when shooting
-        public boolean PAUSE_SERVOS_WHEN_SHOOTING = true; // Pause servos when shooting is requested for clean detection
+        public boolean PAUSE_SERVOS_WHEN_SHOOTING = false; // Pause servos when shooting is requested for clean detection
         public long SERVO_PAUSE_SETTLE_TIME_MS = 150; // Time to wait after stopping servos before detecting (ms)
         public long SERVO_RESUME_AFTER_DETECTION_MS = 100; // Wait time after detection before resuming servos (ms)
     }
@@ -162,9 +164,6 @@ public class VisionSubsystem {
 
     /**
      * Configure camera exposure, gain, and focus for optimal AprilTag detection
-     * Non-blocking state machine approach - call this repeatedly until it returns true
-     *
-     * @return true if camera configuration is complete
      */
     private boolean configureCamera() {
         if (visionPortal == null || cameraConfigState == CameraConfigState.COMPLETE) {
@@ -347,12 +346,13 @@ public class VisionSubsystem {
                         targetDetectedAfterPause = true;
                     }
 
-                    // Resume servos after detection attempt completes (regardless of target detection result)
-                    // This allows shooting to proceed even if no target is detected
+                    // Resume servos after detection (if target found) or if shooting stopped
+
                     if (timeSincePause >= PARAMS.SERVO_PAUSE_SETTLE_TIME_MS + PARAMS.SERVO_RESUME_AFTER_DETECTION_MS) {
                         resumeServos(intakeSubsystem, transferSubsystem);
-                    } else if (!isShootingRequested) {
-                        // Shooting stopped before detection complete - resume immediately
+                    }
+                    if (!isShootingRequested) {
+                        // Shooting stopped but no target - resume servos
                         resumeServos(intakeSubsystem, transferSubsystem);
                     }
                 } else {
