@@ -271,6 +271,8 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         outtake.init(hardwareMap);
         outtake.setVisionSubsystem(vision);
 
+        lift.init(hardwareMap);
+
         // Configure Status
         status.init(hardwareMap);
         if (status != null) {
@@ -372,11 +374,11 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
             }
 
             if (gamepad1.a && !lift.isBothBusy()) {
-                lift.moveBothRelative(-600, 1.0); // Move both down slowly
+                lift.moveBothRelative(-20000, 1.0); // Move both down slowly
             }
 
             if (gamepad1.y && !lift.isBothBusy()) {
-                lift.moveBothRelative(600, 1.0); // Move both up slowly
+                lift.moveBothRelative(20000, 1.0); // Move both up slowly
             }
         }
 
@@ -567,6 +569,8 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
         if (status != null && !gamepad1.right_bumper) {
             if (emergencyStop) {
                 status.error();
+            } else if (isLiftEnabled) {
+                status.liftEnable();
             } else if (autoAimEnabled && vision != null && vision.hasTarget() && ballistics != null
                     && ballistics.canHitTarget()) {
                 status.readyToFire();
@@ -574,8 +578,6 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
                 status.targetDetected();
             } else if (!autoAimEnabled) {
                 status.manualMode();
-            } else if (isLiftEnabled) {
-                status.liftEnable();
             } else {
                 if (isRedAlliance) {
                     status.redAlliance();

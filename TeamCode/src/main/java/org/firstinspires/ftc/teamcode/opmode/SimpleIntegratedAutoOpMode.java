@@ -433,7 +433,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         // First segment - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
 
-                                .afterDisp(21, shooter.apply((long) 2700))// This is telling the
+                                .afterDisp(25, shooter.apply((long) 2700))// This is telling the
                                 // robot to shoot after 5
                                 // inches(if
                                 // shoots too early increase)
@@ -443,7 +443,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                                 .waitSeconds(1.7)
                                 // .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
 
-                                .strafeToLinearHeading(new Vector2d(-11.5, -36), Math.toRadians(123)) // make sure x is
+                                .strafeToLinearHeading(new Vector2d(-10.5, -36), Math.toRadians(123)) // make sure x is
                                 // the same as next
                                 // strafe
                                 .build();
@@ -452,54 +452,54 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         // Slow speed segment (50% of normal max velocity)
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel + 5)
                                 .waitSeconds(0.1)
-                                .strafeTo(new Vector2d(-11.5, -38))
-                                .strafeTo(new Vector2d(-11.5, -39))
-                                .strafeTo(new Vector2d(-11.5, -42))
+                                .strafeTo(new Vector2d(-10.5, -38))
+                                .strafeTo(new Vector2d(-10.5, -39))
+                                .strafeTo(new Vector2d(-10.5, -42))
                                 .build();
                         break;
                     case 2:
                         // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(22, shooter.apply((long) 4500))
-                                .strafeToLinearHeading(new Vector2d(-18, -13), Math.toRadians(221))
+                                .afterDisp(22, shooter.apply((long) 3800))
+                                .strafeToLinearHeading(new Vector2d(-20, -16), Math.toRadians(222))
                                 .waitSeconds(1.7)
 
-                                .strafeToLinearHeading(new Vector2d(12, -26.5), Math.toRadians(112))
+                                .strafeToLinearHeading(new Vector2d(13, -26), Math.toRadians(112))
                                 .build();
                         break;
                     case 3:
                         // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
                                 .waitSeconds(0.1)
-                                .strafeTo(new Vector2d(12, -38))
-                                .strafeTo(new Vector2d(12, -39))
-                                .strafeTo(new Vector2d(12, -41))
+                                .strafeTo(new Vector2d(13, -38))
+                                .strafeTo(new Vector2d(13, -39))
+                                .strafeTo(new Vector2d(13, -41))
                                 .build();
                         break;
                     case 4:
                         // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(30, shooter.apply((long) 4500))
-                                .strafeToLinearHeading(new Vector2d(-20, -13), Math.toRadians(227))
+                                .afterDisp(37, shooter.apply((long) 3400))
+                                .strafeToLinearHeading(new Vector2d(-24, -20), Math.toRadians(224))
                                 .waitSeconds(1.7)
                                 // .strafeTo(new Vector2d(0, -25))
-                                .strafeToLinearHeading(new Vector2d(31, -22), Math.toRadians(112))
+                                .strafeToLinearHeading(new Vector2d(30, -22), Math.toRadians(112))
                                 .build();
                         break;
                     case 5:
                         // Remaining segments - normal speed
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 11, slowMaxAccel)
                                 .waitSeconds(0.1)
-                                .strafeTo(new Vector2d(32, -38))
-                                .strafeTo(new Vector2d(32, -39))
-                                .strafeTo(new Vector2d(32, -41))
+                                .strafeTo(new Vector2d(30, -38))
+                                .strafeTo(new Vector2d(30, -39))
+                                .strafeTo(new Vector2d(30, -41))
                                 .build();
                         break;
                     case 6:
                         // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(46, shooter.apply((long) 4500))
-                                .strafeToLinearHeading(new Vector2d(-20, -13), Math.toRadians(227))
+                                .afterDisp(50, shooter.apply((long) 4500))
+                                .strafeToLinearHeading(new Vector2d(-22, -17), Math.toRadians(227))
                                 .waitSeconds(1.7)
                                 .strafeTo(new Vector2d(0, -25))
                                 .build();
@@ -550,44 +550,46 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                     case 0:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(5, shooter.apply((long) 4500))
-                                .strafeToLinearHeading(new Vector2d(50, 0), Math.toRadians(205))
-                                .waitSeconds(2)
-                                .strafeToLinearHeading(new Vector2d(24.5, -22), Math.toRadians(90))
+                                .afterDisp(5, shooter.apply((long) 3000))
+                                .strafeToLinearHeading(new Vector2d(50, 0), Math.toRadians(200))
+                                .waitSeconds(4)
+//                                .strafeToLinearHeading(new Vector2d(34.5, -10), Math.toRadians(99))
+                                .strafeToLinearHeading(new Vector2d(50, -30), Math.toRadians(99))
                                 .build();
                         break;
 
                     case 1:
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
-                                .strafeTo(new Vector2d(24.5, -46))
-                                .strafeTo(new Vector2d(24.5, -47))
-                                .strafeTo(new Vector2d(24.5, -49))
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 11, slowMaxAccel)
+                                .strafeTo(new Vector2d(34.5, -33))
+                                .strafeTo(new Vector2d(34.5, -34))
+                                .strafeTo(new Vector2d(34.5, -36))
                                 .build();
                         break;
 
                     case 2:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(15, shooter.apply((long) 4500))
-                                .strafeToLinearHeading(new Vector2d(45, 11), Math.toRadians(206))
-                                .waitSeconds(2)
-                                .strafeToLinearHeading(new Vector2d(35, -50), Math.toRadians(145))
+                                .afterDisp(30, shooter.apply((long) 3000))
+                                .strafeToLinearHeading(new Vector2d(37, -11), Math.toRadians(196))
+                                .waitSeconds(1.7)
+                                .strafeToLinearHeading(new Vector2d(18, -50), Math.toRadians(180))
                                 .build();
                         break;
 
                     case 3:
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
-                                .strafeTo(new Vector2d(65, -50))
-                                .strafeToLinearHeading(new Vector2d(67, -50), Math.toRadians(180))
-                                .strafeTo(new Vector2d(68, -50))
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 7 , slowMaxAccel)
+
+                                .strafeTo(new Vector2d(37, -52))
+                                .strafeTo(new Vector2d(48.5, -52))
+                                .strafeTo(new Vector2d(53, -52))
                                 .build();
                         break;
 
                     case 4:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(15, shooter.apply((long) 4500))
-                                .strafeToLinearHeading(new Vector2d(30, 2), Math.toRadians(202))
-                                .waitSeconds(2)
-                                .strafeTo(new Vector2d(20, -15))
+                                .afterDisp(30, shooter.apply((long) 3000))
+                                .strafeToLinearHeading(new Vector2d(35, -16), Math.toRadians(208))
+                                .waitSeconds(1.7)
+                                .strafeTo(new Vector2d(35, -38))
                                 .build();
                         break;
                     default:
@@ -624,7 +626,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             if (currentSegment == null) {
-                if (segmentIndex >= 5) {
+                if (segmentIndex >= 7) {
                     return false;
                 }
 
@@ -635,47 +637,66 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     case 0:
                         // MIRRORED FIRST SEGMENT
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(16, shooter.apply((long) 4500))
+                                .afterDisp(25, shooter.apply((long) 2700))
                                 .strafeToLinearHeading(new Vector2d(-26, 28), Math.toRadians(143))
-                                .waitSeconds(2.1)
-                                .strafeToLinearHeading(new Vector2d(-12, 33), Math.toRadians(-108))
+                                .waitSeconds(2)
+                                .strafeToLinearHeading(new Vector2d(-14, 33), Math.toRadians(-112))
                                 .build();
                         break;
 
                     case 1:
                         // MIRRORED SLOW SPEED SEGMENT
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
-                                .strafeTo(new Vector2d(-12, 54))
-                                .strafeTo(new Vector2d(-12, 55))
-                                .strafeTo(new Vector2d(-12, 57))
+                                .waitSeconds(0.1)
+                                .strafeTo(new Vector2d(-14, 47))
+                                .strafeTo(new Vector2d(-14, 49))
                                 .build();
                         break;
 
                     case 2:
                         // MIRRORED THIRD SEGMENT
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(20, shooter.apply((long) 4500))
-                                .strafeToLinearHeading(new Vector2d(0, 26), Math.toRadians(158)) // 400°
-                                .waitSeconds(2.1)
-                                .strafeToLinearHeading(new Vector2d(7, 62), Math.toRadians(-65)) // this lower
+                                .afterDisp(20, shooter.apply((long) 3800))
+                                .strafeToLinearHeading(new Vector2d(-7, 30), Math.toRadians(163)) // 400°
+                                .waitSeconds(1.7)
+                                .strafeToLinearHeading(new Vector2d(11, 50), Math.toRadians(-89)) // this lower
                                 .build();
                         break;
 
                     case 3:
                         // MIRRORED FOURTH SEGMENT
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
-                                .strafeTo(new Vector2d(7, 64))
-                                .strafeTo(new Vector2d(7, 65))
-                                .strafeTo(new Vector2d(7, 67))
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.3, slowMaxAccel)
+                                .waitSeconds(0.1)
+                                .strafeTo(new Vector2d(11, 60))
+                                .strafeTo(new Vector2d(11, 63))
+                                .strafeTo(new Vector2d(11, 66))
                                 .build();
                         break;
 
                     case 4:
                         // MIRRORED FINAL SEGMENT
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(20, shooter.apply((long) 4500))
-                                .strafeToLinearHeading(new Vector2d(-8, 20), Math.toRadians(140)) // 405°
-                                .waitSeconds(2.1)
+                                .afterDisp(40, shooter.apply((long) 3800))
+                                .strafeToLinearHeading(new Vector2d(-4, 32), Math.toRadians(169)) // 405°
+                                .waitSeconds(1.7)
+//                                .strafeTo(new Vector2d(10, 60))
+                                .strafeToLinearHeading(new Vector2d(36.5, 57), Math.toRadians(-81))
+                                .build();
+                        break;
+                    case 5:
+                        // MIRRORED FOURTH SEGMENT
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.7, slowMaxAccel)
+                                .waitSeconds(0.1)
+                                .strafeTo(new Vector2d(36.5, 59.5))
+                                .strafeTo(new Vector2d(36.5, 70))
+                                .build();
+                        break;
+                    case 6:
+                        // MIRRORED FINAL SEGMENT
+                        currentSegment = drive.actionBuilder(currentPose)
+                                .afterDisp(49, shooter.apply((long) 4500))
+                                .strafeToLinearHeading(new Vector2d(5, 34), Math.toRadians(174)) // 405°
+                                .waitSeconds(1.7)
                                 .strafeTo(new Vector2d(10, 60))
                                 .build();
                         break;
@@ -685,15 +706,14 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
             boolean segmentRunning = currentSegment.run(packet);
 
             if (!segmentRunning) {
+                // Segment completed, move to next
                 currentSegment = null;
                 segmentIndex++;
+                // Check if we've completed all segments
 
-                if (segmentIndex >= 5) {
-                    return false;
-                }
             }
 
-            return true;
+            return true; // Continue running
         }
     }
 
@@ -815,55 +835,57 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     case 0:
                         // First segment - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-27, -17), Math.toRadians(224))
-                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .afterDisp(5, shooter.apply((long) 3000))
+                            .strafeToLinearHeading(new Vector2d(50, 0), Math.toRadians(200))
+                            .waitSeconds(2.8)
 
-                                .strafeToLinearHeading(new Vector2d(-11.5, -28), Math.toRadians(97))
                                 .build();
                         break;
                     case 1:
                         // Slow speed segment (50% of normal max velocity)
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.5, slowMaxAccel - 9.5)
-                                .strafeTo(new Vector2d(-11.5, -42))
+                                .strafeToLinearHeading(new Vector2d(56, -55), Math.toRadians(90))
+
                                 .build();
                         break;
                     case 2:
                         // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(220))
-                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
+                                .afterDisp(20, shooter.apply((long) 3000))
+                                .strafeToLinearHeading(new Vector2d(50, 0), Math.toRadians(200))
+                                .waitSeconds(2.8)
 
-                                .strafeToLinearHeading(new Vector2d(20, -18), Math.toRadians(91))
                                 .build();
                         break;
                     case 3:
-                        // Remaining segments - normal speed
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel + 15)
-                                .strafeTo(new Vector2d(20, -39.5))
+                        // Slow speed segment (50% of normal max velocity)
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.5, slowMaxAccel - 9.5)
+                                .strafeToLinearHeading(new Vector2d(56, -55), Math.toRadians(90))
+
                                 .build();
                         break;
                     case 4:
                         // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(225))
-                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
-                                .strafeToLinearHeading(new Vector2d(51, -18), Math.toRadians(91))
+                                .afterDisp(20, shooter.apply((long) 3000))
+                                .strafeToLinearHeading(new Vector2d(50, 0), Math.toRadians(200))
+                                .waitSeconds(2.8)
                                 .build();
                         break;
                     case 5:
-                        // Remaining segments - normal speed
-                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel + 15)
-                                .strafeTo(new Vector2d(51, -39.5))
+                        // Slow speed segment (50% of normal max velocity)
+                        currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.5, slowMaxAccel - 9.5)
+                                .strafeToLinearHeading(new Vector2d(56, -55), Math.toRadians(90))
 
                                 .build();
                         break;
                     case 6:
                         // Remaining segments - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeToLinearHeading(new Vector2d(-12, -10), Math.toRadians(225))
-                                .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
-                                .strafeTo(new Vector2d(20.5, -36))
-
+                                .afterDisp(20, shooter.apply((long) 3000))
+                                .strafeToLinearHeading(new Vector2d(50, 0), Math.toRadians(200))
+                                .waitSeconds(2.8)
+                                .strafeToLinearHeading(new Vector2d(56, -30), Math.toRadians(90))
                                 .build();
                         break;
                 }
@@ -1131,11 +1153,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
             double targetDistance = 0;
             if (selectedPath == PathSpec.PATH_ONE || selectedPath == PathSpec.PATH_THREE) {
-                targetDistance = 62;
+                targetDistance = 54;
 
             }
             if (selectedPath == PathSpec.PATH_TWO || selectedPath == PathSpec.PATH_FOUR) {
-                targetDistance = 85;
+                targetDistance = 138;
 
             }
 

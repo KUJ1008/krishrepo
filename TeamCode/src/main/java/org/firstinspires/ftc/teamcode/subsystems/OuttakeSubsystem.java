@@ -27,7 +27,7 @@ public class OuttakeSubsystem {
     public static final String LEFT_LAUNCHER_NAME = "leftLauncher";
     public static final String RIGHT_LAUNCHER_NAME = "rightLauncher";
     public static final String ANGLE_SERVO_NAME = "angleServo";
-    public static final String BALL_PUSHER_NAME = "ballPusherServo";
+    public static final String BALL_PUSHER_NAME = "pusherMotor";
 
     // ==================== FTC DASHBOARD CONFIGURABLE PARAMETERS
     // ====================
@@ -106,14 +106,14 @@ public class OuttakeSubsystem {
         public double TARGET_HORIZONTAL_OFFSET = 0.0; // change this to change offset
 
         // Ball pusher configuration - CR Servo
-        public double PUSHER_SERVO_FORWARD_RPM = 1.0; // move ball forward
+        public double PUSHER_SERVO_FORWARD_RPM = 0; // move ball forward
         public double PUSHER_SERVO_REVERSE_RPM = -1.0; // move ball backward if necessary to stop
-        public double PUSHER_SERVO_STOP_RPM = 0.0; // stop ball
+        public double PUSHER_SERVO_STOP_POWER = 0; // stop ball
 
         // Ball pusher timing configuration (test + tune these values)
         public long PUSHER_PUSH_TIME_MS = 5000; // Time to push ball into flywheel
         public long PUSHER_RETRACT_TIME_MS = 200; // Time to retract/reset pusher
-        public long PUSHER_COOLDOWN_MS = 200; // Time to wait before next shot
+        public long PUSHER_COOLDOWN_MS = 2000; // Time to wait before next shot
         public long PUSHER_PRE_SPIN_WAIT_MS = 0; // Wait time after pusher activates before flywheels start
 
         // Voltage compensation - compensates for battery voltage variations
@@ -129,7 +129,7 @@ public class OuttakeSubsystem {
     private DcMotorEx leftLauncherMotor = null;
     private DcMotorEx rightLauncherMotor = null;
     private Servo angleServo = null;
-    private CRServo ballPusherServo = null;
+    private DcMotor pusherMotor = null;
     private VoltageSensor voltageSensor = null;
     private VisionSubsystem visionSubsystem = null;
     private boolean isInitialized = false;
@@ -226,8 +226,11 @@ public class OuttakeSubsystem {
 
         // Initialize ball pusher servo
         try {
-            ballPusherServo = hardwareMap.get(CRServo.class, BALL_PUSHER_NAME);
-            ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
+            pusherMotor = hardwareMap.get(DcMotor.class, BALL_PUSHER_NAME);
+            pusherMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            pusherMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
+
 
         } catch (Exception e) {
             success = false;
@@ -346,8 +349,8 @@ public class OuttakeSubsystem {
     public void stop() {
         stopLauncherMotors();
         pusherState = PusherState.IDLE;
-        if (ballPusherServo != null) {
-            ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
+        if (pusherMotor != null) {
+            pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
         }
     }
 
@@ -359,7 +362,7 @@ public class OuttakeSubsystem {
      * @param targetVelocity The desired ball velocity in inches per second
      */
     public void updateFiring(boolean shouldFire, double targetVelocity) {
-        if (leftLauncherMotor == null || rightLauncherMotor == null || ballPusherServo == null) {
+        if (leftLauncherMotor == null || rightLauncherMotor == null || pusherMotor == null) {
             return;
         }
 
@@ -367,7 +370,7 @@ public class OuttakeSubsystem {
         if (!shouldFire && pusherState != PusherState.IDLE) {
             pusherState = PusherState.IDLE;
             stopLauncherMotors();
-            ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
+            pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
             return;
         }
 
@@ -379,18 +382,18 @@ public class OuttakeSubsystem {
                     // Start spinning up motors
                     pusherState = PusherState.SPINNING_UP;
                     spinupStartTime = System.currentTimeMillis();
-                    ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
+                    pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
                 } else {
                     // Keep motors off when idle
                     stopLauncherMotors();
-                    ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
+                    pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
                 }
                 break;
 
             case SPINNING_UP:
                 // Keep motors spinning at target velocity
                 setVelocity(targetVelocity);
-                ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
+                pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
 
                 // Check if motors are at speed OR timeout reached
                 long spinupTime = System.currentTimeMillis() - spinupStartTime;
@@ -401,14 +404,14 @@ public class OuttakeSubsystem {
                     // Motors are at speed (or timeout), engage pusher
                     pusherState = PusherState.PUSHING;
                     pushingStartTime = System.currentTimeMillis();
-                    ballPusherServo.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
+                    pusherMotor.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
                 }
                 break;
 
             case PUSHING:
                 // Keep motors at target velocity and pusher running
                 setVelocity(targetVelocity);
-                ballPusherServo.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
+                pusherMotor.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
 
                 // Check if push time has elapsed
                 long pushingTime = System.currentTimeMillis() - pushingStartTime;
@@ -416,14 +419,14 @@ public class OuttakeSubsystem {
                     // Push complete, enter cooldown
                     pusherState = PusherState.COOLDOWN;
                     cooldownStartTime = System.currentTimeMillis();
-                    ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
+                    pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
                 }
                 break;
 
             case COOLDOWN:
                 // Keep motors at target velocity during cooldown
                 setVelocity(targetVelocity);
-                ballPusherServo.setPower(PARAMS.PUSHER_SERVO_STOP_RPM);
+                pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
 
                 // Check if cooldown time has elapsed
                 long cooldownTime = System.currentTimeMillis() - cooldownStartTime;
@@ -536,7 +539,7 @@ public class OuttakeSubsystem {
      * Get ball pusher servo power
      */
     public double getBallPusherPower() {
-        return ballPusherServo != null ? ballPusherServo.getPower() : 0.0;
+        return pusherMotor != null ? pusherMotor.getPower() : 0.0;
     }
 
     /**
