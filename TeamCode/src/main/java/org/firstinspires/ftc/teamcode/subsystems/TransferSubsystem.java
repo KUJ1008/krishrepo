@@ -91,7 +91,7 @@ public class TransferSubsystem {
      * Start conveyor forward at maximum speed
      */
     public void forward() {
-        forward(1.0);
+        forward(0.2);
     }
 
     /**
@@ -114,7 +114,7 @@ public class TransferSubsystem {
      * Reverse conveyor at maximum speed
      */
     public void reverse() {
-        reverse(1.0);
+        reverse(0.2);
     }
 
     /**

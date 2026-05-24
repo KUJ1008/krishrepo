@@ -562,7 +562,7 @@ public class SimpleIntegratedTeleOpMode extends LinearOpMode {
             }
 
             // Handle firing with velocity-based control
-            outtake.updateFiring(shouldFire, commandedVelocity);
+            outtake.updateFiring(shouldFire, commandedVelocity, null);
         }
 
         // Update status light (skip when shooting to avoid frequent updates)

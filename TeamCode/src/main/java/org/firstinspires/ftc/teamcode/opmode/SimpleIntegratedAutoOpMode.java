@@ -971,10 +971,9 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                 case RUNNING:
                     intake.start();
-                    transfer.forward();
                     // Always call updateFiring - it's designed to be called repeatedly
                     // The OuttakeSubsystem state machine handles concurrent calls safely
-                    outtake.updateFiring(true, requestedVelocity);
+                    outtake.updateFiring(true, requestedVelocity, transfer);
                     if (outtake.isFiring()) {
                         hasFired = true;
                     }
@@ -1018,7 +1017,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                     // Only stop firing if we're the one controlling it
                     // If another instance is still running, let it finish
                     if (outtake.isFiring()) {
-                        outtake.updateFiring(false, 0.0);
+                        outtake.updateFiring(false, 0.0, transfer);
                     }
                     if (System.currentTimeMillis() - resetStartTime >= SHOOT_RELEASE_MS) {
                         // Only stop if we're sure we're done (check if another instance is still

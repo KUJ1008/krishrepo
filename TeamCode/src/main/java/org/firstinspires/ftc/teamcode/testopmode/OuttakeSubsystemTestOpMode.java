@@ -85,9 +85,9 @@ public class OuttakeSubsystemTestOpMode extends LinearOpMode {
             // Convert trigger input to velocity
             double targetRPM = Math.max(gamepad1.right_trigger, 0.1) * outtakeSubsystem.PARAMS.MOTOR_MAX_RPM;
             double targetVelocity = outtakeSubsystem.rpmToBallVelocity(targetRPM);
-            outtakeSubsystem.updateFiring(true, targetVelocity);
+            outtakeSubsystem.updateFiring(true, targetVelocity, null);
         } else {
-            outtakeSubsystem.updateFiring(false, 0.0);
+            outtakeSubsystem.updateFiring(false, 0.0, null);
         }
     }
     

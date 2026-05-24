@@ -4,7 +4,6 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.Range;
@@ -15,7 +14,7 @@ import com.qualcomm.robotcore.util.Range;
  * Responsibilities:
  * - Control launcher motors (velocity control)
  * - Control angle servo (launch angle adjustment)
- * - Control ball pusher servo (feeding balls into launcher)
+ * - Control ball gate servo (closed position blocks ball, open position feeds)
  * - Manage firing state machine for continuous shooting
  */
 @Config
@@ -27,7 +26,7 @@ public class OuttakeSubsystem {
     public static final String LEFT_LAUNCHER_NAME = "leftLauncher";
     public static final String RIGHT_LAUNCHER_NAME = "rightLauncher";
     public static final String ANGLE_SERVO_NAME = "angleServo";
-    public static final String BALL_PUSHER_NAME = "pusherMotor";
+    public static final String BALL_PUSHER_NAME = "pusherServo";
 
     // ==================== FTC DASHBOARD CONFIGURABLE PARAMETERS
     // ====================
@@ -38,10 +37,10 @@ public class OuttakeSubsystem {
         public double MOTOR_MAX_RPM = 6000.0;
         public double MAX_LAUNCHER_POWER = 1.0; // change this to change power
         public double MIN_LAUNCHER_POWER = 0.1;
-        public double VELOCITY_CALIBRATION_FACTOR_CLOSE = 1.44; // lower to decrease power
-        public double VELOCITY_CALIBRATION_FACTOR_FAR = 1.42; // lower to decrease power
+        public double VELOCITY_CALIBRATION_FACTOR_CLOSE = 1.39; // lower to decrease power
+        public double VELOCITY_CALIBRATION_FACTOR_FAR = 1.35; // lower to decrease power
         public double TARGET_RPM_PERCENTAGE = 1.0; // % of target RPM to consider "ready"
-        public long     SPINUP_TIMEOUT_MS = 500; // Maximum time to wait for motors to reach speed
+        public long  SPINUP_TIMEOUT_MS = 500; // Maximum time to wait for motors to reach speed
         // Launcher motor velocity PIDF (tuned for GoBILDA 600 RPM motors on REV
         // Control Hub)
         //
@@ -105,16 +104,18 @@ public class OuttakeSubsystem {
                                                       // horizontal:0)
         public double TARGET_HORIZONTAL_OFFSET = 0.0; // change this to change offset
 
-        // Ball pusher configuration - CR Servo
-        public double PUSHER_SERVO_FORWARD_RPM = 0; // move ball forward
-        public double PUSHER_SERVO_REVERSE_RPM = -1.0; // move ball backward if necessary to stop
-        public double PUSHER_SERVO_STOP_POWER = 0; // stop ball
+        // Ball gate servo configuration (closed = blocks ball, open = feeds into flywheel)
+        public double PUSHER_GATE_CLOSED_POSITION = 0.22; // Servo position with gate closed (tune on robot)
+        public double PUSHER_GATE_OPEN_POSITION = 0.4; // Servo position with gate open (tune on robot)
+        public double PUSHER_POSITION_TOLERANCE = 0.02; // Servo units within target to consider "at position"
+        public long PUSHER_MOVE_TIME_MS = 450; // Time for servo to reach commanded position
 
-        // Ball pusher timing configuration (test + tune these values)
-        public long PUSHER_PUSH_TIME_MS = 5000; // Time to push ball into flywheel
-        public long PUSHER_RETRACT_TIME_MS = 200; // Time to retract/reset pusher
+        // Ball gate timing configuration (test + tune these values)
+        public long PUSHER_PUSH_TIME_MS = 5000; // Max time gate stays open per shot
+        public long PUSHER_RETRACT_TIME_MS = 5000; // Max time to wait for gate to close
         public long PUSHER_COOLDOWN_MS = 2000; // Time to wait before next shot
-        public long PUSHER_PRE_SPIN_WAIT_MS = 0; // Wait time after pusher activates before flywheels start
+        public long PUSHER_PRE_OPEN_WAIT_MS = 600; // Wait time after motors at speed before opening gate
+        public long TRANSFER_REVERSE_MS = 2000; // Time to run transfer reverse before push (0 = disabled)
 
         // Voltage compensation - compensates for battery voltage variations
         // Robot shoots correctly at 12.5V-12.7V, so we use 12.6V as reference
@@ -129,7 +130,9 @@ public class OuttakeSubsystem {
     private DcMotorEx leftLauncherMotor = null;
     private DcMotorEx rightLauncherMotor = null;
     private Servo angleServo = null;
-    private DcMotor pusherMotor = null;
+    private Servo pusherServo = null;
+    private double pusherTargetPosition = 0.0;
+    private long pusherMoveStartTime = 0;
     private VoltageSensor voltageSensor = null;
     private VisionSubsystem visionSubsystem = null;
     private boolean isInitialized = false;
@@ -146,6 +149,7 @@ public class OuttakeSubsystem {
 
     private PusherState pusherState = PusherState.IDLE;
     private long spinupStartTime = 0;
+    private long spinupReadyTime = 0;
     private long pushingStartTime = 0;
     private long cooldownStartTime = 0;
 
@@ -224,13 +228,12 @@ public class OuttakeSubsystem {
             success = false;
         }
 
-        // Initialize ball pusher servo
+        // Initialize ball gate servo (closed at rest, open during push)
         try {
-            pusherMotor = hardwareMap.get(DcMotor.class, BALL_PUSHER_NAME);
-            pusherMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-            pusherMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
-
+            pusherServo = hardwareMap.get(Servo.class, BALL_PUSHER_NAME);
+            pusherTargetPosition = PARAMS.PUSHER_GATE_CLOSED_POSITION;
+            pusherServo.setPosition(pusherTargetPosition);
+            pusherMoveStartTime = System.currentTimeMillis() - PARAMS.PUSHER_MOVE_TIME_MS;
 
         } catch (Exception e) {
             success = false;
@@ -343,15 +346,50 @@ public class OuttakeSubsystem {
         targetBallVelocity = 0.0;
     }
 
+    private void setPusherPosition(double position) {
+        if (pusherServo == null) {
+            return;
+        }
+        position = Range.clip(position, 0.0, 1.0);
+        if (Math.abs(position - pusherTargetPosition) > PARAMS.PUSHER_POSITION_TOLERANCE) {
+            pusherTargetPosition = position;
+            pusherMoveStartTime = System.currentTimeMillis();
+            pusherServo.setPosition(position);
+        }
+    }
+
+    /** Close gate to block the ball. */
+    private void closeGate() {
+        setPusherPosition(PARAMS.PUSHER_GATE_CLOSED_POSITION);
+    }
+
+    /** Lift gate open so the ball can feed into the flywheel. */
+    private void openGate() {
+        setPusherPosition(PARAMS.PUSHER_GATE_OPEN_POSITION);
+    }
+
+    private boolean isGateClosed() {
+        return Math.abs(pusherTargetPosition - PARAMS.PUSHER_GATE_CLOSED_POSITION) <= PARAMS.PUSHER_POSITION_TOLERANCE;
+    }
+
+    private boolean isGateOpen() {
+        return Math.abs(pusherTargetPosition - PARAMS.PUSHER_GATE_OPEN_POSITION) <= PARAMS.PUSHER_POSITION_TOLERANCE;
+    }
+
+    private boolean isPusherAtTarget() {
+        if (pusherServo == null) {
+            return true;
+        }
+        return System.currentTimeMillis() - pusherMoveStartTime >= PARAMS.PUSHER_MOVE_TIME_MS;
+    }
+
     /**
      * Stop the launcher motors
      */
     public void stop() {
         stopLauncherMotors();
         pusherState = PusherState.IDLE;
-        if (pusherMotor != null) {
-            pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
-        }
+        closeGate();
     }
 
     /**
@@ -360,9 +398,10 @@ public class OuttakeSubsystem {
      *
      * @param shouldFire     true to continue firing, false to stop
      * @param targetVelocity The desired ball velocity in inches per second
+     * @param transfer       Transfer subsystem to reverse before push and run forward during push (may be null)
      */
-    public void updateFiring(boolean shouldFire, double targetVelocity) {
-        if (leftLauncherMotor == null || rightLauncherMotor == null || pusherMotor == null) {
+    public void updateFiring(boolean shouldFire, double targetVelocity, TransferSubsystem transfer) {
+        if (leftLauncherMotor == null || rightLauncherMotor == null || pusherServo == null) {
             return;
         }
 
@@ -370,11 +409,14 @@ public class OuttakeSubsystem {
         if (!shouldFire && pusherState != PusherState.IDLE) {
             pusherState = PusherState.IDLE;
             stopLauncherMotors();
-            pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
+            closeGate();
+            if (transfer != null) {
+                transfer.stop();
+            }
             return;
         }
 
-        // State machine for continuous ball pusher cycling
+        // State machine for continuous ball gate cycling
         switch (pusherState) {
             case IDLE:
                 // Check for button press to start sequence
@@ -382,58 +424,87 @@ public class OuttakeSubsystem {
                     // Start spinning up motors
                     pusherState = PusherState.SPINNING_UP;
                     spinupStartTime = System.currentTimeMillis();
-                    pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
+                    spinupReadyTime = 0;
+                    closeGate();
                 } else {
-                    // Keep motors off when idle
+                    // Keep motors off when idle; gate closed to hold ball
                     stopLauncherMotors();
-                    pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
+                    if (!isGateClosed() || !isPusherAtTarget()) {
+                        closeGate();
+                    }
                 }
                 break;
 
             case SPINNING_UP:
-                // Keep motors spinning at target velocity
+                // Keep motors spinning at target velocity; gate closed until ready
                 setVelocity(targetVelocity);
-                pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
+                if (!isGateClosed() || !isPusherAtTarget()) {
+                    closeGate();
+                }
 
-                // Check if motors are at speed OR timeout reached
                 long spinupTime = System.currentTimeMillis() - spinupStartTime;
+                if (transfer != null) {
+                    if (PARAMS.TRANSFER_REVERSE_MS > 0 && spinupTime < PARAMS.TRANSFER_REVERSE_MS) {
+                        transfer.reverse();
+                    } else {
+                        transfer.stop();
+                    }
+                }
+
+                // Check if motors are at speed OR timeout reached, then wait before opening gate
                 boolean atSpeed = isAtVelocity(targetVelocity);
                 boolean timedOut = spinupTime >= PARAMS.SPINUP_TIMEOUT_MS;
 
                 if (atSpeed || timedOut) {
-                    // Motors are at speed (or timeout), engage pusher
-                    pusherState = PusherState.PUSHING;
-                    pushingStartTime = System.currentTimeMillis();
-                    pusherMotor.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
+                    if (spinupReadyTime == 0) {
+                        spinupReadyTime = System.currentTimeMillis();
+                    }
+                    if (System.currentTimeMillis() - spinupReadyTime >= PARAMS.PUSHER_PRE_OPEN_WAIT_MS) {
+                        pusherState = PusherState.PUSHING;
+                        pushingStartTime = System.currentTimeMillis();
+                        spinupReadyTime = 0;
+                        openGate();
+                    }
+                } else {
+                    spinupReadyTime = 0;
                 }
                 break;
 
             case PUSHING:
-                // Keep motors at target velocity and pusher running
+                // Keep motors at target velocity; gate lifted to feed ball
                 setVelocity(targetVelocity);
-                pusherMotor.setPower(PARAMS.PUSHER_SERVO_FORWARD_RPM);
+                if (!isGateOpen()) {
+                    openGate();
+                }
+                if (transfer != null) {
+                    transfer.forward();
+                }
 
-                // Check if push time has elapsed
                 long pushingTime = System.currentTimeMillis() - pushingStartTime;
                 if (pushingTime >= PARAMS.PUSHER_PUSH_TIME_MS) {
-                    // Push complete, enter cooldown
+                    // Open window complete, close gate and enter cooldown
                     pusherState = PusherState.COOLDOWN;
                     cooldownStartTime = System.currentTimeMillis();
-                    pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
+                    closeGate();
                 }
                 break;
 
             case COOLDOWN:
-                // Keep motors at target velocity during cooldown
+                // Keep motors at target velocity during cooldown; gate closing
                 setVelocity(targetVelocity);
-                pusherMotor.setPower(PARAMS.PUSHER_SERVO_STOP_POWER);
+                if (!isGateClosed() || !isPusherAtTarget()) {
+                    closeGate();
+                }
 
-                // Check if cooldown time has elapsed
                 long cooldownTime = System.currentTimeMillis() - cooldownStartTime;
-                if (cooldownTime >= PARAMS.PUSHER_COOLDOWN_MS) {
+                boolean gateClosed = (isGateClosed() && isPusherAtTarget())
+                        || cooldownTime >= PARAMS.PUSHER_RETRACT_TIME_MS;
+                if (gateClosed && cooldownTime >= PARAMS.PUSHER_COOLDOWN_MS) {
                     // Cooldown complete, spin up again for next ball
                     pusherState = PusherState.SPINNING_UP;
                     spinupStartTime = System.currentTimeMillis();
+                    spinupReadyTime = 0;
+                    closeGate();
                 }
                 break;
         }
@@ -536,10 +607,24 @@ public class OuttakeSubsystem {
     }
 
     /**
-     * Get ball pusher servo power
+     * Get ball gate servo commanded position (0.0–1.0)
      */
     public double getBallPusherPower() {
-        return pusherMotor != null ? pusherMotor.getPower() : 0.0;
+        return pusherTargetPosition;
+    }
+
+    /**
+     * Get ball gate servo commanded position scaled to 0–1000 for telemetry
+     */
+    public int getPusherPosition() {
+        return (int) (pusherTargetPosition * 1000.0);
+    }
+
+    /**
+     * Get ball gate servo target position scaled to 0–1000 for telemetry
+     */
+    public int getPusherTargetPosition() {
+        return (int) (pusherTargetPosition * 1000.0);
     }
 
     /**
