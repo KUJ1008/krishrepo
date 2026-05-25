@@ -105,7 +105,7 @@ public class OuttakeSubsystem {
         public double TARGET_HORIZONTAL_OFFSET = 0.0; // change this to change offset
 
         // Ball gate servo configuration (closed = blocks ball, open = feeds into flywheel)
-        public double PUSHER_GATE_CLOSED_POSITION = 0.22; // Servo position with gate closed (tune on robot)
+        public double PUSHER_GATE_CLOSED_POSITION = 0.2; // Servo position with gate closed (tune on robot)
         public double PUSHER_GATE_OPEN_POSITION = 0.4; // Servo position with gate open (tune on robot)
         public double PUSHER_POSITION_TOLERANCE = 0.02; // Servo units within target to consider "at position"
         public long PUSHER_MOVE_TIME_MS = 450; // Time for servo to reach commanded position
@@ -114,7 +114,7 @@ public class OuttakeSubsystem {
         public long PUSHER_PUSH_TIME_MS = 5000; // Max time gate stays open per shot
         public long PUSHER_RETRACT_TIME_MS = 5000; // Max time to wait for gate to close
         public long PUSHER_COOLDOWN_MS = 2000; // Time to wait before next shot
-        public long PUSHER_PRE_OPEN_WAIT_MS = 600; // Wait time after motors at speed before opening gate
+        public long PUSHER_PRE_OPEN_WAIT_MS = 550; // Wait time after motors at speed before opening gate
         public long TRANSFER_REVERSE_MS = 2000; // Time to run transfer reverse before push (0 = disabled)
 
         // Voltage compensation - compensates for battery voltage variations

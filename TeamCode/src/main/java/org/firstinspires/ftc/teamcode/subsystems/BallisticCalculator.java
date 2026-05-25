@@ -52,7 +52,7 @@ public class BallisticCalculator {
     private double minBallVelocity; // inches/s at min power (uncalibrated)
 
     // Trajectory Configuration
-    public static double ARCH_BOOST_DEGREES = 25.0; // Extra angle for parabolic trajectory
+    public static double ARCH_BOOST_DEGREES = 26.0; // Extra angle for parabolic trajectory
     // Power boost for energy losses
     public static double POWER_BOOST_PER_ARCH_DEGREE = 0.01; // Additional boost per degree of arch
 

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
@@ -11,11 +12,14 @@ import com.qualcomm.robotcore.util.Range;
  * - Provide forward/reverse/stop functionality
  * - Transfer balls from intake to launcher
  */
+@Config
 public class TransferSubsystem {
 
     // ==================== CONFIGURATION PARAMETERS ====================
 
     public static final double MAX_CONVEYOR_SPEED = 1.0;
+    public double FORWARD_CONVEYOR_SPEED = 0.3;
+    public double BACKWARD_CONVEYOR_SPEED = 0.4;
     public static final CRServo.Direction SERVO_DIRECTION_FORWARD = CRServo.Direction.FORWARD;
     public static final CRServo.Direction SERVO_DIRECTION_REVERSE = CRServo.Direction.REVERSE;
     public static final String HARDWARE_NAME_LEFT = "conveyorServoLeft";
@@ -91,7 +95,7 @@ public class TransferSubsystem {
      * Start conveyor forward at maximum speed
      */
     public void forward() {
-        forward(0.2);
+        forward(FORWARD_CONVEYOR_SPEED);
     }
 
     /**
@@ -114,7 +118,7 @@ public class TransferSubsystem {
      * Reverse conveyor at maximum speed
      */
     public void reverse() {
-        reverse(0.2);
+        reverse(BACKWARD_CONVEYOR_SPEED);
     }
 
     /**
