@@ -114,7 +114,7 @@ public class OuttakeSubsystem {
         public long PUSHER_PUSH_TIME_MS = 5000; // Max time gate stays open per shot
         public long PUSHER_RETRACT_TIME_MS = 5000; // Max time to wait for gate to close
         public long PUSHER_COOLDOWN_MS = 2000; // Time to wait before next shot
-        public long PUSHER_PRE_OPEN_WAIT_MS = 550; // Wait time after motors at speed before opening gate
+        public long PUSHER_PRE_OPEN_WAIT_MS = 600; // Wait time after motors at speed before opening gate
         public long TRANSFER_REVERSE_MS = 2000; // Time to run transfer reverse before push (0 = disabled)
 
         // Voltage compensation - compensates for battery voltage variations
