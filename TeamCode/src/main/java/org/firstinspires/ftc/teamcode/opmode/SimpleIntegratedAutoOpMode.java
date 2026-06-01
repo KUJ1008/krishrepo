@@ -37,228 +37,228 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
     /** Dashboard-tunable waypoints for Path 1 Blue (PathOneSequentialAction). */
     public static class PathOneConfig {
-        public double startX = -49.0;
-        public double startY = -49.0;
-        public double startHeadingDeg = 234.0;
+        public double start1_x = -49.0;
+        public double start2_y = -49.0;
+        public double start3_headingDeg = 234.0;
 
         // Segment 0 — shoot position, then intake position
-        public double seg0_shootX = -27.0;
-        public double seg0_shootY = -30.0;
-        public double seg0_shootHeadingDeg = 231.0;
-        public double seg0_intakeX = -10.5;
-        public double seg0_intakeY = -36.0;
-        public double seg0_intakeHeadingDeg = 123.0;
+        public double seg0_pt1_shootX = -27.0;
+        public double seg0_pt1_shootY = -30.0;
+        public double seg0_pt1_shootHeadingDeg = 231.0;
+        public double seg0_pt2_intakeX = -15;
+        public double seg0_pt2_intakeY = -36.0;
+        public double seg0_pt2_intakeHeadingDeg = 123.0;
 
         // Segment 1 — slow intake run
-        public double seg1_x1 = -10.5;
-        public double seg1_y1 = -38.0;
-        public double seg1_x2 = -10.5;
-        public double seg1_y2 = -39.0;
-        public double seg1_x3 = -10.5;
-        public double seg1_y3 = -42.0;
+        public double seg1_pt1_x = -10.5;
+        public double seg1_pt1_y = -38.0;
+        public double seg1_pt2_x = -10.5;
+        public double seg1_pt2_y = -39.0;
+        public double seg1_pt3_x = -10.5;
+        public double seg1_pt3_y = -42.0;
 
-        // Segment 2
-        public double seg2_shootX = -20.0;
-        public double seg2_shootY = -16.0;
-        public double seg2_shootHeadingDeg = 222.0;
-        public double seg2_intakeX = 13.0;
-        public double seg2_intakeY = -26.0;
-        public double seg2_intakeHeadingDeg = 112.0;
+        // Segment 2 — shoot position, then intake position
+        public double seg2_pt1_shootX = -20.0;
+        public double seg2_pt1_shootY = -16.0;
+        public double seg2_pt1_shootHeadingDeg = 222.0;
+        public double seg2_pt2_intakeX = 13.0;
+        public double seg2_pt2_intakeY = -26.0;
+        public double seg2_pt2_intakeHeadingDeg = 112.0;
 
         // Segment 3 — slow intake run
-        public double seg3_x1 = 13.0;
-        public double seg3_y1 = -38.0;
-        public double seg3_x2 = 13.0;
-        public double seg3_y2 = -39.0;
-        public double seg3_x3 = 13.0;
-        public double seg3_y3 = -41.0;
+        public double seg3_pt1_x = 13.0;
+        public double seg3_pt1_y = -38.0;
+        public double seg3_pt2_x = 13.0;
+        public double seg3_pt2_y = -39.0;
+        public double seg3_pt3_x = 13.0;
+        public double seg3_pt3_y = -41.0;
 
-        // Segment 4
-        public double seg4_shootX = -24.0;
-        public double seg4_shootY = -20.0;
-        public double seg4_shootHeadingDeg = 224.0;
-        public double seg4_intakeX = 30.0;
-        public double seg4_intakeY = -22.0;
-        public double seg4_intakeHeadingDeg = 112.0;
+        // Segment 4 — shoot position, then intake position
+        public double seg4_pt1_shootX = -24.0;
+        public double seg4_pt1_shootY = -20.0;
+        public double seg4_pt1_shootHeadingDeg = 224.0;
+        public double seg4_pt2_intakeX = 30.0;
+        public double seg4_pt2_intakeY = -22.0;
+        public double seg4_pt2_intakeHeadingDeg = 112.0;
 
         // Segment 5 — slow intake run
-        public double seg5_x1 = 30.0;
-        public double seg5_y1 = -38.0;
-        public double seg5_x2 = 30.0;
-        public double seg5_y2 = -39.0;
-        public double seg5_x3 = 30.0;
-        public double seg5_y3 = -41.0;
+        public double seg5_pt1_x = 30.0;
+        public double seg5_pt1_y = -38.0;
+        public double seg5_pt2_x = 30.0;
+        public double seg5_pt2_y = -39.0;
+        public double seg5_pt3_x = 30.0;
+        public double seg5_pt3_y = -41.0;
 
-        // Segment 6
-        public double seg6_shootX = -22.0;
-        public double seg6_shootY = -17.0;
-        public double seg6_shootHeadingDeg = 227.0;
-        public double seg6_endX = 0.0;
-        public double seg6_endY = -25.0;
+        // Segment 6 — shoot position, then end position
+        public double seg6_pt1_shootX = -22.0;
+        public double seg6_pt1_shootY = -17.0;
+        public double seg6_pt1_shootHeadingDeg = 227.0;
+        public double seg6_pt2_endX = 0.0;
+        public double seg6_pt2_endY = -25.0;
     }
 
     /** Dashboard-tunable waypoints for Path 2 Blue (PathTwoSequentialAction). */
     public static class PathTwoConfig {
-        public double startX = 55.0;
-        public double startY = 0.0;
-        public double startHeadingDeg = 180.0;
+        public double start1_x = 55.0;
+        public double start2_y = 0.0;
+        public double start3_headingDeg = 180.0;
 
-        // Segment 0
-        public double seg0_shootX = 50.0;
-        public double seg0_shootY = 0.0;
-        public double seg0_shootHeadingDeg = 200.0;
-        public double seg0_intakeX = 50.0;
-        public double seg0_intakeY = -30.0;
-        public double seg0_intakeHeadingDeg = 99.0;
+        // Segment 0 — shoot position, then intake position
+        public double seg0_pt1_shootX = 50.0;
+        public double seg0_pt1_shootY = 0.0;
+        public double seg0_pt1_shootHeadingDeg = 200.0;
+        public double seg0_pt2_intakeX = 50.0;
+        public double seg0_pt2_intakeY = -30.0;
+        public double seg0_pt2_intakeHeadingDeg = 99.0;
 
         // Segment 1 — slow intake run
-        public double seg1_x1 = 34.5;
-        public double seg1_y1 = -33.0;
-        public double seg1_x2 = 34.5;
-        public double seg1_y2 = -34.0;
-        public double seg1_x3 = 34.5;
-        public double seg1_y3 = -36.0;
+        public double seg1_pt1_x = 34.5;
+        public double seg1_pt1_y = -33.0;
+        public double seg1_pt2_x = 34.5;
+        public double seg1_pt2_y = -34.0;
+        public double seg1_pt3_x = 34.5;
+        public double seg1_pt3_y = -36.0;
 
-        // Segment 2
-        public double seg2_shootX = 37.0;
-        public double seg2_shootY = -11.0;
-        public double seg2_shootHeadingDeg = 196.0;
-        public double seg2_intakeX = 18.0;
-        public double seg2_intakeY = -50.0;
-        public double seg2_intakeHeadingDeg = 180.0;
+        // Segment 2 — shoot position, then intake position
+        public double seg2_pt1_shootX = 37.0;
+        public double seg2_pt1_shootY = -11.0;
+        public double seg2_pt1_shootHeadingDeg = 196.0;
+        public double seg2_pt2_intakeX = 18.0;
+        public double seg2_pt2_intakeY = -50.0;
+        public double seg2_pt2_intakeHeadingDeg = 180.0;
 
         // Segment 3 — slow intake run
-        public double seg3_x1 = 37.0;
-        public double seg3_y1 = -52.0;
-        public double seg3_x2 = 48.5;
-        public double seg3_y2 = -52.0;
-        public double seg3_x3 = 53.0;
-        public double seg3_y3 = -52.0;
+        public double seg3_pt1_x = 37.0;
+        public double seg3_pt1_y = -52.0;
+        public double seg3_pt2_x = 48.5;
+        public double seg3_pt2_y = -52.0;
+        public double seg3_pt3_x = 53.0;
+        public double seg3_pt3_y = -52.0;
 
-        // Segment 4
-        public double seg4_shootX = 35.0;
-        public double seg4_shootY = -16.0;
-        public double seg4_shootHeadingDeg = 208.0;
-        public double seg4_endX = 35.0;
-        public double seg4_endY = -38.0;
+        // Segment 4 — shoot position, then end position
+        public double seg4_pt1_shootX = 35.0;
+        public double seg4_pt1_shootY = -16.0;
+        public double seg4_pt1_shootHeadingDeg = 208.0;
+        public double seg4_pt2_endX = 35.0;
+        public double seg4_pt2_endY = -38.0;
     }
 
     /** Dashboard-tunable waypoints for Path 1 Red (PathThreeSequentialAction). */
     public static class PathThreeConfig {
-        public double startX = -49.0;
-        public double startY = 49.0;
-        public double startHeadingDeg = 145.0;
+        public double start1_x = -49.0;
+        public double start2_y = 49.0;
+        public double start3_headingDeg = 145.0;
 
-        // Segment 0
-        public double seg0_shootX = -26.0;
-        public double seg0_shootY = 28.0;
-        public double seg0_shootHeadingDeg = 143.0;
-        public double seg0_intakeX = -14.0;
-        public double seg0_intakeY = 33.0;
-        public double seg0_intakeHeadingDeg = -112.0;
+        // Segment 0 — shoot position, then intake position
+        public double seg0_pt1_shootX = -26.0;
+        public double seg0_pt1_shootY = 28.0;
+        public double seg0_pt1_shootHeadingDeg = 143.0;
+        public double seg0_pt2_intakeX = -14.0;
+        public double seg0_pt2_intakeY = 33.0;
+        public double seg0_pt2_intakeHeadingDeg = -112.0;
 
-        // Segment 1
-        public double seg1_x1 = -14.0;
-        public double seg1_y1 = 47.0;
-        public double seg1_x2 = -14.0;
-        public double seg1_y2 = 49.0;
+        // Segment 1 — slow intake run
+        public double seg1_pt1_x = -14.0;
+        public double seg1_pt1_y = 47.0;
+        public double seg1_pt2_x = -14.0;
+        public double seg1_pt2_y = 49.0;
 
-        // Segment 2
-        public double seg2_shootX = -7.0;
-        public double seg2_shootY = 30.0;
-        public double seg2_shootHeadingDeg = 163.0;
-        public double seg2_intakeX = 11.0;
-        public double seg2_intakeY = 50.0;
-        public double seg2_intakeHeadingDeg = -89.0;
+        // Segment 2 — shoot position, then intake position
+        public double seg2_pt1_shootX = -7.0;
+        public double seg2_pt1_shootY = 30.0;
+        public double seg2_pt1_shootHeadingDeg = 163.0;
+        public double seg2_pt2_intakeX = 11.0;
+        public double seg2_pt2_intakeY = 50.0;
+        public double seg2_pt2_intakeHeadingDeg = -89.0;
 
-        // Segment 3
-        public double seg3_x1 = 11.0;
-        public double seg3_y1 = 60.0;
-        public double seg3_x2 = 11.0;
-        public double seg3_y2 = 63.0;
-        public double seg3_x3 = 11.0;
-        public double seg3_y3 = 66.0;
+        // Segment 3 — slow intake run
+        public double seg3_pt1_x = 11.0;
+        public double seg3_pt1_y = 60.0;
+        public double seg3_pt2_x = 11.0;
+        public double seg3_pt2_y = 63.0;
+        public double seg3_pt3_x = 11.0;
+        public double seg3_pt3_y = 66.0;
 
-        // Segment 4
-        public double seg4_shootX = -4.0;
-        public double seg4_shootY = 32.0;
-        public double seg4_shootHeadingDeg = 169.0;
-        public double seg4_intakeX = 36.5;
-        public double seg4_intakeY = 57.0;
-        public double seg4_intakeHeadingDeg = -81.0;
+        // Segment 4 — shoot position, then intake position
+        public double seg4_pt1_shootX = -4.0;
+        public double seg4_pt1_shootY = 32.0;
+        public double seg4_pt1_shootHeadingDeg = 169.0;
+        public double seg4_pt2_intakeX = 36.5;
+        public double seg4_pt2_intakeY = 57.0;
+        public double seg4_pt2_intakeHeadingDeg = -81.0;
 
-        // Segment 5
-        public double seg5_x1 = 36.5;
-        public double seg5_y1 = 59.5;
-        public double seg5_x2 = 36.5;
-        public double seg5_y2 = 70.0;
+        // Segment 5 — slow intake run
+        public double seg5_pt1_x = 36.5;
+        public double seg5_pt1_y = 59.5;
+        public double seg5_pt2_x = 36.5;
+        public double seg5_pt2_y = 70.0;
 
-        // Segment 6
-        public double seg6_shootX = 5.0;
-        public double seg6_shootY = 34.0;
-        public double seg6_shootHeadingDeg = 174.0;
-        public double seg6_endX = 10.0;
-        public double seg6_endY = 60.0;
+        // Segment 6 — shoot position, then end position
+        public double seg6_pt1_shootX = 5.0;
+        public double seg6_pt1_shootY = 34.0;
+        public double seg6_pt1_shootHeadingDeg = 174.0;
+        public double seg6_pt2_endX = 10.0;
+        public double seg6_pt2_endY = 60.0;
     }
 
     /** Dashboard-tunable waypoints for Path 2 Red (PathFourSequentialAction). */
     public static class PathFourConfig {
-        public double startX = 55.0;
-        public double startY = 0.0;
-        public double startHeadingDeg = 180.0;
+        public double start1_x = 55.0;
+        public double start2_y = 0.0;
+        public double start3_headingDeg = 180.0;
 
-        // Segment 0
-        public double seg0_x = 50.0;
-        public double seg0_y = 0.0;
-        public double seg0_turnHeadingDeg = -14.0;
-        public double seg0_intakeX = 28.0;
-        public double seg0_intakeY = 12.0;
-        public double seg0_intakeHeadingDeg = -92.0;
+        // Segment 0 — drive, turn, then intake position
+        public double seg0_pt1_x = 50.0;
+        public double seg0_pt1_y = 0.0;
+        public double seg0_pt2_turnHeadingDeg = -14.0;
+        public double seg0_pt3_intakeX = 28.0;
+        public double seg0_pt3_intakeY = 12.0;
+        public double seg0_pt3_intakeHeadingDeg = -92.0;
 
-        // Segment 1
-        public double seg1_x = 28.0;
-        public double seg1_y = 43.0;
+        // Segment 1 — slow intake run
+        public double seg1_pt1_x = 28.0;
+        public double seg1_pt1_y = 43.0;
 
-        // Segment 2
-        public double seg2_shootX = 44.0;
-        public double seg2_shootY = 1.0;
-        public double seg2_shootHeadingDeg = 158.0;
-        public double seg2_intakeX = 5.0;
-        public double seg2_intakeY = 65.0;
-        public double seg2_intakeHeadingDeg = 180.0;
+        // Segment 2 — shoot position, then intake position
+        public double seg2_pt1_shootX = 44.0;
+        public double seg2_pt1_shootY = 1.0;
+        public double seg2_pt1_shootHeadingDeg = 158.0;
+        public double seg2_pt2_intakeX = 5.0;
+        public double seg2_pt2_intakeY = 65.0;
+        public double seg2_pt2_intakeHeadingDeg = 180.0;
 
-        // Segment 3
-        public double seg3_x = 30.0;
-        public double seg3_y = 65.0;
+        // Segment 3 — slow intake run
+        public double seg3_pt1_x = 30.0;
+        public double seg3_pt1_y = 65.0;
 
-        // Segment 4
-        public double seg4_shootX = 53.0;
-        public double seg4_shootY = -3.0;
-        public double seg4_shootHeadingDeg = 133.0;
-        public double seg4_endX = 33.0;
-        public double seg4_endY = 15.0;
+        // Segment 4 — shoot position, then end position
+        public double seg4_pt1_shootX = 53.0;
+        public double seg4_pt1_shootY = -3.0;
+        public double seg4_pt1_shootHeadingDeg = 133.0;
+        public double seg4_pt2_endX = 33.0;
+        public double seg4_pt2_endY = 15.0;
     }
 
     /** Dashboard-tunable waypoints for Path 3 Blue (PathFiveSequentialAction). */
     public static class PathFiveConfig {
-        public double startX = -49.0;
-        public double startY = -49.0;
-        public double startHeadingDeg = 234.0;
+        public double start1_x = -49.0;
+        public double start2_y = -49.0;
+        public double start3_headingDeg = 234.0;
 
         // Segments 0, 2, 4, 6 — shoot positions
-        public double shootX = 50.0;
-        public double shootY = 0.0;
-        public double shootHeadingDeg = 200.0;
+        public double pt1_shootX = 50.0;
+        public double pt1_shootY = 0.0;
+        public double pt1_shootHeadingDeg = 200.0;
 
         // Segments 1, 3, 5 — slow intake positions
-        public double intakeX = 56.0;
-        public double intakeY = -55.0;
-        public double intakeHeadingDeg = 90.0;
+        public double pt2_intakeX = 56.0;
+        public double pt2_intakeY = -55.0;
+        public double pt2_intakeHeadingDeg = 90.0;
 
         // Segment 6 — final intake position
-        public double seg6_intakeX = 56.0;
-        public double seg6_intakeY = -30.0;
-        public double seg6_intakeHeadingDeg = 90.0;
+        public double pt3_intakeX = 56.0;
+        public double pt3_intakeY = -30.0;
+        public double pt3_intakeHeadingDeg = 90.0;
     }
 
     public static PathOneConfig pathOne = new PathOneConfig();
@@ -566,8 +566,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
             @Override
             Pose2d getStartPose() {
-                return new Pose2d(pathOne.startX, pathOne.startY,
-                        Math.toRadians(pathOne.startHeadingDeg));
+                return new Pose2d(pathOne.start1_x, pathOne.start2_y,
+                        Math.toRadians(pathOne.start3_headingDeg));
             }
         },
         PATH_TWO("Path 2 Blue") {
@@ -579,8 +579,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
             @Override
             Pose2d getStartPose() {
-                return new Pose2d(pathTwo.startX, pathTwo.startY,
-                        Math.toRadians(pathTwo.startHeadingDeg));
+                return new Pose2d(pathTwo.start1_x, pathTwo.start2_y,
+                        Math.toRadians(pathTwo.start3_headingDeg));
             }
         },
         PATH_THREE("Path 1 Red") {
@@ -592,8 +592,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
             @Override
             Pose2d getStartPose() {
-                return new Pose2d(pathThree.startX, pathThree.startY,
-                        Math.toRadians(pathThree.startHeadingDeg));
+                return new Pose2d(pathThree.start1_x, pathThree.start2_y,
+                        Math.toRadians(pathThree.start3_headingDeg));
             }
         },
         PATH_FOUR("Path 2 Red") {
@@ -605,8 +605,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
             @Override
             Pose2d getStartPose() {
-                return new Pose2d(pathFour.startX, pathFour.startY,
-                        Math.toRadians(pathFour.startHeadingDeg));
+                return new Pose2d(pathFour.start1_x, pathFour.start2_y,
+                        Math.toRadians(pathFour.start3_headingDeg));
             }
         },
         PATH_FIVE("Path 3 Blue") {
@@ -618,8 +618,8 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
             @Override
             Pose2d getStartPose() {
-                return new Pose2d(pathFive.startX, pathFive.startY,
-                        Math.toRadians(pathFive.startHeadingDeg));
+                return new Pose2d(pathFive.start1_x, pathFive.start2_y,
+                        Math.toRadians(pathFive.start3_headingDeg));
             }
         };
 
@@ -691,70 +691,70 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                                 // shoots too early increase)
 
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathOne.seg0_shootX, pathOne.seg0_shootY),
-                                        Math.toRadians(pathOne.seg0_shootHeadingDeg))
+                                        new Vector2d(pathOne.seg0_pt1_shootX, pathOne.seg0_pt1_shootY),
+                                        Math.toRadians(pathOne.seg0_pt1_shootHeadingDeg))
                                 .waitSeconds(1.7)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathOne.seg0_intakeX, pathOne.seg0_intakeY),
-                                        Math.toRadians(pathOne.seg0_intakeHeadingDeg))
+                                        new Vector2d(pathOne.seg0_pt2_intakeX, pathOne.seg0_pt2_intakeY),
+                                        Math.toRadians(pathOne.seg0_pt2_intakeHeadingDeg))
                                 .build();
                         break;
                     case 1:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel + 5)
                                 .waitSeconds(0.1)
-                                .strafeTo(new Vector2d(pathOne.seg1_x1, pathOne.seg1_y1))
-                                .strafeTo(new Vector2d(pathOne.seg1_x2, pathOne.seg1_y2))
-                                .strafeTo(new Vector2d(pathOne.seg1_x3, pathOne.seg1_y3))
+                                .strafeTo(new Vector2d(pathOne.seg1_pt1_x, pathOne.seg1_pt1_y))
+                                .strafeTo(new Vector2d(pathOne.seg1_pt2_x, pathOne.seg1_pt2_y))
+                                .strafeTo(new Vector2d(pathOne.seg1_pt3_x, pathOne.seg1_pt3_y))
                                 .build();
                         break;
                     case 2:
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(22, shooter.apply((long) 3800))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathOne.seg2_shootX, pathOne.seg2_shootY),
-                                        Math.toRadians(pathOne.seg2_shootHeadingDeg))
+                                        new Vector2d(pathOne.seg2_pt1_shootX, pathOne.seg2_pt1_shootY),
+                                        Math.toRadians(pathOne.seg2_pt1_shootHeadingDeg))
                                 .waitSeconds(1.7)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathOne.seg2_intakeX, pathOne.seg2_intakeY),
-                                        Math.toRadians(pathOne.seg2_intakeHeadingDeg))
+                                        new Vector2d(pathOne.seg2_pt2_intakeX, pathOne.seg2_pt2_intakeY),
+                                        Math.toRadians(pathOne.seg2_pt2_intakeHeadingDeg))
                                 .build();
                         break;
                     case 3:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
                                 .waitSeconds(0.1)
-                                .strafeTo(new Vector2d(pathOne.seg3_x1, pathOne.seg3_y1))
-                                .strafeTo(new Vector2d(pathOne.seg3_x2, pathOne.seg3_y2))
-                                .strafeTo(new Vector2d(pathOne.seg3_x3, pathOne.seg3_y3))
+                                .strafeTo(new Vector2d(pathOne.seg3_pt1_x, pathOne.seg3_pt1_y))
+                                .strafeTo(new Vector2d(pathOne.seg3_pt2_x, pathOne.seg3_pt2_y))
+                                .strafeTo(new Vector2d(pathOne.seg3_pt3_x, pathOne.seg3_pt3_y))
                                 .build();
                         break;
                     case 4:
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(37, shooter.apply((long) 3400))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathOne.seg4_shootX, pathOne.seg4_shootY),
-                                        Math.toRadians(pathOne.seg4_shootHeadingDeg))
+                                        new Vector2d(pathOne.seg4_pt1_shootX, pathOne.seg4_pt1_shootY),
+                                        Math.toRadians(pathOne.seg4_pt1_shootHeadingDeg))
                                 .waitSeconds(1.7)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathOne.seg4_intakeX, pathOne.seg4_intakeY),
-                                        Math.toRadians(pathOne.seg4_intakeHeadingDeg))
+                                        new Vector2d(pathOne.seg4_pt2_intakeX, pathOne.seg4_pt2_intakeY),
+                                        Math.toRadians(pathOne.seg4_pt2_intakeHeadingDeg))
                                 .build();
                         break;
                     case 5:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 11, slowMaxAccel)
                                 .waitSeconds(0.1)
-                                .strafeTo(new Vector2d(pathOne.seg5_x1, pathOne.seg5_y1))
-                                .strafeTo(new Vector2d(pathOne.seg5_x2, pathOne.seg5_y2))
-                                .strafeTo(new Vector2d(pathOne.seg5_x3, pathOne.seg5_y3))
+                                .strafeTo(new Vector2d(pathOne.seg5_pt1_x, pathOne.seg5_pt1_y))
+                                .strafeTo(new Vector2d(pathOne.seg5_pt2_x, pathOne.seg5_pt2_y))
+                                .strafeTo(new Vector2d(pathOne.seg5_pt3_x, pathOne.seg5_pt3_y))
                                 .build();
                         break;
                     case 6:
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(50, shooter.apply((long) 4500))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathOne.seg6_shootX, pathOne.seg6_shootY),
-                                        Math.toRadians(pathOne.seg6_shootHeadingDeg))
+                                        new Vector2d(pathOne.seg6_pt1_shootX, pathOne.seg6_pt1_shootY),
+                                        Math.toRadians(pathOne.seg6_pt1_shootHeadingDeg))
                                 .waitSeconds(1.7)
-                                .strafeTo(new Vector2d(pathOne.seg6_endX, pathOne.seg6_endY))
+                                .strafeTo(new Vector2d(pathOne.seg6_pt2_endX, pathOne.seg6_pt2_endY))
                                 .build();
                         break;
                 }
@@ -805,20 +805,20 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(5, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathTwo.seg0_shootX, pathTwo.seg0_shootY),
-                                        Math.toRadians(pathTwo.seg0_shootHeadingDeg))
+                                        new Vector2d(pathTwo.seg0_pt1_shootX, pathTwo.seg0_pt1_shootY),
+                                        Math.toRadians(pathTwo.seg0_pt1_shootHeadingDeg))
                                 .waitSeconds(4)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathTwo.seg0_intakeX, pathTwo.seg0_intakeY),
-                                        Math.toRadians(pathTwo.seg0_intakeHeadingDeg))
+                                        new Vector2d(pathTwo.seg0_pt2_intakeX, pathTwo.seg0_pt2_intakeY),
+                                        Math.toRadians(pathTwo.seg0_pt2_intakeHeadingDeg))
                                 .build();
                         break;
 
                     case 1:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 11, slowMaxAccel)
-                                .strafeTo(new Vector2d(pathTwo.seg1_x1, pathTwo.seg1_y1))
-                                .strafeTo(new Vector2d(pathTwo.seg1_x2, pathTwo.seg1_y2))
-                                .strafeTo(new Vector2d(pathTwo.seg1_x3, pathTwo.seg1_y3))
+                                .strafeTo(new Vector2d(pathTwo.seg1_pt1_x, pathTwo.seg1_pt1_y))
+                                .strafeTo(new Vector2d(pathTwo.seg1_pt2_x, pathTwo.seg1_pt2_y))
+                                .strafeTo(new Vector2d(pathTwo.seg1_pt3_x, pathTwo.seg1_pt3_y))
                                 .build();
                         break;
 
@@ -826,20 +826,20 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(30, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathTwo.seg2_shootX, pathTwo.seg2_shootY),
-                                        Math.toRadians(pathTwo.seg2_shootHeadingDeg))
+                                        new Vector2d(pathTwo.seg2_pt1_shootX, pathTwo.seg2_pt1_shootY),
+                                        Math.toRadians(pathTwo.seg2_pt1_shootHeadingDeg))
                                 .waitSeconds(1.7)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathTwo.seg2_intakeX, pathTwo.seg2_intakeY),
-                                        Math.toRadians(pathTwo.seg2_intakeHeadingDeg))
+                                        new Vector2d(pathTwo.seg2_pt2_intakeX, pathTwo.seg2_pt2_intakeY),
+                                        Math.toRadians(pathTwo.seg2_pt2_intakeHeadingDeg))
                                 .build();
                         break;
 
                     case 3:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 7 , slowMaxAccel)
-                                .strafeTo(new Vector2d(pathTwo.seg3_x1, pathTwo.seg3_y1))
-                                .strafeTo(new Vector2d(pathTwo.seg3_x2, pathTwo.seg3_y2))
-                                .strafeTo(new Vector2d(pathTwo.seg3_x3, pathTwo.seg3_y3))
+                                .strafeTo(new Vector2d(pathTwo.seg3_pt1_x, pathTwo.seg3_pt1_y))
+                                .strafeTo(new Vector2d(pathTwo.seg3_pt2_x, pathTwo.seg3_pt2_y))
+                                .strafeTo(new Vector2d(pathTwo.seg3_pt3_x, pathTwo.seg3_pt3_y))
                                 .build();
                         break;
 
@@ -847,10 +847,10 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(30, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathTwo.seg4_shootX, pathTwo.seg4_shootY),
-                                        Math.toRadians(pathTwo.seg4_shootHeadingDeg))
+                                        new Vector2d(pathTwo.seg4_pt1_shootX, pathTwo.seg4_pt1_shootY),
+                                        Math.toRadians(pathTwo.seg4_pt1_shootHeadingDeg))
                                 .waitSeconds(1.7)
-                                .strafeTo(new Vector2d(pathTwo.seg4_endX, pathTwo.seg4_endY))
+                                .strafeTo(new Vector2d(pathTwo.seg4_pt2_endX, pathTwo.seg4_pt2_endY))
                                 .build();
                         break;
                     default:
@@ -899,20 +899,20 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(25, shooter.apply((long) 2700))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathThree.seg0_shootX, pathThree.seg0_shootY),
-                                        Math.toRadians(pathThree.seg0_shootHeadingDeg))
+                                        new Vector2d(pathThree.seg0_pt1_shootX, pathThree.seg0_pt1_shootY),
+                                        Math.toRadians(pathThree.seg0_pt1_shootHeadingDeg))
                                 .waitSeconds(2)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathThree.seg0_intakeX, pathThree.seg0_intakeY),
-                                        Math.toRadians(pathThree.seg0_intakeHeadingDeg))
+                                        new Vector2d(pathThree.seg0_pt2_intakeX, pathThree.seg0_pt2_intakeY),
+                                        Math.toRadians(pathThree.seg0_pt2_intakeHeadingDeg))
                                 .build();
                         break;
 
                     case 1:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
                                 .waitSeconds(0.1)
-                                .strafeTo(new Vector2d(pathThree.seg1_x1, pathThree.seg1_y1))
-                                .strafeTo(new Vector2d(pathThree.seg1_x2, pathThree.seg1_y2))
+                                .strafeTo(new Vector2d(pathThree.seg1_pt1_x, pathThree.seg1_pt1_y))
+                                .strafeTo(new Vector2d(pathThree.seg1_pt2_x, pathThree.seg1_pt2_y))
                                 .build();
                         break;
 
@@ -920,21 +920,21 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(20, shooter.apply((long) 3800))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathThree.seg2_shootX, pathThree.seg2_shootY),
-                                        Math.toRadians(pathThree.seg2_shootHeadingDeg))
+                                        new Vector2d(pathThree.seg2_pt1_shootX, pathThree.seg2_pt1_shootY),
+                                        Math.toRadians(pathThree.seg2_pt1_shootHeadingDeg))
                                 .waitSeconds(1.7)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathThree.seg2_intakeX, pathThree.seg2_intakeY),
-                                        Math.toRadians(pathThree.seg2_intakeHeadingDeg))
+                                        new Vector2d(pathThree.seg2_pt2_intakeX, pathThree.seg2_pt2_intakeY),
+                                        Math.toRadians(pathThree.seg2_pt2_intakeHeadingDeg))
                                 .build();
                         break;
 
                     case 3:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.3, slowMaxAccel)
                                 .waitSeconds(0.1)
-                                .strafeTo(new Vector2d(pathThree.seg3_x1, pathThree.seg3_y1))
-                                .strafeTo(new Vector2d(pathThree.seg3_x2, pathThree.seg3_y2))
-                                .strafeTo(new Vector2d(pathThree.seg3_x3, pathThree.seg3_y3))
+                                .strafeTo(new Vector2d(pathThree.seg3_pt1_x, pathThree.seg3_pt1_y))
+                                .strafeTo(new Vector2d(pathThree.seg3_pt2_x, pathThree.seg3_pt2_y))
+                                .strafeTo(new Vector2d(pathThree.seg3_pt3_x, pathThree.seg3_pt3_y))
                                 .build();
                         break;
 
@@ -942,29 +942,29 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(40, shooter.apply((long) 3800))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathThree.seg4_shootX, pathThree.seg4_shootY),
-                                        Math.toRadians(pathThree.seg4_shootHeadingDeg))
+                                        new Vector2d(pathThree.seg4_pt1_shootX, pathThree.seg4_pt1_shootY),
+                                        Math.toRadians(pathThree.seg4_pt1_shootHeadingDeg))
                                 .waitSeconds(1.7)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathThree.seg4_intakeX, pathThree.seg4_intakeY),
-                                        Math.toRadians(pathThree.seg4_intakeHeadingDeg))
+                                        new Vector2d(pathThree.seg4_pt2_intakeX, pathThree.seg4_pt2_intakeY),
+                                        Math.toRadians(pathThree.seg4_pt2_intakeHeadingDeg))
                                 .build();
                         break;
                     case 5:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.7, slowMaxAccel)
                                 .waitSeconds(0.1)
-                                .strafeTo(new Vector2d(pathThree.seg5_x1, pathThree.seg5_y1))
-                                .strafeTo(new Vector2d(pathThree.seg5_x2, pathThree.seg5_y2))
+                                .strafeTo(new Vector2d(pathThree.seg5_pt1_x, pathThree.seg5_pt1_y))
+                                .strafeTo(new Vector2d(pathThree.seg5_pt2_x, pathThree.seg5_pt2_y))
                                 .build();
                         break;
                     case 6:
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(49, shooter.apply((long) 4500))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathThree.seg6_shootX, pathThree.seg6_shootY),
-                                        Math.toRadians(pathThree.seg6_shootHeadingDeg))
+                                        new Vector2d(pathThree.seg6_pt1_shootX, pathThree.seg6_pt1_shootY),
+                                        Math.toRadians(pathThree.seg6_pt1_shootHeadingDeg))
                                 .waitSeconds(1.7)
-                                .strafeTo(new Vector2d(pathThree.seg6_endX, pathThree.seg6_endY))
+                                .strafeTo(new Vector2d(pathThree.seg6_pt2_endX, pathThree.seg6_pt2_endY))
                                 .build();
                         break;
                 }
@@ -1011,18 +1011,18 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                     case 0:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .strafeTo(new Vector2d(pathFour.seg0_x, pathFour.seg0_y))
-                                .turn(Math.toRadians(pathFour.seg0_turnHeadingDeg))
+                                .strafeTo(new Vector2d(pathFour.seg0_pt1_x, pathFour.seg0_pt1_y))
+                                .turn(Math.toRadians(pathFour.seg0_pt2_turnHeadingDeg))
                                 .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFour.seg0_intakeX, pathFour.seg0_intakeY),
-                                        Math.toRadians(pathFour.seg0_intakeHeadingDeg))
+                                        new Vector2d(pathFour.seg0_pt3_intakeX, pathFour.seg0_pt3_intakeY),
+                                        Math.toRadians(pathFour.seg0_pt3_intakeHeadingDeg))
                                 .build();
                         break;
 
                     case 1:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel)
-                                .strafeTo(new Vector2d(pathFour.seg1_x, pathFour.seg1_y))
+                                .strafeTo(new Vector2d(pathFour.seg1_pt1_x, pathFour.seg1_pt1_y))
                                 .build();
                         break;
 
@@ -1030,28 +1030,28 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(5, shooter.apply(SHOOT_TIMEOUT_MS))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFour.seg2_shootX, pathFour.seg2_shootY),
-                                        Math.toRadians(pathFour.seg2_shootHeadingDeg))
+                                        new Vector2d(pathFour.seg2_pt1_shootX, pathFour.seg2_pt1_shootY),
+                                        Math.toRadians(pathFour.seg2_pt1_shootHeadingDeg))
                                 .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFour.seg2_intakeX, pathFour.seg2_intakeY),
-                                        Math.toRadians(pathFour.seg2_intakeHeadingDeg))
+                                        new Vector2d(pathFour.seg2_pt2_intakeX, pathFour.seg2_pt2_intakeY),
+                                        Math.toRadians(pathFour.seg2_pt2_intakeHeadingDeg))
                                 .build();
                         break;
 
                     case 3:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9, slowMaxAccel)
-                                .strafeTo(new Vector2d(pathFour.seg3_x, pathFour.seg3_y))
+                                .strafeTo(new Vector2d(pathFour.seg3_pt1_x, pathFour.seg3_pt1_y))
                                 .build();
                         break;
 
                     case 4:
                         currentSegment = drive.actionBuilder(currentPose)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFour.seg4_shootX, pathFour.seg4_shootY),
-                                        Math.toRadians(pathFour.seg4_shootHeadingDeg))
+                                        new Vector2d(pathFour.seg4_pt1_shootX, pathFour.seg4_pt1_shootY),
+                                        Math.toRadians(pathFour.seg4_pt1_shootHeadingDeg))
                                 .stopAndAdd(shooter.apply(SHOOT_TIMEOUT_MS))
-                                .strafeTo(new Vector2d(pathFour.seg4_endX, pathFour.seg4_endY))
+                                .strafeTo(new Vector2d(pathFour.seg4_pt2_endX, pathFour.seg4_pt2_endY))
                                 .build();
                         break;
 
@@ -1104,60 +1104,60 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(5, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFive.shootX, pathFive.shootY),
-                                        Math.toRadians(pathFive.shootHeadingDeg))
+                                        new Vector2d(pathFive.pt1_shootX, pathFive.pt1_shootY),
+                                        Math.toRadians(pathFive.pt1_shootHeadingDeg))
                                 .waitSeconds(2.8)
                                 .build();
                         break;
                     case 1:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.5, slowMaxAccel - 9.5)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFive.intakeX, pathFive.intakeY),
-                                        Math.toRadians(pathFive.intakeHeadingDeg))
+                                        new Vector2d(pathFive.pt2_intakeX, pathFive.pt2_intakeY),
+                                        Math.toRadians(pathFive.pt2_intakeHeadingDeg))
                                 .build();
                         break;
                     case 2:
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(20, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFive.shootX, pathFive.shootY),
-                                        Math.toRadians(pathFive.shootHeadingDeg))
+                                        new Vector2d(pathFive.pt1_shootX, pathFive.pt1_shootY),
+                                        Math.toRadians(pathFive.pt1_shootHeadingDeg))
                                 .waitSeconds(2.8)
                                 .build();
                         break;
                     case 3:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.5, slowMaxAccel - 9.5)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFive.intakeX, pathFive.intakeY),
-                                        Math.toRadians(pathFive.intakeHeadingDeg))
+                                        new Vector2d(pathFive.pt2_intakeX, pathFive.pt2_intakeY),
+                                        Math.toRadians(pathFive.pt2_intakeHeadingDeg))
                                 .build();
                         break;
                     case 4:
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(20, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFive.shootX, pathFive.shootY),
-                                        Math.toRadians(pathFive.shootHeadingDeg))
+                                        new Vector2d(pathFive.pt1_shootX, pathFive.pt1_shootY),
+                                        Math.toRadians(pathFive.pt1_shootHeadingDeg))
                                 .waitSeconds(2.8)
                                 .build();
                         break;
                     case 5:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.5, slowMaxAccel - 9.5)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFive.intakeX, pathFive.intakeY),
-                                        Math.toRadians(pathFive.intakeHeadingDeg))
+                                        new Vector2d(pathFive.pt2_intakeX, pathFive.pt2_intakeY),
+                                        Math.toRadians(pathFive.pt2_intakeHeadingDeg))
                                 .build();
                         break;
                     case 6:
                         currentSegment = drive.actionBuilder(currentPose)
                                 .afterDisp(20, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFive.shootX, pathFive.shootY),
-                                        Math.toRadians(pathFive.shootHeadingDeg))
+                                        new Vector2d(pathFive.pt1_shootX, pathFive.pt1_shootY),
+                                        Math.toRadians(pathFive.pt1_shootHeadingDeg))
                                 .waitSeconds(2.8)
                                 .strafeToLinearHeading(
-                                        new Vector2d(pathFive.seg6_intakeX, pathFive.seg6_intakeY),
-                                        Math.toRadians(pathFive.seg6_intakeHeadingDeg))
+                                        new Vector2d(pathFive.pt3_intakeX, pathFive.pt3_intakeY),
+                                        Math.toRadians(pathFive.pt3_intakeHeadingDeg))
                                 .build();
                         break;
                 }
