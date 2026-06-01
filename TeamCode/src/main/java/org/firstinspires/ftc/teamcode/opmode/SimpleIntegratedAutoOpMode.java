@@ -42,14 +42,17 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double start3_headingDeg = 234.0;
 
         // Segment 0 — shoot position, then intake position
+        public double seg0_pre1_shootDispIn = 25.0;
         public double seg0_pt1_shootX = -27.0;
         public double seg0_pt1_shootY = -30.0;
         public double seg0_pt1_shootHeadingDeg = 231.0;
+        public double seg0_pt1_waitSec = 1.7;
         public double seg0_pt2_intakeX = -15;
         public double seg0_pt2_intakeY = -36.0;
         public double seg0_pt2_intakeHeadingDeg = 123.0;
 
         // Segment 1 — slow intake run
+        public double seg1_pre1_waitSec = 0.1;
         public double seg1_pt1_x = -10.5;
         public double seg1_pt1_y = -38.0;
         public double seg1_pt2_x = -10.5;
@@ -58,14 +61,17 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double seg1_pt3_y = -42.0;
 
         // Segment 2 — shoot position, then intake position
+        public double seg2_pre1_shootDispIn = 22.0;
         public double seg2_pt1_shootX = -20.0;
         public double seg2_pt1_shootY = -16.0;
         public double seg2_pt1_shootHeadingDeg = 222.0;
+        public double seg2_pt1_waitSec = 1.7;
         public double seg2_pt2_intakeX = 13.0;
         public double seg2_pt2_intakeY = -26.0;
         public double seg2_pt2_intakeHeadingDeg = 112.0;
 
         // Segment 3 — slow intake run
+        public double seg3_pre1_waitSec = 0.1;
         public double seg3_pt1_x = 13.0;
         public double seg3_pt1_y = -38.0;
         public double seg3_pt2_x = 13.0;
@@ -74,14 +80,17 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double seg3_pt3_y = -41.0;
 
         // Segment 4 — shoot position, then intake position
+        public double seg4_pre1_shootDispIn = 37.0;
         public double seg4_pt1_shootX = -24.0;
         public double seg4_pt1_shootY = -20.0;
         public double seg4_pt1_shootHeadingDeg = 224.0;
+        public double seg4_pt1_waitSec = 1.7;
         public double seg4_pt2_intakeX = 30.0;
         public double seg4_pt2_intakeY = -22.0;
         public double seg4_pt2_intakeHeadingDeg = 112.0;
 
         // Segment 5 — slow intake run
+        public double seg5_pre1_waitSec = 0.1;
         public double seg5_pt1_x = 30.0;
         public double seg5_pt1_y = -38.0;
         public double seg5_pt2_x = 30.0;
@@ -90,9 +99,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double seg5_pt3_y = -41.0;
 
         // Segment 6 — shoot position, then end position
+        public double seg6_pre1_shootDispIn = 50.0;
         public double seg6_pt1_shootX = -22.0;
         public double seg6_pt1_shootY = -17.0;
         public double seg6_pt1_shootHeadingDeg = 227.0;
+        public double seg6_pt1_waitSec = 1.7;
         public double seg6_pt2_endX = 0.0;
         public double seg6_pt2_endY = -25.0;
     }
@@ -104,9 +115,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double start3_headingDeg = 180.0;
 
         // Segment 0 — shoot position, then intake position
+        public double seg0_pre1_shootDispIn = 5.0;
         public double seg0_pt1_shootX = 50.0;
         public double seg0_pt1_shootY = 0.0;
         public double seg0_pt1_shootHeadingDeg = 200.0;
+        public double seg0_pt1_waitSec = 4.0;
         public double seg0_pt2_intakeX = 50.0;
         public double seg0_pt2_intakeY = -30.0;
         public double seg0_pt2_intakeHeadingDeg = 99.0;
@@ -120,9 +133,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double seg1_pt3_y = -36.0;
 
         // Segment 2 — shoot position, then intake position
+        public double seg2_pre1_shootDispIn = 30.0;
         public double seg2_pt1_shootX = 37.0;
         public double seg2_pt1_shootY = -11.0;
         public double seg2_pt1_shootHeadingDeg = 196.0;
+        public double seg2_pt1_waitSec = 1.7;
         public double seg2_pt2_intakeX = 18.0;
         public double seg2_pt2_intakeY = -50.0;
         public double seg2_pt2_intakeHeadingDeg = 180.0;
@@ -136,9 +151,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double seg3_pt3_y = -52.0;
 
         // Segment 4 — shoot position, then end position
+        public double seg4_pre1_shootDispIn = 30.0;
         public double seg4_pt1_shootX = 35.0;
         public double seg4_pt1_shootY = -16.0;
         public double seg4_pt1_shootHeadingDeg = 208.0;
+        public double seg4_pt1_waitSec = 1.7;
         public double seg4_pt2_endX = 35.0;
         public double seg4_pt2_endY = -38.0;
     }
@@ -150,28 +167,34 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double start3_headingDeg = 145.0;
 
         // Segment 0 — shoot position, then intake position
+        public double seg0_pre1_shootDispIn = 25.0;
         public double seg0_pt1_shootX = -26.0;
         public double seg0_pt1_shootY = 28.0;
         public double seg0_pt1_shootHeadingDeg = 143.0;
+        public double seg0_pt1_waitSec = 2.0;
         public double seg0_pt2_intakeX = -14.0;
         public double seg0_pt2_intakeY = 33.0;
         public double seg0_pt2_intakeHeadingDeg = -112.0;
 
         // Segment 1 — slow intake run
+        public double seg1_pre1_waitSec = 0.1;
         public double seg1_pt1_x = -14.0;
         public double seg1_pt1_y = 47.0;
         public double seg1_pt2_x = -14.0;
         public double seg1_pt2_y = 49.0;
 
         // Segment 2 — shoot position, then intake position
+        public double seg2_pre1_shootDispIn = 20.0;
         public double seg2_pt1_shootX = -7.0;
         public double seg2_pt1_shootY = 30.0;
         public double seg2_pt1_shootHeadingDeg = 163.0;
+        public double seg2_pt1_waitSec = 1.7;
         public double seg2_pt2_intakeX = 11.0;
         public double seg2_pt2_intakeY = 50.0;
         public double seg2_pt2_intakeHeadingDeg = -89.0;
 
         // Segment 3 — slow intake run
+        public double seg3_pre1_waitSec = 0.1;
         public double seg3_pt1_x = 11.0;
         public double seg3_pt1_y = 60.0;
         public double seg3_pt2_x = 11.0;
@@ -180,23 +203,28 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double seg3_pt3_y = 66.0;
 
         // Segment 4 — shoot position, then intake position
+        public double seg4_pre1_shootDispIn = 40.0;
         public double seg4_pt1_shootX = -4.0;
         public double seg4_pt1_shootY = 32.0;
         public double seg4_pt1_shootHeadingDeg = 169.0;
+        public double seg4_pt1_waitSec = 1.7;
         public double seg4_pt2_intakeX = 36.5;
         public double seg4_pt2_intakeY = 57.0;
         public double seg4_pt2_intakeHeadingDeg = -81.0;
 
         // Segment 5 — slow intake run
+        public double seg5_pre1_waitSec = 0.1;
         public double seg5_pt1_x = 36.5;
         public double seg5_pt1_y = 59.5;
         public double seg5_pt2_x = 36.5;
         public double seg5_pt2_y = 70.0;
 
         // Segment 6 — shoot position, then end position
+        public double seg6_pre1_shootDispIn = 49.0;
         public double seg6_pt1_shootX = 5.0;
         public double seg6_pt1_shootY = 34.0;
         public double seg6_pt1_shootHeadingDeg = 174.0;
+        public double seg6_pt1_waitSec = 1.7;
         public double seg6_pt2_endX = 10.0;
         public double seg6_pt2_endY = 60.0;
     }
@@ -220,6 +248,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double seg1_pt1_y = 43.0;
 
         // Segment 2 — shoot position, then intake position
+        public double seg2_pre1_shootDispIn = 5.0;
         public double seg2_pt1_shootX = 44.0;
         public double seg2_pt1_shootY = 1.0;
         public double seg2_pt1_shootHeadingDeg = 158.0;
@@ -249,6 +278,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double pt1_shootX = 50.0;
         public double pt1_shootY = 0.0;
         public double pt1_shootHeadingDeg = 200.0;
+        public double pt1_waitSec = 2.8;
 
         // Segments 1, 3, 5 — slow intake positions
         public double pt2_intakeX = 56.0;
@@ -259,6 +289,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
         public double pt3_intakeX = 56.0;
         public double pt3_intakeY = -30.0;
         public double pt3_intakeHeadingDeg = 90.0;
+
+        public double seg0_pre1_shootDispIn = 5.0;
+        public double seg2_pre1_shootDispIn = 20.0;
+        public double seg4_pre1_shootDispIn = 20.0;
+        public double seg6_pre1_shootDispIn = 20.0;
     }
 
     public static PathOneConfig pathOne = new PathOneConfig();
@@ -685,15 +720,12 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         // First segment - normal speed
                         currentSegment = drive.actionBuilder(currentPose)
 
-                                .afterDisp(25, shooter.apply((long) 2700))// This is telling the
-                                // robot to shoot after 5
-                                // inches(if
-                                // shoots too early increase)
+                                .afterDisp(pathOne.seg0_pre1_shootDispIn, shooter.apply((long) 2700))
 
                                 .strafeToLinearHeading(
                                         new Vector2d(pathOne.seg0_pt1_shootX, pathOne.seg0_pt1_shootY),
                                         Math.toRadians(pathOne.seg0_pt1_shootHeadingDeg))
-                                .waitSeconds(1.7)
+                                .waitSeconds(pathOne.seg0_pt1_waitSec)
                                 .strafeToLinearHeading(
                                         new Vector2d(pathOne.seg0_pt2_intakeX, pathOne.seg0_pt2_intakeY),
                                         Math.toRadians(pathOne.seg0_pt2_intakeHeadingDeg))
@@ -701,7 +733,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
                     case 1:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel + 5)
-                                .waitSeconds(0.1)
+                                .waitSeconds(pathOne.seg1_pre1_waitSec)
                                 .strafeTo(new Vector2d(pathOne.seg1_pt1_x, pathOne.seg1_pt1_y))
                                 .strafeTo(new Vector2d(pathOne.seg1_pt2_x, pathOne.seg1_pt2_y))
                                 .strafeTo(new Vector2d(pathOne.seg1_pt3_x, pathOne.seg1_pt3_y))
@@ -709,11 +741,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
                     case 2:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(22, shooter.apply((long) 3800))
+                                .afterDisp(pathOne.seg2_pre1_shootDispIn, shooter.apply((long) 3800))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathOne.seg2_pt1_shootX, pathOne.seg2_pt1_shootY),
                                         Math.toRadians(pathOne.seg2_pt1_shootHeadingDeg))
-                                .waitSeconds(1.7)
+                                .waitSeconds(pathOne.seg2_pt1_waitSec)
                                 .strafeToLinearHeading(
                                         new Vector2d(pathOne.seg2_pt2_intakeX, pathOne.seg2_pt2_intakeY),
                                         Math.toRadians(pathOne.seg2_pt2_intakeHeadingDeg))
@@ -721,7 +753,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
                     case 3:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
-                                .waitSeconds(0.1)
+                                .waitSeconds(pathOne.seg3_pre1_waitSec)
                                 .strafeTo(new Vector2d(pathOne.seg3_pt1_x, pathOne.seg3_pt1_y))
                                 .strafeTo(new Vector2d(pathOne.seg3_pt2_x, pathOne.seg3_pt2_y))
                                 .strafeTo(new Vector2d(pathOne.seg3_pt3_x, pathOne.seg3_pt3_y))
@@ -729,11 +761,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
                     case 4:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(37, shooter.apply((long) 3400))
+                                .afterDisp(pathOne.seg4_pre1_shootDispIn, shooter.apply((long) 3400))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathOne.seg4_pt1_shootX, pathOne.seg4_pt1_shootY),
                                         Math.toRadians(pathOne.seg4_pt1_shootHeadingDeg))
-                                .waitSeconds(1.7)
+                                .waitSeconds(pathOne.seg4_pt1_waitSec)
                                 .strafeToLinearHeading(
                                         new Vector2d(pathOne.seg4_pt2_intakeX, pathOne.seg4_pt2_intakeY),
                                         Math.toRadians(pathOne.seg4_pt2_intakeHeadingDeg))
@@ -741,7 +773,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
                     case 5:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 11, slowMaxAccel)
-                                .waitSeconds(0.1)
+                                .waitSeconds(pathOne.seg5_pre1_waitSec)
                                 .strafeTo(new Vector2d(pathOne.seg5_pt1_x, pathOne.seg5_pt1_y))
                                 .strafeTo(new Vector2d(pathOne.seg5_pt2_x, pathOne.seg5_pt2_y))
                                 .strafeTo(new Vector2d(pathOne.seg5_pt3_x, pathOne.seg5_pt3_y))
@@ -749,11 +781,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
                     case 6:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(50, shooter.apply((long) 4500))
+                                .afterDisp(pathOne.seg6_pre1_shootDispIn, shooter.apply((long) 4500))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathOne.seg6_pt1_shootX, pathOne.seg6_pt1_shootY),
                                         Math.toRadians(pathOne.seg6_pt1_shootHeadingDeg))
-                                .waitSeconds(1.7)
+                                .waitSeconds(pathOne.seg6_pt1_waitSec)
                                 .strafeTo(new Vector2d(pathOne.seg6_pt2_endX, pathOne.seg6_pt2_endY))
                                 .build();
                         break;
@@ -803,11 +835,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                     case 0:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(5, shooter.apply((long) 3000))
+                                .afterDisp(pathTwo.seg0_pre1_shootDispIn, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathTwo.seg0_pt1_shootX, pathTwo.seg0_pt1_shootY),
                                         Math.toRadians(pathTwo.seg0_pt1_shootHeadingDeg))
-                                .waitSeconds(4)
+                                .waitSeconds(pathTwo.seg0_pt1_waitSec)
                                 .strafeToLinearHeading(
                                         new Vector2d(pathTwo.seg0_pt2_intakeX, pathTwo.seg0_pt2_intakeY),
                                         Math.toRadians(pathTwo.seg0_pt2_intakeHeadingDeg))
@@ -824,11 +856,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                     case 2:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(30, shooter.apply((long) 3000))
+                                .afterDisp(pathTwo.seg2_pre1_shootDispIn, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathTwo.seg2_pt1_shootX, pathTwo.seg2_pt1_shootY),
                                         Math.toRadians(pathTwo.seg2_pt1_shootHeadingDeg))
-                                .waitSeconds(1.7)
+                                .waitSeconds(pathTwo.seg2_pt1_waitSec)
                                 .strafeToLinearHeading(
                                         new Vector2d(pathTwo.seg2_pt2_intakeX, pathTwo.seg2_pt2_intakeY),
                                         Math.toRadians(pathTwo.seg2_pt2_intakeHeadingDeg))
@@ -845,11 +877,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                     case 4:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(30, shooter.apply((long) 3000))
+                                .afterDisp(pathTwo.seg4_pre1_shootDispIn, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathTwo.seg4_pt1_shootX, pathTwo.seg4_pt1_shootY),
                                         Math.toRadians(pathTwo.seg4_pt1_shootHeadingDeg))
-                                .waitSeconds(1.7)
+                                .waitSeconds(pathTwo.seg4_pt1_waitSec)
                                 .strafeTo(new Vector2d(pathTwo.seg4_pt2_endX, pathTwo.seg4_pt2_endY))
                                 .build();
                         break;
@@ -897,11 +929,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 switch (segmentIndex) {
                     case 0:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(25, shooter.apply((long) 2700))
+                                .afterDisp(pathThree.seg0_pre1_shootDispIn, shooter.apply((long) 2700))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathThree.seg0_pt1_shootX, pathThree.seg0_pt1_shootY),
                                         Math.toRadians(pathThree.seg0_pt1_shootHeadingDeg))
-                                .waitSeconds(2)
+                                .waitSeconds(pathThree.seg0_pt1_waitSec)
                                 .strafeToLinearHeading(
                                         new Vector2d(pathThree.seg0_pt2_intakeX, pathThree.seg0_pt2_intakeY),
                                         Math.toRadians(pathThree.seg0_pt2_intakeHeadingDeg))
@@ -910,7 +942,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                     case 1:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 10, slowMaxAccel)
-                                .waitSeconds(0.1)
+                                .waitSeconds(pathThree.seg1_pre1_waitSec)
                                 .strafeTo(new Vector2d(pathThree.seg1_pt1_x, pathThree.seg1_pt1_y))
                                 .strafeTo(new Vector2d(pathThree.seg1_pt2_x, pathThree.seg1_pt2_y))
                                 .build();
@@ -918,11 +950,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                     case 2:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(20, shooter.apply((long) 3800))
+                                .afterDisp(pathThree.seg2_pre1_shootDispIn, shooter.apply((long) 3800))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathThree.seg2_pt1_shootX, pathThree.seg2_pt1_shootY),
                                         Math.toRadians(pathThree.seg2_pt1_shootHeadingDeg))
-                                .waitSeconds(1.7)
+                                .waitSeconds(pathThree.seg2_pt1_waitSec)
                                 .strafeToLinearHeading(
                                         new Vector2d(pathThree.seg2_pt2_intakeX, pathThree.seg2_pt2_intakeY),
                                         Math.toRadians(pathThree.seg2_pt2_intakeHeadingDeg))
@@ -931,7 +963,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                     case 3:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.3, slowMaxAccel)
-                                .waitSeconds(0.1)
+                                .waitSeconds(pathThree.seg3_pre1_waitSec)
                                 .strafeTo(new Vector2d(pathThree.seg3_pt1_x, pathThree.seg3_pt1_y))
                                 .strafeTo(new Vector2d(pathThree.seg3_pt2_x, pathThree.seg3_pt2_y))
                                 .strafeTo(new Vector2d(pathThree.seg3_pt3_x, pathThree.seg3_pt3_y))
@@ -940,11 +972,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                     case 4:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(40, shooter.apply((long) 3800))
+                                .afterDisp(pathThree.seg4_pre1_shootDispIn, shooter.apply((long) 3800))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathThree.seg4_pt1_shootX, pathThree.seg4_pt1_shootY),
                                         Math.toRadians(pathThree.seg4_pt1_shootHeadingDeg))
-                                .waitSeconds(1.7)
+                                .waitSeconds(pathThree.seg4_pt1_waitSec)
                                 .strafeToLinearHeading(
                                         new Vector2d(pathThree.seg4_pt2_intakeX, pathThree.seg4_pt2_intakeY),
                                         Math.toRadians(pathThree.seg4_pt2_intakeHeadingDeg))
@@ -952,18 +984,18 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
                     case 5:
                         currentSegment = drive.actionBuilder(currentPose, slowMaxWheelVel - 9.7, slowMaxAccel)
-                                .waitSeconds(0.1)
+                                .waitSeconds(pathThree.seg5_pre1_waitSec)
                                 .strafeTo(new Vector2d(pathThree.seg5_pt1_x, pathThree.seg5_pt1_y))
                                 .strafeTo(new Vector2d(pathThree.seg5_pt2_x, pathThree.seg5_pt2_y))
                                 .build();
                         break;
                     case 6:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(49, shooter.apply((long) 4500))
+                                .afterDisp(pathThree.seg6_pre1_shootDispIn, shooter.apply((long) 4500))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathThree.seg6_pt1_shootX, pathThree.seg6_pt1_shootY),
                                         Math.toRadians(pathThree.seg6_pt1_shootHeadingDeg))
-                                .waitSeconds(1.7)
+                                .waitSeconds(pathThree.seg6_pt1_waitSec)
                                 .strafeTo(new Vector2d(pathThree.seg6_pt2_endX, pathThree.seg6_pt2_endY))
                                 .build();
                         break;
@@ -1028,7 +1060,7 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
 
                     case 2:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(5, shooter.apply(SHOOT_TIMEOUT_MS))
+                                .afterDisp(pathFour.seg2_pre1_shootDispIn, shooter.apply(SHOOT_TIMEOUT_MS))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathFour.seg2_pt1_shootX, pathFour.seg2_pt1_shootY),
                                         Math.toRadians(pathFour.seg2_pt1_shootHeadingDeg))
@@ -1102,11 +1134,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                 switch (segmentIndex) {
                     case 0:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(5, shooter.apply((long) 3000))
+                                .afterDisp(pathFive.seg0_pre1_shootDispIn, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathFive.pt1_shootX, pathFive.pt1_shootY),
                                         Math.toRadians(pathFive.pt1_shootHeadingDeg))
-                                .waitSeconds(2.8)
+                                .waitSeconds(pathFive.pt1_waitSec)
                                 .build();
                         break;
                     case 1:
@@ -1118,11 +1150,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
                     case 2:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(20, shooter.apply((long) 3000))
+                                .afterDisp(pathFive.seg2_pre1_shootDispIn, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathFive.pt1_shootX, pathFive.pt1_shootY),
                                         Math.toRadians(pathFive.pt1_shootHeadingDeg))
-                                .waitSeconds(2.8)
+                                .waitSeconds(pathFive.pt1_waitSec)
                                 .build();
                         break;
                     case 3:
@@ -1134,11 +1166,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
                     case 4:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(20, shooter.apply((long) 3000))
+                                .afterDisp(pathFive.seg4_pre1_shootDispIn, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathFive.pt1_shootX, pathFive.pt1_shootY),
                                         Math.toRadians(pathFive.pt1_shootHeadingDeg))
-                                .waitSeconds(2.8)
+                                .waitSeconds(pathFive.pt1_waitSec)
                                 .build();
                         break;
                     case 5:
@@ -1150,11 +1182,11 @@ public class SimpleIntegratedAutoOpMode extends LinearOpMode {
                         break;
                     case 6:
                         currentSegment = drive.actionBuilder(currentPose)
-                                .afterDisp(20, shooter.apply((long) 3000))
+                                .afterDisp(pathFive.seg6_pre1_shootDispIn, shooter.apply((long) 3000))
                                 .strafeToLinearHeading(
                                         new Vector2d(pathFive.pt1_shootX, pathFive.pt1_shootY),
                                         Math.toRadians(pathFive.pt1_shootHeadingDeg))
-                                .waitSeconds(2.8)
+                                .waitSeconds(pathFive.pt1_waitSec)
                                 .strafeToLinearHeading(
                                         new Vector2d(pathFive.pt3_intakeX, pathFive.pt3_intakeY),
                                         Math.toRadians(pathFive.pt3_intakeHeadingDeg))
